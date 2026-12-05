@@ -1142,6 +1142,94 @@ a {
   outline-color: var(--graphite);
 }
 
+/* ---------- Our Clients ----------
+   A plain logo wall like Davis's reference: 4 across, lots of air, no borders.
+   Logos are sized by height so wide and tall marks look equally weighted. */
+.clients {
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.clients-head {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: center;
+  text-align: center;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.clients-head .eyebrow,
+.clients-head .section-title,
+.clients-head .services-intro {
+  grid-area: auto;
+}
+
+.clients-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 4vw, 4rem);
+}
+
+.client {
+  display: grid;
+  place-items: center;
+  min-height: clamp(88px, 11vw, 140px);
+  min-width: 0;
+}
+
+.client img {
+  display: block;
+  max-width: 78%;
+  max-height: clamp(44px, 5.5vw, 72px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Placeholder: a soft grey tile, the same colour as the service cards. */
+.client-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: min(100%, 220px);
+  justify-content: center;
+  padding: clamp(1rem, 2.2vw, 1.5rem) 1rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.client-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--brand);
+  border-radius: 0 0 0 22px; /* the puzzle-tab quarter circle, like the eyebrows */
+}
+
+@media (max-width: 860px) {
+  .clients-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .clients-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .client-placeholder {
+    font-size: 0.75rem;
+  }
+}
+
 /* Scroll reveal. Only hidden once script.js has set .reveal-ready,
    so the content is always visible if JS fails or motion is reduced. */
 .reveal-ready .reveal {
