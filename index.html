@@ -29,8 +29,8 @@
     }
   })(document.documentElement);
 </script>
-<link rel="stylesheet" href="styles.css?v=20261205b">
-<link rel="stylesheet" href="works.css?v=20261205b">
+<link rel="stylesheet" href="styles.css?v=20261205c">
+<link rel="stylesheet" href="works.css?v=20261205c">
 </head>
 <body>
 <!-- Intro: loader, the logo rises out of the white, drains into a paint drop that travels to the nav, and the ink floods the empty nav logo.
@@ -275,6 +275,33 @@
           <h3 class="service-title">Paid ads</h3>
           <p class="service-text">Google, Meta and LinkedIn campaigns, tuned every week.</p>
         </li>
+        <!-- Our workflow: sits between the two rows of cards (CSS order places it), as one wide tile.
+             The line between the numbers draws itself as you scroll (script.js). -->
+        <li class="process" aria-labelledby="process-title">
+          <h3 class="process-title" id="process-title">Our workflow</h3>
+          <ol class="steps" role="list">
+            <li class="step">
+              <span class="step-num" aria-hidden="true">01</span>
+              <h4 class="step-title">Discover</h4>
+              <p class="step-text">We learn your brand, audience and goals.</p>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">02</span>
+              <h4 class="step-title">Create</h4>
+              <p class="step-text">Strategy, concepts and the content itself.</p>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">03</span>
+              <h4 class="step-title">Launch</h4>
+              <p class="step-text">We run the campaign across the right channels.</p>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">04</span>
+              <h4 class="step-title">Grow</h4>
+              <p class="step-text">We track results and keep improving.</p>
+            </li>
+          </ol>
+        </li>
         <li class="service reveal">
           <span class="service-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" focusable="false">
@@ -310,33 +337,6 @@
         </li>
       </ul>
 
-      <!-- How we work: four steps joined by a line that draws itself as you scroll (script.js). -->
-      <div class="process" aria-labelledby="process-title">
-        <h3 class="process-title" id="process-title">How we work</h3>
-        <ol class="steps" role="list">
-          <li class="step">
-            <span class="step-num" aria-hidden="true">01</span>
-            <h4 class="step-title">Discover</h4>
-            <p class="step-text">We learn your brand, audience and goals.</p>
-          </li>
-          <li class="step">
-            <span class="step-num" aria-hidden="true">02</span>
-            <h4 class="step-title">Create</h4>
-            <p class="step-text">Strategy, concepts and the content itself.</p>
-          </li>
-          <li class="step">
-            <span class="step-num" aria-hidden="true">03</span>
-            <h4 class="step-title">Launch</h4>
-            <p class="step-text">We run the campaign across the right channels.</p>
-          </li>
-          <li class="step">
-            <span class="step-num" aria-hidden="true">04</span>
-            <h4 class="step-title">Grow</h4>
-            <p class="step-text">We track results and keep improving.</p>
-          </li>
-        </ol>
-      </div>
-
       <!-- Call to action. Edit the two lines and the button text. -->
       <div class="services-cta reveal">
         <div>
@@ -352,7 +352,7 @@
 </main>
 
 
-<script src="script.js?v=20261205b" defer></script>
-<script src="works.js?v=20261205b" defer></script>
+<script src="script.js?v=20261205c" defer></script>
+<script src="works.js?v=20261205c" defer></script>
 </body>
 </html>
