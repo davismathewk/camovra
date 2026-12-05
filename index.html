@@ -110,8 +110,8 @@
       <figure class="puzzle" id="puzzle">
         <svg viewBox="10 -10 500 370" role="img" aria-label="Two puzzle pieces fitting together: your idea and our marketing strategy." focusable="false">
           <defs>
-            <path id="p-dark" d="M464 80H390V72A34 34 0 1 0 350 72V80H276A16 16 0 0 0 260 96V190H252A34 34 0 1 0 252 230H260V324A16 16 0 0 0 276 340H464A16 16 0 0 0 480 324V96A16 16 0 0 0 464 80Z"/>
-            <path id="p-orange" d="M244 80H170V88A34 34 0 1 1 130 88V80H56A16 16 0 0 0 40 96V324A16 16 0 0 0 56 340H244A16 16 0 0 0 260 324V230H252A34 34 0 1 1 252 190H260V96A16 16 0 0 0 244 80Z"/>
+            <path id="p-dark" d="M56 80H130V72A34 34 0 1 1 170 72V80H244A16 16 0 0 1 260 96V190H268A34 34 0 1 1 268 230H260V324A16 16 0 0 1 244 340H56A16 16 0 0 1 40 324V96A16 16 0 0 1 56 80Z"/>
+            <path id="p-orange" d="M276 80H350V88A34 34 0 1 0 390 88V80H464A16 16 0 0 1 480 96V324A16 16 0 0 1 464 340H276A16 16 0 0 1 260 324V230H268A34 34 0 1 0 268 190H260V96A16 16 0 0 1 276 80Z"/>
           </defs>
 
           <g class="pc-pair">
@@ -119,8 +119,10 @@
             <g class="pc-pos pc-orange-pos">
               <g class="pc-float pc-orange-float">
                 <use class="pc-orange-face" href="#p-orange"/>
-                <text class="puzzle-text t-big t-on-orange" x="126" y="188">your</text>
-                <text class="puzzle-text t-big t-ink" x="126" y="242">idea</text>
+                <!-- Text swapped (Davis, Dec 5): the yellow piece says "our marketing strategy" -->
+                <text class="puzzle-text t-light t-on-orange" x="398" y="172">our</text>
+                <text class="puzzle-text t-accent t-ink" x="398" y="210">marketing</text>
+                <text class="puzzle-text t-light t-on-orange" x="398" y="248">strategy</text>
               </g>
             </g>
 
@@ -128,15 +130,15 @@
             <g class="pc-pos pc-dark-pos">
               <g class="pc-float pc-dark-float">
                 <use class="pc-dark-face" href="#p-dark"/>
-                <text class="puzzle-text t-light" x="370" y="168">our</text>
-                <text class="puzzle-text t-accent" x="370" y="210">marketing</text>
-                <text class="puzzle-text t-light" x="370" y="252">strategy</text>
+                <!-- The white piece says "your idea" -->
+                <text class="puzzle-text t-big t-light" x="150" y="188">your</text>
+                <text class="puzzle-text t-big t-light" x="150" y="242">idea</text>
               </g>
             </g>
           </g>
 
           <!-- Snap ring at the joint -->
-          <circle class="pc-ring" cx="224" cy="210" r="40"/>
+          <circle class="pc-ring" cx="296" cy="210" r="40"/>
         </svg>
         <figcaption class="puzzle-hint" aria-hidden="true">Tap or click the pieces to fit them together</figcaption>
       </figure>

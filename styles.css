@@ -397,6 +397,7 @@ a {
 .t-light { fill: var(--piece-dark-text); font-weight: 600; font-size: 32px; }
 .t-accent { fill: var(--piece-accent); font-weight: 900; font-size: 32px; }
 .t-big { font-weight: 800; font-size: 46px; }
+.t-light.t-big { font-weight: 800; font-size: 46px; }
 .t-on-orange { fill: var(--ink-on-orange); }
 .t-ink { fill: var(--ink-on-orange); }
 
@@ -414,11 +415,11 @@ a {
    progress with inline transforms (which override these). Keep the numbers in sync
    with APART in script.js. */
 .motion .pc-dark-pos {
-  transform: translate(46px, 26px) rotate(11deg);
+  transform: translate(-46px, 26px) rotate(-11deg);
 }
 
 .motion .pc-orange-pos {
-  transform: translate(-52px, -30px) rotate(-12deg);
+  transform: translate(52px, -30px) rotate(12deg);
 }
 
 /* No outline when the pieces are clicked or tapped (Safari draws a blue ring on any
@@ -1020,3 +1021,7 @@ a {
     transition: none;
   }
 }
+
+/* Yellow piece carries the longer words now ("our marketing strategy"): a touch smaller
+   so "marketing" clears the white piece's tab at the joint. */
+.pc-orange-float .puzzle-text { font-size: 25px; }

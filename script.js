@@ -398,8 +398,8 @@
 
     // Apart pose, matching the .motion rules in styles.css.
     const APART = {
-      dark: { x: 46, y: 26, r: 11 },
-      orange: { x: -52, y: -30, r: -12 },
+      dark: { x: -46, y: 26, r: -11 },
+      orange: { x: 52, y: -30, r: 12 },
     };
     const JOIN_MS = 1000;   // the join (and the split) take about a second
     const SNAP_FOR = 650;   // ms the snap pulse class stays on
