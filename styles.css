@@ -17,6 +17,11 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Registered so the page can fade between dark and light (see .is-light below).
+   Unregistered custom properties would just jump. */
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #1c1d20; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #f2f4f1; }
+
 :root {
   /* ===== Palette: change these three lines to re-colour the whole page =====
      Experiment (Dec 2): graphite + cloud white + sunshine yellow, from Davis's reference.
@@ -35,7 +40,7 @@
      Contrast: cloud on graphite 15.6:1, yellow on graphite 11.5:1, graphite on yellow 11.5:1.
      Yellow on cloud is only 1.4:1, so yellow never sits on cloud and vice versa. */
   --on-brand: var(--graphite);
-  --brand-hover: var(--cloud);
+  --brand-hover: var(--ink);
 
   /* Puzzle pieces */
   --piece-dark: var(--cloud);            /* "our marketing strategy" */
@@ -46,25 +51,25 @@
   /* Neutrals */
   --bg: var(--paper);
   --fg: var(--ink);
-  --muted: color-mix(in srgb, var(--cloud) 78%, var(--graphite)); /* 10.6:1 */
+  --muted: color-mix(in srgb, var(--ink) 78%, var(--paper)); /* 10.6:1 dark, 6.9:1 light */
   --line: var(--ink);
-  --line-soft: color-mix(in srgb, var(--cloud) 22%, var(--graphite));
+  --line-soft: color-mix(in srgb, var(--ink) 22%, var(--paper));
 
   /* Generative backdrop (drawn on canvas; script.js reads these) */
-  --art-line: var(--cloud);
+  --art-line: var(--ink);
   --art-accent: var(--brand);
 
   /* Interaction */
   --btn-bg: var(--brand);
   --btn-fg: var(--on-brand);
-  --btn-bg-hover: var(--cloud);
-  --btn-fg-hover: var(--graphite);
+  --btn-bg-hover: var(--ink);
+  --btn-fg-hover: var(--paper);
   --focus: var(--ink);
 
   /* Logo colours (the inline SVG logos read these). Dark page: letters in cloud white. */
   --logo-yellow: var(--yellow);
   --logo-grey: var(--grey);
-  --logo-ink: var(--cloud);
+  --logo-ink: var(--ink);
   --logo-lens: #fff;
 
   /* Type: one family, two widths. Archivo's width axis echoes the wide logo lettering. */
@@ -79,6 +84,22 @@
   --radius: 4px;
 
   color-scheme: dark;
+  transition: --paper 700ms ease, --ink 700ms ease;
+}
+
+/* Light mode for the Services page (Davis, Dec 5): script.js adds .is-light to <html>
+   while Services fills the screen, and removes it when you scroll back up to Works.
+   Only the two role colours flip; everything built on them follows.
+   Yellow stays a fill (cards, numbers, CTA band) with graphite text on it:
+   yellow text on white would be unreadable (1.4:1). */
+:root.is-light {
+  --paper: #ffffff;
+  --ink: var(--graphite);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
 }
 
 /* ---------- Base ---------- */
@@ -739,7 +760,7 @@ a {
 }
 
 .service {
-  --card: color-mix(in srgb, var(--cloud) 5%, var(--graphite));
+  --card: color-mix(in srgb, var(--ink) 5%, var(--paper));
   display: grid;
   align-content: start;
   gap: 0.625rem;
@@ -757,7 +778,7 @@ a {
   height: 52px;
   margin-bottom: 0.875rem;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--cloud) 9%, var(--graphite));
+  background: color-mix(in srgb, var(--ink) 9%, var(--paper));
   transition: background-color 220ms ease;
 }
 
@@ -816,6 +837,10 @@ a {
 
   .service:hover .service-icon {
     background: var(--graphite);
+  }
+
+  .service:hover .service-icon .i-line {
+    stroke: var(--cloud);
   }
 }
 

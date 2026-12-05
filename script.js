@@ -569,6 +569,29 @@
     } catch (e) { /* older browsers */ }
   })();
 
+  /* ---------- Light page for Services ---------- */
+  // Like a room's lights switching on as you walk in: once Services reaches the
+  // middle of the screen the page turns white; scrolling back up turns it dark again.
+  (function lightServices() {
+    const svc = document.getElementById("services");
+    if (!svc) return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    let light = null, ticking = false;
+    const update = () => {
+      ticking = false;
+      const on = svc.getBoundingClientRect().top < window.innerHeight * 0.5;
+      if (on === light) return;
+      light = on;
+      root.classList.toggle("is-light", on);
+      if (meta) meta.setAttribute("content", on ? "#ffffff" : "#1c1d20");
+      document.dispatchEvent(new Event("camovra:theme"));
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+  })();
+
   /* ---------- How we work: the line draws itself as you scroll ---------- */
   // Plain analogy: a progress bar tied to the scroll position, split into three pieces
   // (one between each pair of numbers). Scrolling back up undraws it. Off with reduced motion.
@@ -619,8 +642,8 @@
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
     const css = getComputedStyle(document.documentElement);
-    const LINE = css.getPropertyValue("--art-line").trim() || "#ffc928";
-    const ACCENT = css.getPropertyValue("--art-accent").trim() || "#ffc928";
+    let LINE = css.getPropertyValue("--art-line").trim() || "#f2f4f1";
+    let ACCENT = css.getPropertyValue("--art-accent").trim() || "#ffc928";
     const SEED = 0xca30a;
     const FLIP_EVERY = 1400; // ms between quarter-turns
     const FLIP_FOR = 700;    // ms per quarter-turn
@@ -701,6 +724,19 @@
     };
 
     const request = () => { if (rafId === null) rafId = requestAnimationFrame(render); };
+
+    // Dark/light switch: redraw every frame while the colours fade, reading them fresh.
+    document.addEventListener("camovra:theme", () => {
+      const until = performance.now() + 800;
+      const step = (now) => {
+        LINE = getComputedStyle(document.documentElement).getPropertyValue("--art-line").trim() || LINE;
+        render(now);
+        if (now < until) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    // Page reloaded while already scrolled into Services: catch up.
+    if (document.documentElement.classList.contains("is-light")) document.dispatchEvent(new Event("camovra:theme"));
 
     // Rest while the puzzle animates (the art runs behind the whole page now).
     const resting = () => document.documentElement.classList.contains("puzzle-busy");
