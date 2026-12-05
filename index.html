@@ -29,8 +29,8 @@
     }
   })(document.documentElement);
 </script>
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="works.css">
+<link rel="stylesheet" href="styles.css?v=20261205a">
+<link rel="stylesheet" href="works.css?v=20261205a">
 </head>
 <body>
 <!-- Intro: loader, the logo rises out of the white, drains into a paint drop that travels to the nav, and the ink floods the empty nav logo.
@@ -231,18 +231,18 @@
        inside .service-icon; delete or swap it freely. To add a seventh
        service, copy a whole <li> ... </li> block. The grid re-flows itself.
        ===================================================================== -->
+  <!-- ===== SERVICES (redesigned Dec 5): what we do, how we work, call to action =====
+       Edit the card and step text freely; the layout adapts. -->
   <section class="services" id="services" aria-labelledby="services-title">
     <div class="container">
       <header class="services-head">
         <p class="eyebrow">Services</p>
-        <h2 class="section-title" id="services-title">Services built around your growth.</h2>
-        <p class="services-intro">Six ways we turn your idea into attention, leads and sales. Pick one, or let us combine them into a plan.</p>
+        <h2 class="section-title" id="services-title">What we do</h2>
+        <p class="services-intro">Brands, campaigns and content, built end to end.</p>
       </header>
 
       <ul class="services-grid" role="list">
-        <!-- 01 -->
         <li class="service reveal">
-          <span class="service-num" aria-hidden="true">01</span>
           <span class="service-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" focusable="false">
               <path class="i-line" d="M10 12h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22l-8 6v-6h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/>
@@ -250,12 +250,9 @@
             </svg>
           </span>
           <h3 class="service-title">Social media marketing</h3>
-          <p class="service-text">Content calendars, community and creators that keep your brand in the feed.</p>
+          <p class="service-text">Calendars, community and creators that keep you in the feed.</p>
         </li>
-
-        <!-- 02 -->
         <li class="service reveal">
-          <span class="service-num" aria-hidden="true">02</span>
           <span class="service-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" focusable="false">
               <circle class="i-line" cx="21" cy="21" r="12"/>
@@ -266,10 +263,7 @@
           <h3 class="service-title">Search engine optimisation</h3>
           <p class="service-text">Get found by people already searching for what you sell.</p>
         </li>
-
-        <!-- 03 -->
         <li class="service reveal">
-          <span class="service-num" aria-hidden="true">03</span>
           <span class="service-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" focusable="false">
               <circle class="i-line" cx="24" cy="24" r="17"/>
@@ -279,12 +273,9 @@
             </svg>
           </span>
           <h3 class="service-title">Paid ads</h3>
-          <p class="service-text">Campaigns on Google, Meta and LinkedIn, tuned every week for cost per result.</p>
+          <p class="service-text">Google, Meta and LinkedIn campaigns, tuned every week.</p>
         </li>
-
-        <!-- 04 -->
         <li class="service reveal">
-          <span class="service-num" aria-hidden="true">04</span>
           <span class="service-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" focusable="false">
               <path class="i-fill" d="M8 8h16v16H8z"/>
@@ -294,12 +285,9 @@
             </svg>
           </span>
           <h3 class="service-title">Branding and design</h3>
-          <p class="service-text">Names, logos and visual systems that people remember.</p>
+          <p class="service-text">Names, logos and visual systems people remember.</p>
         </li>
-
-        <!-- 05 -->
         <li class="service reveal">
-          <span class="service-num" aria-hidden="true">05</span>
           <span class="service-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" focusable="false">
               <rect class="i-line" x="13" y="5" width="22" height="38" rx="4"/>
@@ -307,12 +295,9 @@
             </svg>
           </span>
           <h3 class="service-title">Content and video</h3>
-          <p class="service-text">Short-form video, photography and copy made for each platform.</p>
+          <p class="service-text">Short-form video, photography and copy for every platform.</p>
         </li>
-
-        <!-- 06 -->
         <li class="service reveal">
-          <span class="service-num" aria-hidden="true">06</span>
           <span class="service-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" focusable="false">
               <rect class="i-line" x="5" y="8" width="38" height="30" rx="3"/>
@@ -321,11 +306,38 @@
             </svg>
           </span>
           <h3 class="service-title">Websites and analytics</h3>
-          <p class="service-text">Fast sites and clear dashboards, so you know what is working.</p>
+          <p class="service-text">Fast sites and clear dashboards that show what works.</p>
         </li>
       </ul>
 
-      <!-- Call to action under the services. Edit the two lines and the button text. -->
+      <!-- How we work: four steps joined by a line that draws itself as you scroll (script.js). -->
+      <div class="process" aria-labelledby="process-title">
+        <h3 class="process-title" id="process-title">How we work</h3>
+        <ol class="steps" role="list">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <h4 class="step-title">Discover</h4>
+            <p class="step-text">We learn your brand, audience and goals.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <h4 class="step-title">Create</h4>
+            <p class="step-text">Strategy, concepts and the content itself.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <h4 class="step-title">Launch</h4>
+            <p class="step-text">We run the campaign across the right channels.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">04</span>
+            <h4 class="step-title">Grow</h4>
+            <p class="step-text">We track results and keep improving.</p>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Call to action. Edit the two lines and the button text. -->
       <div class="services-cta reveal">
         <div>
           <h3 class="services-cta-title">Not sure which one you need?</h3>
@@ -340,7 +352,7 @@
 </main>
 
 
-<script src="script.js" defer></script>
-<script src="works.js" defer></script>
+<script src="script.js?v=20261205a" defer></script>
+<script src="works.js?v=20261205a" defer></script>
 </body>
 </html>

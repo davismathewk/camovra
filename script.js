@@ -569,6 +569,46 @@
     } catch (e) { /* older browsers */ }
   })();
 
+  /* ---------- How we work: the line draws itself as you scroll ---------- */
+  // Plain analogy: a progress bar tied to the scroll position, split into three pieces
+  // (one between each pair of numbers). Scrolling back up undraws it. Off with reduced motion.
+  (function steps() {
+    const list = document.querySelector(".steps");
+    if (!list || !root.classList.contains("motion")) return;
+    const items = Array.from(list.children);
+    const segs = items.length - 1;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const r = list.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 when the list's top reaches 85% down the screen, 1 when its bottom passes 60%.
+      const start = vh * 0.85, end = vh * 0.6;
+      const total = (start - end) + r.height;
+      const p = Math.min(1, Math.max(0, (start - r.top) / total));
+      const drawn = p * segs; // e.g. 1.5 = first line full, second half drawn
+      items.forEach((el, i) => {
+        el.style.setProperty("--seg", Math.min(1, Math.max(0, drawn - i)).toFixed(3));
+        // A number lights once the line reaches it (the first one as soon as drawing starts).
+        el.classList.toggle("is-dim", i === 0 ? p <= 0 : drawn < i - 0.02);
+      });
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    // Reduced motion switched on mid-visit: show the finished line.
+    try {
+      window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => {
+        if (!e.matches) return;
+        window.removeEventListener("scroll", onScroll);
+        items.forEach((el) => { el.style.removeProperty("--seg"); el.classList.remove("is-dim"); });
+      });
+    } catch (e) { /* older browsers */ }
+  })();
+
   /* ---------- Generative backdrop: seeded Truchet tiling ---------- */
   // Each square cell holds two quarter-circle arcs (the same curve as the puzzle tabs),
   // in one of two orientations. Random orientations link up into long winding paths.
