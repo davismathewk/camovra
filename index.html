@@ -29,8 +29,8 @@
     }
   })(document.documentElement);
 </script>
-<link rel="stylesheet" href="styles.css?v=20261205c">
-<link rel="stylesheet" href="works.css?v=20261205c">
+<link rel="stylesheet" href="styles.css?v=20261205d">
+<link rel="stylesheet" href="works.css?v=20261205d">
 </head>
 <body>
 <!-- Intro: loader, the logo rises out of the white, drains into a paint drop that travels to the nav, and the ink floods the empty nav logo.
@@ -235,50 +235,92 @@
        Edit the card and step text freely; the layout adapts. -->
   <section class="services" id="services" aria-labelledby="services-title">
     <div class="container">
-      <header class="services-head">
-        <p class="eyebrow">Services</p>
-        <h2 class="section-title" id="services-title">What we do</h2>
-        <p class="services-intro">Brands, campaigns and content, built end to end.</p>
-      </header>
+      <!-- Two columns (Davis, Dec 5): what we do on the left, how we do it on the right.
+           Stacks on phones, services first. -->
+      <div class="services-layout">
+        <div class="services-main">
+          <header class="services-head">
+            <p class="eyebrow">Services</p>
+            <h2 class="section-title" id="services-title">What we do</h2>
+            <p class="services-intro">Brands, campaigns and content, built end to end.</p>
+          </header>
 
-      <ul class="services-grid" role="list">
-        <li class="service reveal">
-          <span class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" focusable="false">
-              <path class="i-line" d="M10 12h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22l-8 6v-6h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/>
-              <path class="i-fill" d="M24 29s-7-4.2-7-9a3.6 3.6 0 0 1 7-1.4A3.6 3.6 0 0 1 31 20c0 4.8-7 9-7 9z"/>
-            </svg>
-          </span>
-          <h3 class="service-title">Social media marketing</h3>
-          <p class="service-text">Calendars, community and creators that keep you in the feed.</p>
-        </li>
-        <li class="service reveal">
-          <span class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" focusable="false">
-              <circle class="i-line" cx="21" cy="21" r="12"/>
-              <path class="i-line" d="M30 30l11 11"/>
-              <path class="i-fill" d="M15 24l4-5 4 3 5-6v10H15z"/>
-            </svg>
-          </span>
-          <h3 class="service-title">Search engine optimisation</h3>
-          <p class="service-text">Get found by people already searching for what you sell.</p>
-        </li>
-        <li class="service reveal">
-          <span class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" focusable="false">
-              <circle class="i-line" cx="24" cy="24" r="17"/>
-              <circle class="i-line" cx="24" cy="24" r="10"/>
-              <circle class="i-fill" cx="24" cy="24" r="4.5"/>
-              <path class="i-line" d="M24 3v6M24 39v6M3 24h6M39 24h6"/>
-            </svg>
-          </span>
-          <h3 class="service-title">Paid ads</h3>
-          <p class="service-text">Google, Meta and LinkedIn campaigns, tuned every week.</p>
-        </li>
-        <!-- Our workflow: sits between the two rows of cards (CSS order places it), as one wide tile.
-             The line between the numbers draws itself as you scroll (script.js). -->
-        <li class="process" aria-labelledby="process-title">
-          <h3 class="process-title" id="process-title">Our workflow</h3>
+          <ul class="services-grid" role="list">
+            <li class="service reveal">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <path class="i-line" d="M10 12h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22l-8 6v-6h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/>
+                  <path class="i-fill" d="M24 29s-7-4.2-7-9a3.6 3.6 0 0 1 7-1.4A3.6 3.6 0 0 1 31 20c0 4.8-7 9-7 9z"/>
+                </svg>
+              </span>
+              <h3 class="service-title">Social media marketing</h3>
+              <p class="service-text">Calendars, community and creators that keep you in the feed.</p>
+            </li>
+            <li class="service reveal">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <circle class="i-line" cx="21" cy="21" r="12"/>
+                  <path class="i-line" d="M30 30l11 11"/>
+                  <path class="i-fill" d="M15 24l4-5 4 3 5-6v10H15z"/>
+                </svg>
+              </span>
+              <h3 class="service-title">Search engine optimisation</h3>
+              <p class="service-text">Get found by people already searching for what you sell.</p>
+            </li>
+            <li class="service reveal">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <circle class="i-line" cx="24" cy="24" r="17"/>
+                  <circle class="i-line" cx="24" cy="24" r="10"/>
+                  <circle class="i-fill" cx="24" cy="24" r="4.5"/>
+                  <path class="i-line" d="M24 3v6M24 39v6M3 24h6M39 24h6"/>
+                </svg>
+              </span>
+              <h3 class="service-title">Paid ads</h3>
+              <p class="service-text">Google, Meta and LinkedIn campaigns, tuned every week.</p>
+            </li>
+            <li class="service reveal">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <path class="i-fill" d="M8 8h16v16H8z"/>
+                  <path class="i-line" d="M24 24h16v16H24z"/>
+                  <path class="i-line" d="M24 8a16 16 0 0 1 16 16H24z"/>
+                  <path class="i-line" d="M8 40a16 16 0 0 1 16-16v16z"/>
+                </svg>
+              </span>
+              <h3 class="service-title">Branding and design</h3>
+              <p class="service-text">Names, logos and visual systems people remember.</p>
+            </li>
+            <li class="service reveal">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <rect class="i-line" x="13" y="5" width="22" height="38" rx="4"/>
+                  <path class="i-fill" d="M21 17v14l11-7z"/>
+                </svg>
+              </span>
+              <h3 class="service-title">Content and video</h3>
+              <p class="service-text">Short-form video, photography and copy for every platform.</p>
+            </li>
+            <li class="service reveal">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <rect class="i-line" x="5" y="8" width="38" height="30" rx="3"/>
+                  <path class="i-line" d="M5 15h38"/>
+                  <path class="i-fill" d="M12 32h5v-8h-5zM21 32h5V21h-5zM30 32h5V26h-5z"/>
+                </svg>
+              </span>
+              <h3 class="service-title">Websites and analytics</h3>
+              <p class="service-text">Fast sites and clear dashboards that show what works.</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- How we do: the steps run top to bottom; the line between the numbers draws
+             itself as you scroll (script.js). -->
+        <aside class="process" aria-labelledby="process-title">
+          <p class="eyebrow">Workflow</p>
+          <h2 class="section-title process-title" id="process-title">How we do</h2>
+          <p class="services-intro">Four steps, from first call to results.</p>
           <ol class="steps" role="list">
             <li class="step">
               <span class="step-num" aria-hidden="true">01</span>
@@ -301,41 +343,8 @@
               <p class="step-text">We track results and keep improving.</p>
             </li>
           </ol>
-        </li>
-        <li class="service reveal">
-          <span class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" focusable="false">
-              <path class="i-fill" d="M8 8h16v16H8z"/>
-              <path class="i-line" d="M24 24h16v16H24z"/>
-              <path class="i-line" d="M24 8a16 16 0 0 1 16 16H24z"/>
-              <path class="i-line" d="M8 40a16 16 0 0 1 16-16v16z"/>
-            </svg>
-          </span>
-          <h3 class="service-title">Branding and design</h3>
-          <p class="service-text">Names, logos and visual systems people remember.</p>
-        </li>
-        <li class="service reveal">
-          <span class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" focusable="false">
-              <rect class="i-line" x="13" y="5" width="22" height="38" rx="4"/>
-              <path class="i-fill" d="M21 17v14l11-7z"/>
-            </svg>
-          </span>
-          <h3 class="service-title">Content and video</h3>
-          <p class="service-text">Short-form video, photography and copy for every platform.</p>
-        </li>
-        <li class="service reveal">
-          <span class="service-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" focusable="false">
-              <rect class="i-line" x="5" y="8" width="38" height="30" rx="3"/>
-              <path class="i-line" d="M5 15h38"/>
-              <path class="i-fill" d="M12 32h5v-8h-5zM21 32h5V21h-5zM30 32h5V26h-5z"/>
-            </svg>
-          </span>
-          <h3 class="service-title">Websites and analytics</h3>
-          <p class="service-text">Fast sites and clear dashboards that show what works.</p>
-        </li>
-      </ul>
+        </aside>
+      </div>
 
       <!-- Call to action. Edit the two lines and the button text. -->
       <div class="services-cta reveal">
@@ -352,7 +361,7 @@
 </main>
 
 
-<script src="script.js?v=20261205c" defer></script>
-<script src="works.js?v=20261205c" defer></script>
+<script src="script.js?v=20261205d" defer></script>
+<script src="works.js?v=20261205d" defer></script>
 </body>
 </html>
