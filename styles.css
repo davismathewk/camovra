@@ -973,6 +973,98 @@ a {
   color: var(--muted);
 }
 
+/* Desktop: both columns fit on one screen (Davis, Dec 5). Sizes follow the screen
+   height (vh), so the section grows on tall monitors and tightens on short laptops.
+   Cards go horizontal: icon on the left, words on the right. The CTA band follows below. */
+@media (min-width: 961px) {
+  .services {
+    padding-block: clamp(1.75rem, 6vh, 4.5rem);
+  }
+
+  .services-layout {
+    min-height: calc(100svh - 2 * clamp(1.75rem, 6vh, 4.5rem));
+    align-content: center;
+  }
+
+  .services-layout .services-head {
+    gap: clamp(0.375rem, 1vh, 0.75rem);
+    margin-bottom: clamp(1rem, 3.5vh, 2.25rem);
+  }
+
+  .process {
+    gap: clamp(0.375rem, 1vh, 0.75rem);
+  }
+
+  .services-layout .section-title {
+    font-size: clamp(1.875rem, 5.6vh, 3.5rem);
+  }
+
+  .services-layout .services-intro {
+    font-size: clamp(0.9375rem, 2vh, 1.125rem);
+  }
+
+  .services-layout .services-grid {
+    gap: clamp(0.625rem, 1.5vh, 1rem);
+  }
+
+  .services-layout .service {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    align-content: center;
+    padding: clamp(0.875rem, 2.4vh, 1.5rem) clamp(1rem, 1.6vw, 1.5rem);
+    border-radius: 16px;
+  }
+
+  .services-layout .service-icon {
+    grid-row: span 2;
+    width: clamp(38px, 5vh, 48px);
+    height: clamp(38px, 5vh, 48px);
+    margin: 0;
+    border-radius: 12px;
+  }
+
+  .services-layout .service-icon svg {
+    width: 62%;
+    height: 62%;
+  }
+
+  .services-layout .service-title {
+    font-size: clamp(1rem, 2.3vh, 1.25rem);
+  }
+
+  .services-layout .service-text {
+    font-size: clamp(0.8125rem, 1.75vh, 0.9375rem);
+    line-height: 1.45;
+  }
+
+  .steps {
+    --g: clamp(0.75rem, 2vh, 1.5rem);
+    --dot: clamp(34px, 4.6vh, 44px);
+    margin-top: calc(clamp(1rem, 3.5vh, 2.25rem) - clamp(0.375rem, 1vh, 0.75rem));
+    padding: clamp(1rem, 2.6vh, 1.75rem) clamp(1rem, 1.6vw, 1.5rem);
+  }
+
+  .step-num {
+    font-size: 0.8125rem;
+  }
+
+  .step-title {
+    margin-top: calc(var(--dot) / 2 - 0.7em);
+    font-size: clamp(1rem, 2.2vh, 1.125rem);
+  }
+
+  .step-text {
+    font-size: clamp(0.8125rem, 1.75vh, 0.9375rem);
+    line-height: 1.45;
+  }
+
+  .services-cta {
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 960px) {
   .services-layout {
     grid-template-columns: minmax(0, 1fr);
