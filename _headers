@@ -1,0 +1,22 @@
+# Cloudflare Pages response headers for the Camovra site.
+# Deploy the hero/ folder as the site root and this file is picked up automatically.
+# Syntax: a URL pattern, then indented "Name: value" lines. Max 100 rules.
+#
+# Without this file Pages sends "Cache-Control: public, max-age=0, must-revalidate"
+# on everything, so a returning visitor's browser re-checks every file (a quick 304,
+# but still one round trip each). The rules below let browsers keep the heavy,
+# rarely-changing files. HTML, CSS and JS keep the default so edits show up at once.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# The font never changes: keep it for a year.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Videos and posters: keep for 7 days, then quietly re-check in the background.
+# Not "immutable": if you replace work-02.mp4 under the same name, visitors get the
+# new one within a week. Use a new file name (work-02b.mp4) to update it instantly.
+/works/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

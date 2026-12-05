@@ -1,0 +1,633 @@
+/* Camovra: Works section
+   A 3D ring of vertical video cards (drag, swipe, arrows) and a full-screen player.
+   Uses the palette tokens from styles.css. Per-frame motion only writes
+   transform and opacity, set by works.js. */
+
+.works {
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.works-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-areas:
+    "eyebrow eyebrow"
+    "title   intro";
+  align-items: end;
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.works-intro {
+  grid-area: intro;
+  margin: 0;
+  max-width: 38ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.works-intro p {
+  margin: 0;
+}
+
+/* "Drag to spin · click to watch": plain text, no pill (Davis, 2026-12-04). */
+.works-intro .works-hint {
+  display: inline-block;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+/* ---------- Ring ---------- */
+
+.works-stage {
+  --card-w: clamp(168px, 20vw, 264px);
+  position: relative;
+  height: calc(var(--card-w) * 16 / 9 + 3rem);
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+  touch-action: pan-y; /* vertical swipes keep scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.works-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.works-track {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  transform-style: preserve-3d;
+  pointer-events: none; /* cards set further back in 3D sit "behind" this layer; let clicks through to them */
+}
+
+.works-card {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  width: var(--card-w);
+  aspect-ratio: 9 / 16;
+  margin-left: calc(var(--card-w) / -2);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--cloud) 22%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--cloud) 6%, var(--graphite));
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: inherit;
+  backface-visibility: hidden;
+  pointer-events: auto;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+}
+
+/* Before JS places them, stack cards so nothing flashes in a pile. */
+.works:not(.is-ready) .works-card:not(:first-child) {
+  opacity: 0;
+}
+
+.works-card:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+}
+
+.works-card-media,
+.works-card-ph,
+.works-card-img,
+.works-card-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Placeholder: graphite with a yellow quarter-circle tab and a big number. */
+.works-card-ph {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 100% 0, var(--brand) 0 22%, transparent 22.5%),
+    linear-gradient(160deg, color-mix(in srgb, var(--cloud) 10%, var(--graphite)), var(--graphite) 70%);
+}
+
+.works-card-num {
+  font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: -0.03em;
+  color: color-mix(in srgb, var(--cloud) 18%, transparent);
+}
+
+.works-card-img,
+.works-card-video {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.works-card-video {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.works-card-video.is-on {
+  opacity: 1;
+}
+
+/* Caption: category + title, bottom-left, over a soft shade for legibility. */
+.works-card-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 0.125rem;
+  padding: 3.5rem 1rem 1rem;
+  background: linear-gradient(to top, rgb(20 21 23 / 0.92), rgb(20 21 23 / 0));
+}
+
+.works-card-cat {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.works-card-cat:empty {
+  display: none;
+}
+
+.works-card-title {
+  font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cloud);
+}
+
+/* Play badge: only on the front card. */
+.works-card-play {
+  position: absolute;
+  top: 0.875rem;
+  left: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.works-card-play svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--on-brand);
+}
+
+.works-card.is-front .works-card-play {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Controls under the ring ---------- */
+
+.works-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.works-arrow,
+.player-arrow,
+.player-close {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--cloud) 35%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.works-arrow svg,
+.player-arrow svg,
+.player-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .works-arrow:hover,
+  .player-arrow:hover,
+  .player-close:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--on-brand);
+  }
+}
+
+.works-count,
+.player-count {
+  min-width: 5.5ch;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--muted);
+}
+
+.works.is-single .works-controls,
+.works.is-single .works-hint {
+  display: none;
+}
+
+.works-empty {
+  display: none;
+  margin: 0;
+  color: var(--muted);
+}
+
+.works.is-empty .works-empty {
+  display: block;
+}
+
+.works.is-empty .works-stage,
+.works.is-empty .works-controls,
+.works.is-empty .works-hint {
+  display: none;
+}
+
+/* ---------- Pop-out player ----------
+   No overlay or new window: the clicked card lifts out of the ring into
+   .works-pop, which sits over the ring on the page itself. works.js animates
+   the lift (transform only); the ring and its words fade back while it plays. */
+
+.works-play {
+  position: relative;
+}
+
+.works-stage,
+.works-controls,
+.works-head {
+  transition: opacity 450ms ease;
+}
+
+/* Light touch: the ring and words stay readable on both sides of the video. */
+.works.is-popped .works-stage {
+  opacity: 0.55;
+}
+
+.works.is-popped .works-head {
+  opacity: 0.75;
+}
+
+.works.is-popped .works-controls {
+  opacity: 0;
+}
+
+.works.is-popped .works-stage,
+.works.is-popped .works-controls {
+  pointer-events: none;
+}
+
+/* The card that flew out leaves an empty slot in the ring until it returns. */
+.works-card.is-lifted {
+  visibility: hidden;
+}
+
+.works-pop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;      /* a pop-out taller than the ring spills evenly above and below */
+  justify-content: center;
+  pointer-events: none;     /* clicks around the player reach the section, which closes it */
+}
+
+.works-pop[hidden] {
+  display: none;
+}
+
+/* Video centred on the page; a slim caption bar sits under it. */
+.works-pop-inner {
+  --vid-h: min(66vh, 600px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+.player-media {
+  position: relative;
+  flex: none;
+  height: var(--vid-h);
+  aspect-ratio: var(--ratio, 9 / 16);
+  max-width: calc(100vw - 32px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.85);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* The whole video is a "tap to put it back" surface. */
+.player-media {
+  cursor: pointer;
+}
+
+.player-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.player-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background-color: color-mix(in srgb, var(--cloud) 6%, var(--graphite));
+  background-size: cover;
+  background-position: center;
+  text-align: center;
+}
+
+.player-missing[hidden] {
+  display: none;
+}
+
+.player-missing p {
+  margin: 0;
+  padding: 0.75rem 1.125rem;
+  border-radius: 999px;
+  background: rgb(20 21 23 / 0.85);
+  font-weight: 700;
+  color: var(--cloud);
+}
+
+
+/* Caption bar fades up under the video once it has landed. */
+.player-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.875rem;
+  max-width: min(48rem, calc(100vw - 32px));
+  padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+  border-radius: 999px;
+  background: rgb(20 21 23 / 0.88);
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 240ms ease, transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.works-pop.is-open .player-info {
+  opacity: 1;
+  transform: none;
+  transition-delay: 300ms;
+}
+
+.player-info-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.player-cat {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.player-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+/* Tagline and description are kept in the markup for screen readers and later use,
+   but the slim bar shows only the essentials. */
+.player-tagline,
+.player-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.player-tagline[hidden],
+.player-text[hidden],
+.player-cat[hidden] {
+  display: none;
+}
+
+.player-cta.btn {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+}
+
+.player-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.player-nav .player-arrow {
+  width: 40px;
+  height: 40px;
+}
+
+/* A thin rule between the arrows and the close button, so close reads as its own action. */
+.player-sep {
+  width: 1px;
+  height: 24px;
+  margin-inline: 0.25rem;
+  background: color-mix(in srgb, var(--cloud) 25%, transparent);
+}
+
+.player-nav .player-count {
+  min-width: 4.5ch;
+  font-size: 0.75rem;
+}
+
+.works.is-single .player-prev,
+.works.is-single .player-next,
+.works.is-single .player-count,
+.works.is-single .player-sep {
+  display: none;
+}
+
+.player-arrow:focus-visible,
+.player-close:focus-visible,
+.works-arrow:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* Landscape videos: words go under the video. */
+.works-pop-inner.is-landscape {
+  --vid-h: auto;
+  flex-direction: column;
+}
+
+.works-pop-inner.is-landscape .player-media {
+  width: min(92vw, 960px);
+  height: auto;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 860px) {
+  .works-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow"
+      "title"
+      "intro";
+  }
+}
+
+@media (max-width: 560px) {
+  .works-stage {
+    --card-w: min(58vw, 220px);
+  }
+
+  .works-pop-inner {
+    --vid-h: min(58vh, 480px);
+  }
+
+  .player-info {
+    border-radius: 18px;
+    padding: 0.625rem 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-card-play,
+  .works-card-video,
+  .works-stage,
+  .works-controls,
+  .works-head,
+  .player-info,
+  .works-arrow,
+  .player-arrow,
+  .player-close {
+    transition: none;
+  }
+
+  .player-info {
+    transform: none;
+  }
+}
+
+/* ---------- Tap the video to pause / play ----------
+   A round icon in the middle of the video: it flashes on each tap, and a faint
+   play arrow stays while the video is paused. */
+.player-media .player-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(20 21 23 / 0.6);
+  color: var(--cloud);
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+.player-flash svg {
+  grid-area: 1 / 1;
+  width: 28px;
+  height: 28px;
+}
+
+.player-flash .icon-pause,
+.player-flash.shows-pause .icon-play {
+  display: none;
+}
+
+.player-flash.shows-pause .icon-pause {
+  display: block;
+}
+
+.player-flash.is-flashing {
+  animation: player-flash 650ms ease-out;
+}
+
+/* Paused: after the pause flash, a quiet play arrow waits in the middle. */
+.player-media.is-paused .player-flash:not(.is-flashing) {
+  opacity: 0.85;
+  transform: none;
+  transition: opacity 200ms ease;
+}
+
+.player-media.is-paused .player-flash:not(.is-flashing) .icon-pause {
+  display: none;
+}
+
+.player-media.is-paused .player-flash:not(.is-flashing) .icon-play {
+  display: block;
+}
+
+@keyframes player-flash {
+  0% { opacity: 0; transform: scale(0.85); }
+  25% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-flash.is-flashing {
+    animation: none;
+  }
+}

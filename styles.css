@@ -1,0 +1,1022 @@
+/* Camovra hero
+   Layout: split hero. Words on the left, two puzzle pieces on the right
+   ("our marketing strategy" + "your idea") that join as the visitor scrolls.
+   Stacks to one column on phones.
+   Theme: a single deliberate dark look: deep graphite, soft cloud white and
+   sunshine yellow. It does not switch with the system light/dark setting. */
+
+/* Archivo, self-hosted (latin subset, variable weight 400-800 and width 100-125%).
+   Same file Google Fonts serves; the licence (SIL OFL) allows self-hosting. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url("assets/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* ===== Palette: change these three lines to re-colour the whole page =====
+     Experiment (Dec 2): graphite + cloud white + sunshine yellow, from Davis's reference.
+     Backups: hero-backup-v5 = pink/black on white, v2 = orange. */
+  --graphite: #1c1d20;  /* Deep Graphite: page background, text on yellow */
+  --cloud: #f2f4f1;     /* Soft Cloud White: text, logo, the "our strategy" piece */
+  --yellow: #f7d247;    /* Logo yellow (Dec 4, from the new Camovra logo; was #ffc928) */
+  --grey: #969698;      /* Logo grey: the bulb, quiet labels (6.4:1 on graphite) */
+
+  /* Roles. --paper is the surface, --ink is what is drawn on it. */
+  --brand: var(--yellow);
+  --ink: var(--cloud);
+  --paper: var(--graphite);
+
+  /* Everything below is derived from the three above.
+     Contrast: cloud on graphite 15.6:1, yellow on graphite 11.5:1, graphite on yellow 11.5:1.
+     Yellow on cloud is only 1.4:1, so yellow never sits on cloud and vice versa. */
+  --on-brand: var(--graphite);
+  --brand-hover: var(--cloud);
+
+  /* Puzzle pieces */
+  --piece-dark: var(--cloud);            /* "our marketing strategy" */
+  --piece-dark-text: var(--graphite);
+  --piece-accent: var(--graphite);       /* "marketing": heavier weight instead of a colour */
+  --ink-on-orange: var(--graphite);      /* "your idea" on yellow */
+
+  /* Neutrals */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: color-mix(in srgb, var(--cloud) 78%, var(--graphite)); /* 10.6:1 */
+  --line: var(--ink);
+  --line-soft: color-mix(in srgb, var(--cloud) 22%, var(--graphite));
+
+  /* Generative backdrop (drawn on canvas; script.js reads these) */
+  --art-line: var(--cloud);
+  --art-accent: var(--brand);
+
+  /* Interaction */
+  --btn-bg: var(--brand);
+  --btn-fg: var(--on-brand);
+  --btn-bg-hover: var(--cloud);
+  --btn-fg-hover: var(--graphite);
+  --focus: var(--ink);
+
+  /* Logo colours (the inline SVG logos read these). Dark page: letters in cloud white. */
+  --logo-yellow: var(--yellow);
+  --logo-grey: var(--grey);
+  --logo-ink: var(--cloud);
+  --logo-lens: #fff;
+
+  /* Type: one family, two widths. Archivo's width axis echoes the wide logo lettering. */
+  --font: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
+  /* The logo's tagline is set in monospace. System fonts only: nothing extra to download. */
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Sizes */
+  --container: 1200px;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --radius: 4px;
+
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  transition: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter-l);
+  top: 8px;
+  z-index: 20;
+  padding: 0.5rem 0.875rem;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 32px);
+  margin-inline: auto;
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: relative;
+  z-index: 10;
+}
+
+.site-main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Generative backdrop: fixed behind everything, never catches clicks. */
+.site-art {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.site-art.is-ready {
+  opacity: 1;
+}
+
+/* Dim the art while the puzzle snaps: opacity only, so it costs nothing to animate. */
+.puzzle-busy .site-art.is-ready {
+  opacity: 0.45;
+  transition-duration: 300ms;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: 2px;
+  color: var(--fg); /* the mark draws in currentColor: white in dark mode, ink in light mode */
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 200px;
+  height: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list a {
+  font-size: 0.9375rem;
+  text-decoration: none;
+  color: var(--muted);
+  border-radius: 2px;
+  transition: color 150ms ease;
+}
+
+.nav-list a:hover {
+  color: var(--fg);
+}
+
+.nav-list .nav-contact {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding-block: clamp(2rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 5rem);
+}
+
+.hero-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1.75rem;
+  justify-items: start;
+}
+
+/* Brand line from the logo: "BRANDING & ADVERTISING" spaced out in grey,
+   then the tagline in monospace. */
+.hero-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 1rem;
+  margin: 0 0 -0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+.hero-tagline {
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--yellow);
+}
+
+.hero-title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font);
+  font-size: clamp(2.5rem, 1.1rem + 4.4vw, 4.75rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.hero-lede {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem);
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 0.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.875rem 1.625rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font);
+  /* Black on the pink brand colour is 5.67:1, so this passes AA at any size. */
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.btn:hover {
+  background: var(--btn-bg-hover);
+  color: var(--btn-fg-hover);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.35em;
+  text-decoration-color: var(--brand);
+  border-radius: 2px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Puzzle (signature) ---------- */
+
+.puzzle {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+.puzzle svg {
+  width: 86%; /* leaves room for the pieces to drift apart without hitting the edge */
+  height: auto;
+  overflow: visible;
+  cursor: default;
+}
+
+.puzzle-text {
+  font-family: var(--font);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.pc-dark-face { fill: var(--piece-dark); }
+.pc-orange-face { fill: var(--brand); }
+
+.t-light { fill: var(--piece-dark-text); font-weight: 600; font-size: 32px; }
+.t-accent { fill: var(--piece-accent); font-weight: 900; font-size: 32px; }
+.t-big { font-weight: 800; font-size: 46px; }
+.t-on-orange { fill: var(--ink-on-orange); }
+.t-ink { fill: var(--ink-on-orange); }
+
+/* Every moving group rotates around its own centre. */
+.pc-pos,
+.pc-float,
+.pc-pair {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Joined is the default, so the page is complete without JS or with reduced motion.
+   The head script adds .motion only when JS runs and motion is allowed; these rules
+   paint the "apart" pose on first frame, then script.js drives the pieces from scroll
+   progress with inline transforms (which override these). Keep the numbers in sync
+   with APART in script.js. */
+.motion .pc-dark-pos {
+  transform: translate(46px, 26px) rotate(11deg);
+}
+
+.motion .pc-orange-pos {
+  transform: translate(-52px, -30px) rotate(-12deg);
+}
+
+/* No outline when the pieces are clicked or tapped (Safari draws a blue ring on any
+   focused element). Keyboard users still get a clear yellow ring. */
+.puzzle svg:focus {
+  outline: none;
+}
+
+.puzzle svg:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.motion .puzzle svg {
+  cursor: pointer;
+  touch-action: pan-y; /* never block normal vertical scrolling */
+}
+
+/* Snap feedback: a quick squash-and-settle of the pair plus a ring at the joint. */
+.puzzle.is-snapped .pc-pair {
+  animation: snap-pulse 420ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.pc-ring {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.puzzle.is-snapped .pc-ring {
+  animation: snap-ring 600ms ease-out;
+}
+
+@keyframes snap-pulse {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.045); }
+  60% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+
+@keyframes snap-ring {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* Hint under the pieces, only shown while they are apart. */
+.puzzle-hint {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 300ms ease, visibility 0s linear 300ms;
+}
+
+.motion .puzzle:not(.is-joined) .puzzle-hint {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+
+/* ---------- Intro ---------- */
+/* Shading for the "pressed into the paint" look is the only place soft shadows appear. */
+
+.intro {
+  display: none;
+}
+
+.intro-play .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* Keep the page from scrolling and the nav logo hidden while the intro owns the screen. */
+.intro-play body {
+  overflow: hidden;
+}
+
+.intro-play .brand-mark {
+  visibility: hidden;
+}
+
+.intro-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+}
+
+.intro-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.875rem;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.intro-loader.is-done {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.intro-pct {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+/* The bulb lights up as the page loads: its yellow parts go from a dim glow
+   to full logo yellow, driven by --p (0 to 1) that script.js sets on the loader. */
+.intro-bulb {
+  width: clamp(72px, 16vw, 104px);
+  height: auto;
+  margin-bottom: 0.5rem;
+  --logo-yellow: color-mix(in srgb, var(--yellow) calc(18% + var(--p, 0) * 82%), var(--paper));
+  filter: drop-shadow(0 0 calc(var(--p, 0) * 22px) color-mix(in srgb, var(--yellow) calc(var(--p, 0) * 45%), transparent));
+}
+
+.intro-tagline {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1.0625rem);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.intro-pct {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-bar {
+  width: min(260px, 60vw);
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  overflow: hidden;
+}
+
+.intro-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--brand);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+}
+
+.intro-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* Two copies of the logo, stacked: the dent left in the paint, and the logo rising out. */
+.intro-logo {
+  position: absolute;
+  width: min(560px, 72vw);
+  height: auto;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.intro-logo--dent {
+  color: var(--paper);
+  /* The dent is the logo's shape pressed into the paint: every colour becomes paper. */
+  --logo-yellow: var(--paper);
+  --logo-grey: var(--paper);
+  --logo-ink: var(--paper);
+  --logo-lens: var(--paper);
+  opacity: 0;
+}
+
+.intro-logo--rise {
+  color: var(--ink);
+  opacity: 0;
+}
+
+.intro-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: var(--yellow); /* the light from the bulb travels to the nav */
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.intro-navspot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.intro-navspot .intro-logo {
+  width: 100%;
+}
+
+.intro-skip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  text-align: center;
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  color: var(--ink);
+  opacity: 0.55;
+  transition: opacity 300ms ease;
+}
+
+.intro.is-leaving .intro-skip {
+  opacity: 0;
+}
+
+/* ---------- Services ---------- */
+/* No background or border: the generative art runs behind the whole page as one surface.
+   The cards keep a solid fill so their text sits on a calm background.
+   Grid lines are soft 1px borders so the grid recedes on the dark page. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+.services {
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.services-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-areas:
+    "eyebrow eyebrow"
+    "title   intro";
+  align-items: end;
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.eyebrow {
+  grid-area: eyebrow;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--brand);
+  border-radius: 0 0 0 14px; /* quarter circle, the puzzle-tab curve */
+}
+
+.section-title {
+  grid-area: title;
+  margin: 0;
+  font-size: clamp(2.125rem, 1rem + 3.4vw, 3.75rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+.services-intro {
+  grid-area: intro;
+  margin: 0;
+  max-width: 38ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* Six cards. The outer box draws the top/left edge; each card draws its right/bottom,
+   so neighbours share a single 1px line at any column count. */
+.services-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line-soft);
+  border-left: 1px solid var(--line-soft);
+}
+
+.service {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  padding-top: clamp(4.25rem, 6vw, 5rem);
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--paper);
+}
+
+/* Pink bar that grows across the top on hover. */
+.service::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 6px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.service-num {
+  position: absolute;
+  top: clamp(1.5rem, 3vw, 2.25rem);
+  right: clamp(1.5rem, 3vw, 2.25rem);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.service-icon {
+  position: absolute;
+  top: clamp(1.5rem, 3vw, 2.25rem);
+  left: clamp(1.5rem, 3vw, 2.25rem);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  transition: background-color 200ms ease;
+}
+
+.service-icon svg {
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+}
+
+.service-icon .i-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  transition: stroke 200ms ease;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.service-icon .i-fill {
+  fill: var(--brand);
+  transition: fill 200ms ease;
+}
+
+.service-title {
+  margin: 0;
+  margin-top: 1.25rem;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 800;
+  font-stretch: 110%;
+  font-variation-settings: "wdth" 110;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.service-text {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .service:hover::before {
+    transform: scaleX(1);
+  }
+
+  /* Icon tile flips to yellow; its lines and accent turn graphite so they stay visible. */
+  .service:hover .service-icon {
+    background: var(--brand);
+  }
+
+  .service:hover .service-icon {
+    border-color: var(--brand);
+  }
+
+  .service:hover .service-icon .i-fill {
+    fill: var(--on-brand);
+  }
+
+  .service:hover .service-icon .i-line {
+    stroke: var(--on-brand);
+  }
+}
+
+/* Call to action: a yellow band, graphite words, a graphite button. */
+.services-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.5rem, 4vw, 3rem);
+  background: var(--brand);
+  border-radius: var(--radius);
+}
+
+.services-cta .btn {
+  background: var(--graphite);
+  color: var(--cloud);
+}
+
+.services-cta-title {
+  margin: 0 0 0.375rem;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  line-height: 1.1;
+  color: var(--on-brand);
+}
+
+.services-cta-text {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--on-brand);
+}
+
+/* On yellow, the hover swap needs its own colours. */
+.services-cta .btn:hover {
+  background: var(--cloud);
+  color: var(--graphite);
+}
+
+.services-cta .btn:focus-visible {
+  outline-color: var(--graphite);
+}
+
+/* Scroll reveal. Only hidden once script.js has set .reveal-ready,
+   so the content is always visible if JS fails or motion is reduced. */
+.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 600ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-ready .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Responsive ---------- */
+
+
+@media (max-width: 860px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .puzzle {
+    max-width: 520px;
+  }
+
+  .services-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow"
+      "title"
+      "intro";
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .services-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .services-cta .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  /* With JS, collapse the links behind a menu button. Without JS they stay visible and wrap. */
+  .js .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+  }
+
+  .nav-list {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .js .site-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding: 0.5rem var(--gutter-r) 1.25rem var(--gutter-l);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .js .site-nav:not(.is-open) {
+    display: none;
+  }
+
+  .js .nav-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .js .nav-list a {
+    display: block;
+    padding-block: 0.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .brand-mark {
+    width: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Belt and braces: the head script already skips the apart state here. */
+  .pc-pos,
+  .pc-float,
+  .pc-pair,
+  .pc-ring {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .reveal-ready .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .service::before,
+  .service-icon,
+  .service-icon .i-fill,
+  .site-art,
+  .puzzle-hint,
+  .pc-pos,
+  .btn,
+  .link,
+  .nav-list a {
+    transition: none;
+  }
+}

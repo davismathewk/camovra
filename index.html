@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camovra | Digital marketing</title>
+<meta name="description" content="Camovra plans, creates and runs digital marketing campaigns that get your brand noticed.">
+<meta name="theme-color" content="#1c1d20">
+<link rel="icon" href="assets/logo/camovra-symbol-light.svg" type="image/svg+xml">
+<!-- Archivo is self-hosted (see @font-face in styles.css): one less server to connect to.
+     Preloading it lets the download start alongside the CSS instead of after it. -->
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Runs before first paint: enables JS-only styles, and the floating "apart" puzzle state
+  // only when the visitor allows motion (otherwise the pieces simply render joined).
+  (function (d) {
+    d.classList.add("js");
+    var motion = false;
+    try {
+      motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) {}
+    if (motion) d.classList.add("motion");
+
+    // Intro plays on every load and reload, unless the visitor prefers reduced motion.
+    if (motion) {
+      d.classList.add("intro-play");
+      // Failsafe: if script.js never runs, never leave the visitor stuck behind the intro.
+      window.__introFailsafe = setTimeout(function () { d.classList.remove("intro-play"); }, 6000);
+    }
+  })(document.documentElement);
+</script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="works.css">
+</head>
+<body>
+<!-- Intro: loader, the logo rises out of the white, drains into a paint drop that travels to the nav, and the ink floods the empty nav logo.
+     Decorative and hidden from screen readers; only shown when the head script adds .intro-play. -->
+<div class="intro" aria-hidden="true">
+  <div class="intro-bg"></div>
+  <div class="intro-loader">
+    <svg class="intro-bulb" viewBox="-94 -131 223 275" aria-hidden="true" focusable="false">
+<path fill="var(--logo-grey,#969698)" d="M-3 -88.95A89 89 0 1 0 88.95 3H63.93A64 64 0 1 1 -3 -63.93Z"/>
+<path fill="var(--logo-grey,#969698)" stroke="var(--logo-grey,#969698)" stroke-width="10" stroke-linejoin="round" d="M120.65 -9.22A121 121 0 0 0 110.85 -48.5L90.16 -38.41A98 98 0 0 1 97.64 -8.41ZM98.05 -70.9A121 121 0 0 0 69.17 -99.28L56.8 -79.86A98 98 0 0 1 78.85 -58.19ZM46.56 -111.68A121 121 0 0 0 7.11 -120.79L6.71 -97.77A98 98 0 0 1 36.83 -90.82Z"/>
+<g fill="var(--logo-grey,#969698)"><rect x="-31" y="95" width="62" height="11" rx="5.5"/><rect x="-26" y="111" width="52" height="12" rx="6"/><rect x="-16.5" y="128" width="33" height="11" rx="5.5"/></g>
+<path fill="var(--logo-yellow,#F7D247)" fill-rule="evenodd" d="M-3 -54.92A55 55 0 1 0 54.92 3H17.75A18 18 0 1 1 -3 -17.75ZM-9.67 -41.9A43 43 0 0 0 -33.42 -27.06L-26.42 -21.4A34 34 0 0 1 -7.65 -33.13ZM-38.65 -18.85A43 43 0 0 0 -42.68 -5.24L-33.75 -4.14A34 34 0 0 1 -30.56 -14.9Z"/>
+<path fill="var(--logo-yellow,#F7D247)" d="M3 -86.95A87 87 0 0 1 86.95 -3H51.91A52 52 0 0 0 3 -51.91Z"/>
+<path fill="var(--logo-ink,#221F1E)" d="M3 -3V-26.83A27 27 0 0 1 26.83 -3Z"/>
+    </svg>
+    <p class="intro-tagline">Where vision becomes identity</p>
+    <div class="intro-bar"><span class="intro-fill"></span></div>
+    <p class="intro-pct">0%</p>
+  </div>
+  <div class="intro-stage"></div>
+  <p class="intro-skip">Click or press any key to skip</p>
+</div>
+
+<!-- Generative backdrop: seeded Truchet tiling drawn by script.js. Decorative only. -->
+<canvas class="site-art" aria-hidden="true"></canvas>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="#top">
+      <!-- New Camovra logo (Dec 4): bulb symbol + wordmark, redrawn as vectors from Davis's artwork.
+           Colours come from --logo-* in styles.css; standalone files are in assets/logo/. -->
+      <svg class="brand-mark" aria-hidden="true" focusable="false" viewBox="-36 357 1076 221">
+<g transform="translate(40.38 462.43) scale(0.78)"><path fill="var(--logo-grey,#969698)" d="M-3 -88.95A89 89 0 1 0 88.95 3H63.93A64 64 0 1 1 -3 -63.93Z"/>
+<path fill="var(--logo-grey,#969698)" stroke="var(--logo-grey,#969698)" stroke-width="10" stroke-linejoin="round" d="M120.65 -9.22A121 121 0 0 0 110.85 -48.5L90.16 -38.41A98 98 0 0 1 97.64 -8.41ZM98.05 -70.9A121 121 0 0 0 69.17 -99.28L56.8 -79.86A98 98 0 0 1 78.85 -58.19ZM46.56 -111.68A121 121 0 0 0 7.11 -120.79L6.71 -97.77A98 98 0 0 1 36.83 -90.82Z"/>
+<g fill="var(--logo-grey,#969698)"><rect x="-31" y="95" width="62" height="11" rx="5.5"/><rect x="-26" y="111" width="52" height="12" rx="6"/><rect x="-16.5" y="128" width="33" height="11" rx="5.5"/></g>
+<path fill="var(--logo-yellow,#F7D247)" fill-rule="evenodd" d="M-3 -54.92A55 55 0 1 0 54.92 3H17.75A18 18 0 1 1 -3 -17.75ZM-9.67 -41.9A43 43 0 0 0 -33.42 -27.06L-26.42 -21.4A34 34 0 0 1 -7.65 -33.13ZM-38.65 -18.85A43 43 0 0 0 -42.68 -5.24L-33.75 -4.14A34 34 0 0 1 -30.56 -14.9Z"/>
+<path fill="var(--logo-yellow,#F7D247)" d="M3 -86.95A87 87 0 0 1 86.95 -3H51.91A52 52 0 0 0 3 -51.91Z"/>
+<path fill="var(--logo-ink,#221F1E)" d="M3 -3V-26.83A27 27 0 0 1 26.83 -3Z"/></g>
+<path fill="none" stroke="var(--logo-ink,#221F1E)" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="3.6" d="M275 419H233C202 419 187 434 187 470.5C187 507 202 522 233 522H275M299 428C312 421 325 419 342 419H352C379 419 385 431 385 458V506C385 517 388 521 397 522M385 467H336C308 467 299 477 299 494.5C299 512 308 522 336 522H350C373 522 385 512 385 497M427 526V421L481 514L535 421V526M699 416L744 515L789 416M826 526V422H877C903 422 911 433 911 452C911 471 903 482 877 482H826M866 482L912 526M938 428C951 421 964 419 981 419H991C1018 419 1024 431 1024 458V506C1024 517 1027 521 1036 522M1024 467H975C947 467 938 477 938 494.5C938 512 947 522 975 522H989C1012 522 1024 512 1024 497"/>
+<rect x="555" y="383" width="133" height="169" fill="var(--logo-yellow,#F7D247)"/>
+<path fill="var(--logo-lens,#fff)" fill-rule="evenodd" d="M678 471L677.92 479.13L677.66 484.31L677.24 488.74L676.64 492.71L675.88 496.34L674.95 499.7L673.85 502.83L672.58 505.74L671.15 508.46L669.54 510.99L667.77 513.33L665.83 515.5L663.72 517.49L661.43 519.31L658.97 520.96L656.33 522.43L653.49 523.74L650.45 524.87L647.17 525.82L643.64 526.61L639.77 527.22L635.46 527.65L630.41 527.91L622.5 528L614.59 527.91L609.54 527.65L605.23 527.22L601.36 526.61L597.83 525.82L594.55 524.87L591.51 523.74L588.67 522.43L586.03 520.96L583.57 519.31L581.28 517.49L579.17 515.5L577.23 513.33L575.46 510.99L573.85 508.46L572.42 505.74L571.15 502.83L570.05 499.7L569.12 496.34L568.36 492.71L567.76 488.74L567.34 484.31L567.08 479.13L567 471L567.08 462.87L567.34 457.69L567.76 453.26L568.36 449.29L569.12 445.66L570.05 442.3L571.15 439.17L572.42 436.26L573.85 433.54L575.46 431.01L577.23 428.67L579.17 426.5L581.28 424.51L583.57 422.69L586.03 421.04L588.67 419.57L591.51 418.26L594.55 417.13L597.83 416.18L601.36 415.39L605.23 414.78L609.54 414.35L614.59 414.09L622.5 414L630.41 414.09L635.46 414.35L639.77 414.78L643.64 415.39L647.17 416.18L650.45 417.13L653.49 418.26L656.33 419.57L658.97 421.04L661.43 422.69L663.72 424.51L665.83 426.5L667.77 428.67L669.54 431.01L671.15 433.54L672.58 436.26L673.85 439.17L674.95 442.3L675.88 445.66L676.64 449.29L677.24 453.26L677.66 457.69L677.92 462.87ZM666.5 471L666.44 478.95L666.25 483.61L665.93 487.48L665.49 490.9L664.93 493.99L664.24 496.83L663.42 499.44L662.48 501.87L661.41 504.11L660.21 506.2L658.88 508.12L657.42 509.89L655.83 511.51L654.1 512.99L652.24 514.33L650.22 515.52L648.04 516.57L645.69 517.48L643.15 518.25L640.37 518.88L637.3 519.37L633.82 519.72L629.64 519.93L622.5 520L615.36 519.93L611.18 519.72L607.7 519.37L604.63 518.88L601.85 518.25L599.31 517.48L596.96 516.57L594.78 515.52L592.76 514.33L590.9 512.99L589.17 511.51L587.58 509.89L586.12 508.12L584.79 506.2L583.59 504.11L582.52 501.87L581.58 499.44L580.76 496.83L580.07 493.99L579.51 490.9L579.07 487.48L578.75 483.61L578.56 478.95L578.5 471L578.56 463.05L578.75 458.39L579.07 454.52L579.51 451.1L580.07 448.01L580.76 445.17L581.58 442.56L582.52 440.13L583.59 437.89L584.79 435.8L586.12 433.88L587.58 432.11L589.17 430.49L590.9 429.01L592.76 427.67L594.78 426.48L596.96 425.43L599.31 424.52L601.85 423.75L604.63 423.12L607.7 422.63L611.18 422.28L615.36 422.07L622.5 422L629.64 422.07L633.82 422.28L637.3 422.63L640.37 423.12L643.15 423.75L645.69 424.52L648.04 425.43L650.22 426.48L652.24 427.67L654.1 429.01L655.83 430.49L657.42 432.11L658.88 433.88L660.21 435.8L661.41 437.89L662.48 440.13L663.42 442.56L664.24 445.17L664.93 448.01L665.49 451.1L665.93 454.52L666.25 458.39L666.44 463.05ZM593 471a29.5 29.5 0 1 0 59 0a29.5 29.5 0 1 0 -59 0ZM600 471a22.5 22.5 0 1 0 45 0a22.5 22.5 0 1 0 -45 0ZM612 471a10.5 10.5 0 1 0 21 0a10.5 10.5 0 1 0 -21 0Z"/>
+      </svg>
+      <span class="visually-hidden">Camovra home</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul class="nav-list">
+        <li><a href="#works">Works</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a class="nav-contact" href="#contact">Get in touch</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span>Branding &amp; advertising</span> <span class="hero-tagline">Where vision becomes identity</span></p>
+        <h1 class="hero-title" id="hero-title">Marketing that refuses to blend in.</h1>
+        <div class="hero-actions">
+          <a class="btn" href="#contact">Start a project</a>
+          <a class="link" href="#services">See our services</a>
+        </div>
+      </div>
+
+      <!-- Signature: your idea + our strategy. Starts apart and floating; a click or tap brings them together, another pulls them apart.
+           Joined is the default state, so it is complete without JS and with reduced motion. -->
+      <figure class="puzzle" id="puzzle">
+        <svg viewBox="10 -10 500 370" role="img" aria-label="Two puzzle pieces fitting together: your idea and our marketing strategy." focusable="false">
+          <defs>
+            <path id="p-dark" d="M464 80H390V72A34 34 0 1 0 350 72V80H276A16 16 0 0 0 260 96V190H252A34 34 0 1 0 252 230H260V324A16 16 0 0 0 276 340H464A16 16 0 0 0 480 324V96A16 16 0 0 0 464 80Z"/>
+            <path id="p-orange" d="M244 80H170V88A34 34 0 1 1 130 88V80H56A16 16 0 0 0 40 96V324A16 16 0 0 0 56 340H244A16 16 0 0 0 260 324V230H252A34 34 0 1 1 252 190H260V96A16 16 0 0 0 244 80Z"/>
+          </defs>
+
+          <g class="pc-pair">
+            <!-- Orange piece -->
+            <g class="pc-pos pc-orange-pos">
+              <g class="pc-float pc-orange-float">
+                <use class="pc-orange-face" href="#p-orange"/>
+                <text class="puzzle-text t-big t-on-orange" x="126" y="188">your</text>
+                <text class="puzzle-text t-big t-ink" x="126" y="242">idea</text>
+              </g>
+            </g>
+
+            <!-- Dark piece, drawn last so its tab sits over the orange notch -->
+            <g class="pc-pos pc-dark-pos">
+              <g class="pc-float pc-dark-float">
+                <use class="pc-dark-face" href="#p-dark"/>
+                <text class="puzzle-text t-light" x="370" y="168">our</text>
+                <text class="puzzle-text t-accent" x="370" y="210">marketing</text>
+                <text class="puzzle-text t-light" x="370" y="252">strategy</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- Snap ring at the joint -->
+          <circle class="pc-ring" cx="224" cy="210" r="40"/>
+        </svg>
+        <figcaption class="puzzle-hint" aria-hidden="true">Tap or click the pieces to fit them together</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       WORKS
+       The cards are built by works.js from the WORKS list at the top of that
+       file: add one line per video there (title, category, poster, video).
+       Video files go in works/videos/, card images in works/posters/.
+       Edit the heading and intro words here.
+       ===================================================================== -->
+  <section class="works" id="works" aria-labelledby="works-title" aria-roledescription="carousel">
+    <div class="container">
+      <header class="works-head">
+        <p class="eyebrow">Works</p>
+        <h2 class="section-title" id="works-title">Work that gets watched.</h2>
+        <div class="works-intro">
+          <p class="works-hint" aria-hidden="true">Drag to spin · click to watch</p>
+        </div>
+      </header>
+
+      <!-- Stage + controls share one box, so the pop-out can sit over the ring it came from. -->
+      <div class="works-play">
+      <div class="works-stage">
+        <div class="works-track" role="group" aria-label="Videos. Use the left and right arrow keys to browse, Enter to play."></div>
+      </div>
+
+      <div class="works-controls">
+        <button class="works-arrow works-prev" type="button" aria-label="Previous video">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="works-count" aria-hidden="true">01 / 01</span>
+        <button class="works-arrow works-next" type="button" aria-label="Next video">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- The clicked card lifts out of the ring into this spot and plays here, on the page.
+           Filled and animated by works.js. -->
+      <div class="works-pop" hidden>
+        <div class="works-pop-inner" role="region" aria-label="Now playing">
+          <div class="works-pop-media player-media">
+            <video class="player-video" playsinline preload="none"></video>
+            <div class="player-missing" hidden><p>Video coming soon</p></div>
+            <!-- Play/pause feedback when the video is tapped (decorative; the status line below is for screen readers). -->
+            <span class="player-flash" aria-hidden="true">
+              <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+            </span>
+            <p class="player-state visually-hidden" aria-live="polite"></p>
+          </div>
+          <div class="player-info">
+            <div class="player-info-text">
+              <p class="player-cat"></p>
+              <h3 class="player-title"></h3>
+            </div>
+            <p class="player-tagline"></p>
+            <p class="player-text"></p>
+            <a class="btn player-cta" href="#contact">I want one like this</a>
+            <div class="player-nav">
+              <button class="player-arrow player-prev" type="button" aria-label="Previous video">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <span class="player-count">01 / 01</span>
+              <button class="player-arrow player-next" type="button" aria-label="Next video">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <span class="player-sep" aria-hidden="true"></span>
+              <button class="player-arrow player-close" type="button" aria-label="Close video and return it to the ring">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <p class="visually-hidden works-live" aria-live="polite" aria-atomic="true"></p>
+      <p class="works-empty">New work is on its way.</p>
+      <noscript><p>Turn on JavaScript to browse and play our videos.</p></noscript>
+    </div>
+  </section>
+  <!-- ===== END WORKS ===== -->
+
+  <!-- =====================================================================
+       SERVICES
+       Edit the words here. Each service is one <li class="service">:
+       change the <h3> (name) and the <p> (one-liner). The icon is the <svg>
+       inside .service-icon; delete or swap it freely. To add a seventh
+       service, copy a whole <li> ... </li> block. The grid re-flows itself.
+       ===================================================================== -->
+  <section class="services" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <header class="services-head">
+        <p class="eyebrow">Services</p>
+        <h2 class="section-title" id="services-title">Services built around your growth.</h2>
+        <p class="services-intro">Six ways we turn your idea into attention, leads and sales. Pick one, or let us combine them into a plan.</p>
+      </header>
+
+      <ul class="services-grid" role="list">
+        <!-- 01 -->
+        <li class="service reveal">
+          <span class="service-num" aria-hidden="true">01</span>
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <path class="i-line" d="M10 12h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22l-8 6v-6h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/>
+              <path class="i-fill" d="M24 29s-7-4.2-7-9a3.6 3.6 0 0 1 7-1.4A3.6 3.6 0 0 1 31 20c0 4.8-7 9-7 9z"/>
+            </svg>
+          </span>
+          <h3 class="service-title">Social media marketing</h3>
+          <p class="service-text">Content calendars, community and creators that keep your brand in the feed.</p>
+        </li>
+
+        <!-- 02 -->
+        <li class="service reveal">
+          <span class="service-num" aria-hidden="true">02</span>
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <circle class="i-line" cx="21" cy="21" r="12"/>
+              <path class="i-line" d="M30 30l11 11"/>
+              <path class="i-fill" d="M15 24l4-5 4 3 5-6v10H15z"/>
+            </svg>
+          </span>
+          <h3 class="service-title">Search engine optimisation</h3>
+          <p class="service-text">Get found by people already searching for what you sell.</p>
+        </li>
+
+        <!-- 03 -->
+        <li class="service reveal">
+          <span class="service-num" aria-hidden="true">03</span>
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <circle class="i-line" cx="24" cy="24" r="17"/>
+              <circle class="i-line" cx="24" cy="24" r="10"/>
+              <circle class="i-fill" cx="24" cy="24" r="4.5"/>
+              <path class="i-line" d="M24 3v6M24 39v6M3 24h6M39 24h6"/>
+            </svg>
+          </span>
+          <h3 class="service-title">Paid ads</h3>
+          <p class="service-text">Campaigns on Google, Meta and LinkedIn, tuned every week for cost per result.</p>
+        </li>
+
+        <!-- 04 -->
+        <li class="service reveal">
+          <span class="service-num" aria-hidden="true">04</span>
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <path class="i-fill" d="M8 8h16v16H8z"/>
+              <path class="i-line" d="M24 24h16v16H24z"/>
+              <path class="i-line" d="M24 8a16 16 0 0 1 16 16H24z"/>
+              <path class="i-line" d="M8 40a16 16 0 0 1 16-16v16z"/>
+            </svg>
+          </span>
+          <h3 class="service-title">Branding and design</h3>
+          <p class="service-text">Names, logos and visual systems that people remember.</p>
+        </li>
+
+        <!-- 05 -->
+        <li class="service reveal">
+          <span class="service-num" aria-hidden="true">05</span>
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <rect class="i-line" x="13" y="5" width="22" height="38" rx="4"/>
+              <path class="i-fill" d="M21 17v14l11-7z"/>
+            </svg>
+          </span>
+          <h3 class="service-title">Content and video</h3>
+          <p class="service-text">Short-form video, photography and copy made for each platform.</p>
+        </li>
+
+        <!-- 06 -->
+        <li class="service reveal">
+          <span class="service-num" aria-hidden="true">06</span>
+          <span class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <rect class="i-line" x="5" y="8" width="38" height="30" rx="3"/>
+              <path class="i-line" d="M5 15h38"/>
+              <path class="i-fill" d="M12 32h5v-8h-5zM21 32h5V21h-5zM30 32h5V26h-5z"/>
+            </svg>
+          </span>
+          <h3 class="service-title">Websites and analytics</h3>
+          <p class="service-text">Fast sites and clear dashboards, so you know what is working.</p>
+        </li>
+      </ul>
+
+      <!-- Call to action under the services. Edit the two lines and the button text. -->
+      <div class="services-cta reveal">
+        <div>
+          <h3 class="services-cta-title">Not sure which one you need?</h3>
+          <p class="services-cta-text">Tell us about your idea and we'll suggest a plan.</p>
+        </div>
+        <a class="btn" href="#contact">Start a project</a>
+      </div>
+    </div>
+  </section>
+  <!-- ===== END SERVICES ===== -->
+
+</main>
+
+
+<script src="script.js" defer></script>
+<script src="works.js" defer></script>
+</body>
+</html>
