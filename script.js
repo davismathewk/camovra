@@ -592,6 +592,43 @@
     update();
   })();
 
+  /* ---------- Contact form: check the fields, then open the visitor's email app ---------- */
+  // No server and no keys in this file: the message goes out from the visitor's own email.
+  // To use a form service later (Formspree, Web3Forms...), set the form's action and method
+  // and remove the mailto part below.
+  (function contactForm() {
+    const form = document.querySelector(".connect-form");
+    if (!form) return;
+    const to = form.getAttribute("data-to") || "";
+    const note = form.querySelector(".form-note");
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const fields = [
+      { el: form.elements.name, err: "cf-name-err", check: (v) => v.length >= 2 || "Please tell us your name." },
+      { el: form.elements.email, err: "cf-email-err", check: (v) => EMAIL.test(v) || "Please enter a valid email, like name@company.com." },
+      { el: form.elements.message, err: "cf-msg-err", check: (v) => v.length >= 10 || "A line or two about your project helps (10+ characters)." },
+    ];
+    const validate = (f) => {
+      const ok = f.check(f.el.value.trim());
+      const msg = ok === true ? "" : ok;
+      f.el.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (msg) f.el.setAttribute("aria-describedby", f.err); else f.el.removeAttribute("aria-describedby");
+      document.getElementById(f.err).textContent = msg;
+      return !msg;
+    };
+    fields.forEach((f) => f.el.addEventListener("blur", () => { if (f.el.value) validate(f); }));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const bad = fields.filter((f) => !validate(f));
+      if (bad.length) { bad[0].el.focus(); return; }
+      const name = fields[0].el.value.trim();
+      const subject = "Project enquiry from " + name;
+      const body = fields[2].el.value.trim() + "\n\n" + name + "\n" + fields[1].el.value.trim();
+      window.location.href = "mailto:" + encodeURIComponent(to).replace("%40", "@") +
+        "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      if (note) note.textContent = "Your email app should open now. If it doesn't, write to us at " + to + ".";
+    });
+  })();
+
   /* ---------- How we work: the line draws itself as you scroll ---------- */
   // Plain analogy: a progress bar tied to the scroll position, split into three pieces
   // (one between each pair of numbers). Scrolling back up undraws it. Off with reduced motion.

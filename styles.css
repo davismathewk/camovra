@@ -1230,6 +1230,275 @@ a {
   }
 }
 
+/* ---------- Our Team ---------- */
+.team {
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.team-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.member {
+  min-width: 0;
+}
+
+/* Photo slot: 4:5 portrait. A real <img class="member-photo"> takes the same box. */
+.member-photo {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  object-fit: cover;
+}
+
+.member-sil {
+  width: 72%;
+  fill: color-mix(in srgb, var(--ink) 14%, var(--paper));
+}
+
+.member-name {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  font-stretch: 110%;
+  font-variation-settings: "wdth" 110;
+  color: var(--fg);
+}
+
+.member-role {
+  margin: 0.125rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* ---------- Connect with us ---------- */
+.connect {
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.connect-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.connect-info {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.connect-info .eyebrow,
+.connect-info .section-title,
+.connect-info .services-intro {
+  grid-area: auto;
+}
+
+.contact-list {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.contact-list li {
+  display: grid;
+  gap: 0.125rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.contact-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.contact-list a {
+  justify-self: start;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.contact-list a:hover {
+  text-decoration-thickness: 4px;
+}
+
+.socials {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  gap: 0.625rem;
+}
+
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  color: var(--fg);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.socials a:hover {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.socials svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.socials .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The form sits on a tile like the cards. */
+.connect-form {
+  display: grid;
+  gap: 1.125rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 0.875rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem; /* 16px+: stops iPhones zooming into the field */
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--brand);
+}
+
+.field [aria-invalid="true"] {
+  border-color: #c0392b;
+}
+
+.field-error {
+  min-height: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #b03a2e; /* 5.6:1 on white */
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.connect-form .btn {
+  justify-self: start;
+}
+
+.form-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  padding-block: 2rem calc(2rem + env(safe-area-inset-bottom, 0px));
+  background: var(--graphite);
+  color: var(--cloud);
+}
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+
+.footer-row p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.footer-brand {
+  font-weight: 700;
+}
+
+.footer-tagline {
+  font-family: var(--mono);
+  color: var(--yellow);
+}
+
+.footer-copy {
+  color: color-mix(in srgb, var(--cloud) 70%, var(--graphite));
+}
+
+@media (max-width: 860px) {
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .connect-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .connect-form .btn {
+    width: 100%;
+  }
+}
+
 /* Scroll reveal. Only hidden once script.js has set .reveal-ready,
    so the content is always visible if JS fails or motion is reduced. */
 .reveal-ready .reveal {
