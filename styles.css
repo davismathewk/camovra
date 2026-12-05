@@ -623,7 +623,9 @@ a {
   left: 0;
   top: 0;
   border-radius: 50%;
-  background: var(--yellow); /* the light from the bulb travels to the nav */
+  /* White-hot core melting into logo yellow, like light from the lens. */
+  background: radial-gradient(circle at 42% 38%, #fff 0%, #fff 22%, color-mix(in srgb, #fff 45%, var(--yellow)) 42%, var(--yellow) 68%);
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--yellow) 45%, transparent);
   pointer-events: none;
   opacity: 0;
   will-change: transform;

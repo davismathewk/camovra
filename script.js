@@ -213,12 +213,16 @@
     const setDot = (el, x, y, extra) => { el.style.transform = `translate(${x}px, ${y}px) ${extra || ""}`; };
 
     const centreOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+    // The yellow camera "O" of the wordmark: the drop leaves from it and lands in it (Davis, Dec 5).
+    // Its centre in logo units is (621.5, 467.5); as a fraction of the logo box:
+    const O_FX = (621.5 + 36) / 1076, O_FY = (467.5 - 357) / 221;
+    const oOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width * O_FX, y: r.top + r.height * O_FY, w: r.width, h: r.height }; };
     let from = null;
 
     /* ---- Phase 3: the logo sinks back into the paint, and the black drains into one drop ---- */
     const sink = () => {
-      const c = centreOf(centre.rise);
-      from = { x: c.x, y: c.y + c.h * 0.18 }; // the drop gathers just below the logo's middle
+      const c = oOf(centre.rise);
+      from = { x: c.x, y: c.y }; // the drop gathers in the yellow "O"
       play(centre, SINK, true, travel, (p) => {
         const g = easeOut(span(p, 0.3, 1)); // drop swells as the logo drains away
         // A little wobble as it gathers, like liquid settling.
@@ -231,7 +235,7 @@
     /* ---- Phase 4: the drop travels to the nav spot while the white lifts away ---- */
     const travel = () => {
       placeNavSpot();
-      const to = centreOf(navSpot);
+      const to = oOf(navSpot); // lands in the nav logo's "O"
       // Curved path: rise first, then swing across (quadratic Bezier).
       const ctrl = { x: from.x + (to.x - from.x) * 0.15, y: to.y - 40 };
       const at = (t) => ({
@@ -316,9 +320,9 @@
     /* ---- Phase 5: the drop lands in the middle of the empty logo and floods it ---- */
     const splash = (to) => {
       // Where the drop landed, in the logo's own coordinates (the middle of the mark).
-      const cx = VB.x + VB.w / 2, cy = VB.y + VB.h * 0.5;
+      const cx = 621.5, cy = 467.5; // the "O" (logo units): the light spreads out from it
       const startR = (DROP * 0.7 / 2) * (VB.w / to.w); // same size as the drop on screen
-      const endR = VB.w * 0.62;                         // enough to reach both ends of the word
+      const endR = VB.w * 0.72;                         // from the "O", enough to reach the bulb at the far left
 
       // The drop sinks into the letters: a quick squash, then it is gone into the fill.
       const base = `translate(${to.x}px, ${to.y}px)`;
