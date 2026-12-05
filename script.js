@@ -344,6 +344,15 @@
     };
   })();
 
+  /* ---------- Hero height: one full screen minus the nav (see .hero in styles.css) ---------- */
+  const header = document.querySelector(".site-header");
+  if (header) {
+    const setHeaderH = () => document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+    setHeaderH();
+    if ("ResizeObserver" in window) new ResizeObserver(setHeaderH).observe(header);
+    else window.addEventListener("resize", setHeaderH);
+  }
+
   /* ---------- Mobile menu ---------- */
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.getElementById("site-nav");
