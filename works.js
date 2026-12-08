@@ -224,13 +224,45 @@ const WORKS = [
   const step = (dir, focus) => goTo(Math.round(target) + dir, focus);
 
   /* ---------- Drag and swipe ----------
+     Three ways to turn the ring, all sharing the same "follow, then fling and settle":
+     - mouse: click and drag (pointer events)
+     - phone/tablet: one-finger horizontal swipe (touch events, see below)
+     - laptop trackpad: two-finger horizontal swipe (wheel events with deltaX)
      touch-action: pan-y on the stage means vertical swipes still scroll the page
-     natively; only horizontal drags turn the ring. */
+     natively; only horizontal movement turns the ring. */
   let drag = null;
   let suppressClick = false;
 
+  const stopSpring = () => { if (raf) { cancelAnimationFrame(raf); raf = null; lastT = 0; } };
+
+  // Move the ring with the finger/mouse. g = gesture state, x = current clientX.
+  const follow = (g, x, t) => {
+    const dt = Math.max(1, t - g.lastT);
+    g.v = (-(x - g.lastX) / geo.pxPerCard) / dt; // cards per ms
+    g.lastX = x;
+    g.lastT = t;
+    pos = g.start - (x - g.x) / geo.pxPerCard;
+    target = pos;
+    vel = 0;
+    render();
+    syncFront(false);
+  };
+
+  // Let go: carry the release speed a little further, then settle on a whole card.
+  const release = (g) => {
+    stage.classList.remove("is-dragging");
+    suppressClick = true; // the click that follows a drag must not pop a video out
+    setTimeout(() => { suppressClick = false; }, 0);
+    const fling = reduce ? 0 : Math.max(-3, Math.min(3, g.v * 180));
+    target = Math.round(pos + fling);
+    vel = reduce ? 0 : g.v * 0.6;
+    run();
+  };
+
+  // Mouse and pen. Touch is handled separately below: Safari on iPhone does not
+  // reliably deliver horizontal pointer moves inside the 3D ring.
   stage.addEventListener("pointerdown", (e) => {
-    if (N < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (N < 2 || e.pointerType === "touch" || (e.pointerType === "mouse" && e.button !== 0)) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: target, moved: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
   });
 
@@ -243,36 +275,94 @@ const WORKS = [
       drag.moved = true;
       stage.setPointerCapture(e.pointerId);
       stage.classList.add("is-dragging");
-      if (raf) { cancelAnimationFrame(raf); raf = null; lastT = 0; }
+      stopSpring();
     }
-    const dt = Math.max(1, e.timeStamp - drag.lastT);
-    drag.v = (-(e.clientX - drag.lastX) / geo.pxPerCard) / dt; // cards per ms
-    drag.lastX = e.clientX;
-    drag.lastT = e.timeStamp;
-    pos = drag.start - dx / geo.pxPerCard;
-    target = pos;
-    vel = 0;
-    render();
-    syncFront(false);
+    follow(drag, e.clientX, e.timeStamp);
   });
 
   const endDrag = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
-    stage.classList.remove("is-dragging");
-    if (!d.moved) return;
-    suppressClick = true; // the click that follows a drag must not pop a video out
-    setTimeout(() => { suppressClick = false; }, 0);
-    // Fling: carry the release speed a little further, then settle on a whole card.
-    const fling = reduce ? 0 : Math.max(-3, Math.min(3, d.v * 180));
-    target = Math.round(pos + fling);
-    vel = reduce ? 0 : d.v * 0.6;
-    run();
+    if (!d.moved) { stage.classList.remove("is-dragging"); return; }
+    release(d);
   };
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
   stage.addEventListener("lostpointercapture", endDrag);
+
+  /* Phone swipe. The first 8px decide the direction: sideways turns the ring (and
+     stops the page from moving), up/down is left to the browser to scroll the page. */
+  let swipe = null;
+  stage.addEventListener("touchstart", (e) => {
+    if (N < 2 || e.touches.length !== 1) { swipe = null; return; }
+    const t = e.touches[0];
+    swipe = { x: t.clientX, y: t.clientY, start: target, axis: null, lastX: t.clientX, lastT: e.timeStamp, v: 0 };
+  }, { passive: true });
+
+  stage.addEventListener("touchmove", (e) => {
+    if (!swipe) return;
+    if (e.touches.length !== 1) { endSwipe(); return; } // a second finger: pinch-zoom wins
+    const t = e.touches[0];
+    if (!swipe.axis) {
+      const dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      swipe.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (swipe.axis === "x") {
+        swipe.start = target;
+        swipe.x = t.clientX; // start following from here, so there is no jump
+        swipe.lastX = t.clientX;
+        stage.classList.add("is-dragging");
+        stopSpring();
+      }
+    }
+    if (swipe.axis !== "x") return;
+    if (e.cancelable) e.preventDefault();
+    follow(swipe, t.clientX, e.timeStamp);
+  }, { passive: false });
+
+  const endSwipe = () => {
+    const g = swipe;
+    swipe = null;
+    if (g && g.axis === "x") release(g);
+  };
+  stage.addEventListener("touchend", endSwipe);
+  stage.addEventListener("touchcancel", endSwipe);
+
+  /* Laptop trackpad: two-finger sideways swipe arrives as wheel events with deltaX,
+     followed by a tail of smaller "momentum" events. The ring follows them all, then
+     settles on the nearest card once they stop. Mostly-vertical scrolling is left
+     alone, so the page still scrolls. Each gesture is locked to one direction, so a
+     slightly diagonal swipe doesn't jitter between scrolling and turning. */
+  let wheel = null;
+  stage.addEventListener("wheel", (e) => {
+    if (N < 2 || e.ctrlKey) return; // ctrlKey = pinch-zoom on trackpads
+    if (typeof popOpen !== "undefined" && popOpen) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientWidth : 1;
+    const dx = e.deltaX * unit, dy = e.deltaY * unit;
+    if (!wheel) {
+      if (dx === 0 && dy === 0) return;
+      wheel = { axis: Math.abs(dx) > Math.abs(dy) ? "x" : "y", timer: 0 };
+      if (wheel.axis === "x") { stopSpring(); stage.classList.add("is-dragging"); }
+    }
+    clearTimeout(wheel.timer);
+    wheel.timer = setTimeout(() => {
+      const w = wheel;
+      wheel = null;
+      if (w.axis !== "x") return;
+      stage.classList.remove("is-dragging");
+      target = Math.round(pos);
+      vel = 0;
+      run();
+    }, 160);
+    if (wheel.axis !== "x") return;
+    e.preventDefault(); // also stops the browser's swipe-back/forward
+    pos += dx / geo.pxPerCard;
+    target = pos;
+    vel = 0;
+    render();
+    syncFront(false);
+  }, { passive: false });
   stage.addEventListener("dragstart", (e) => e.preventDefault());
 
   /* ---------- Clicks and keys ---------- */

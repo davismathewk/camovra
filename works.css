@@ -53,6 +53,7 @@
   perspective: 1400px;
   perspective-origin: 50% 45%;
   touch-action: pan-y; /* vertical swipes keep scrolling the page */
+  overscroll-behavior-x: contain; /* a sideways swipe here never means "go back a page" */
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;

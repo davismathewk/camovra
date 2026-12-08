@@ -1,0 +1,200 @@
+/* =====================================================================
+   About us (Dec 7): in-page section #about, between Why choose us and Connect.
+   Left: Davis's text. Right: the Camovra bulb logo, animated
+   (glow breathes, orbit turns, rays light up in turn, lens pulses).
+   Closing line in a yellow band, words rise in one by one.
+   All motion sits inside prefers-reduced-motion: no-preference.
+   ===================================================================== */
+
+.about { padding: clamp(4.5rem, 10vw, 8rem) 0; }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.about-label {
+  display: block;
+  width: fit-content;
+  margin: 0 0 0.75rem;
+  padding: 0 0.15em;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  /* Yellow underline instead of yellow text: yellow on white is unreadable. */
+  background: linear-gradient(var(--yellow), var(--yellow)) 0 100% / 100% 0.35em no-repeat;
+}
+
+.about-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  line-height: 1.02;
+  font-weight: 800;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.about-lead {
+  margin: 0 0 1rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.about-copy p:not(.eyebrow):not(.about-label):not(.about-lead) {
+  margin: 0 0 1rem;
+  max-width: 62ch;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- Animated logo ---------- */
+.about-logo {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+}
+
+.al-glow {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--yellow) 70%, transparent) 0%, transparent 68%);
+  filter: blur(18px);
+  opacity: 0.55;
+}
+
+.al-orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.al-orbit ellipse {
+  fill: none;
+  stroke: var(--grey);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+}
+.al-dot { fill: var(--yellow); stroke: var(--ink); stroke-width: 0.8; }
+.al-dot2 { fill: var(--ink); stroke: none; }
+
+.al-bulb { position: relative; width: 62%; height: auto; overflow: visible; }
+
+/* ---------- Quote + closing band ---------- */
+.about-quote {
+  margin: clamp(3rem, 7vw, 5.5rem) 0 clamp(2rem, 4vw, 3rem);
+  max-width: 24ch;
+  font-size: clamp(1.6rem, 3.6vw, 2.9rem);
+  line-height: 1.12;
+  font-weight: 800;
+  font-variation-settings: "wdth" 110;
+  text-wrap: balance;
+}
+
+.about-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.25rem, 4vw, 3rem);
+  border-radius: 20px;
+  background: var(--yellow);
+  color: var(--graphite);
+}
+
+.about-band-line {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.8vw, 2rem);
+  line-height: 1.2;
+  font-weight: 800;
+  font-variation-settings: "wdth" 112;
+}
+.kw-brand { white-space: nowrap; }
+.kw { display: inline-block; }
+
+.about .about-btn {
+  --btn-bg: var(--graphite);
+  --btn-fg: var(--yellow);
+  --btn-bg-hover: #fff;
+  --btn-fg-hover: var(--graphite);
+  flex: none;
+}
+.about .about-btn:focus-visible { outline: 3px solid var(--graphite); outline-offset: 3px; }
+
+/* The band line uses word-by-word motion instead of the generic fade. */
+.reveal-ready .about-band-line.reveal { opacity: 1; transform: none; }
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .al-glow { animation: al-breathe 4.8s ease-in-out infinite; }
+  .al-orbit { animation: al-spin 22s linear infinite; }
+  .al-bulb { animation: al-bob 6s ease-in-out infinite; }
+  .al-lens { animation: al-lens 4.8s ease-in-out infinite; }
+  .al-quarter { transform-origin: 0 0; animation: al-quarter 4.8s ease-in-out infinite; }
+
+  /* Rays light up one after another, like the bulb switching on. */
+  .al-ray { animation: al-ray 4.8s ease-in-out infinite; }
+  .al-r2 { animation-delay: 0.25s; }
+  .al-r3 { animation-delay: 0.5s; }
+
+  /* Closing line: words rise in one by one. */
+  .reveal-ready .about-band-line .kw {
+    opacity: 0;
+    transform: translateY(0.6em);
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  .reveal-ready .about-band-line.is-in .kw { opacity: 1; transform: none; }
+}
+
+@keyframes al-breathe {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50%      { opacity: 0.8;  transform: scale(1.06); }
+}
+@keyframes al-spin { to { transform: rotate(360deg); } }
+@keyframes al-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes al-lens {
+  0%, 30%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  45%, 60%      { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--yellow) 90%, transparent)); }
+}
+@keyframes al-quarter {
+  0%, 30%, 100% { transform: rotate(0deg); }
+  50%           { transform: rotate(-6deg); }
+}
+@keyframes al-ray {
+  0%, 20%, 85%, 100% { fill: var(--grey); stroke: var(--grey); }
+  35%, 65%           { fill: var(--yellow); stroke: var(--yellow); }
+}
+
+/* ---------- Layout ---------- */
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-logo { width: min(78%, 340px); order: -1; }
+}
+@media (max-width: 560px) {
+  .about-band { flex-direction: column; align-items: flex-start; }
+  .about .about-btn { width: 100%; }
+}
+
+/* "About Us" heading (Dec 7, Davis): same style as the other section titles. */
+.about-heading { margin-bottom: 1.5rem; }
+/* Davis's tagline now sits under the heading, so it steps down a size. */
+.about-title { font-size: clamp(1.5rem, 3vw, 2.5rem); }
+
+/* Big "About Us" heading (Dec 8, Davis): full width above the text and logo. */
+.about-head { margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.about .about-heading {
+  margin: 0;
+  font-size: clamp(3.5rem, 11vw, 9rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}

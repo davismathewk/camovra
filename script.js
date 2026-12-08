@@ -547,6 +547,9 @@
     document.querySelectorAll(".services-grid .reveal").forEach((el, i) => {
       el.style.setProperty("--reveal-delay", `${(i % 3) * 90}ms`);
     });
+    document.querySelectorAll(".why-list .reveal").forEach((el, i) => {
+      el.style.setProperty("--reveal-delay", `${(i % 2) * 90}ms`);
+    });
 
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -574,12 +577,23 @@
   // middle of the screen the page turns white; scrolling back up turns it dark again.
   (function lightServices() {
     const svc = document.getElementById("services");
+    const team = document.getElementById("team");
+    const quote = document.querySelector(".about-quote");
     if (!svc) return;
     const meta = document.querySelector('meta[name="theme-color"]');
     let light = null, ticking = false;
     const update = () => {
       ticking = false;
-      const on = svc.getBoundingClientRect().top < window.innerHeight * 0.5;
+      // Dark again once Our Team reaches the middle (Davis, Dec 7): white only for
+      // Services and Clients.
+      const mid = window.innerHeight * 0.5;
+      // White again from the About quote ("We don't just create advertisements...")
+      // to the end of the page (Davis, Dec 7).
+      const past = (el) => el && el.getBoundingClientRect().top < mid;
+      // EXPERIMENT (Dec 8, Davis): white hero too, until Works reaches the middle.
+      // To revert: delete heroWhite from the line below (and the head-script line in index.html).
+      const heroWhite = !past(document.getElementById("works"));
+      const on = heroWhite || (past(svc) && !past(team)) || past(quote);
       if (on === light) return;
       light = on;
       root.classList.toggle("is-light", on);
@@ -698,7 +712,12 @@
     let rand = rng(SEED);
     let flipping = null; // { i, start }
     let timer = null, rafId = null;
-    let pointer = null;
+    // Random glows (Dec 8, Davis): soft spots that brighten the lines on their own, then
+    // fade. The mouse makes no difference. Each glow: centre, start time, length.
+    let glows = [];
+    let glowTimer = null;
+    let lastFrame = 0;
+    const GLOW_R = 190, GLOW_MS = 3600, GLOW_MAX = 3;
 
     const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -729,15 +748,17 @@
       const cx = (i % cols) * size + size / 2;
       const cy = Math.floor(i / cols) * size + size / 2;
       let a = (t.accent ? 0.34 : 0.17) * strength(cx, cy);
-      if (pointer) {
-        const d = Math.hypot(cx - pointer.x, cy - pointer.y);
-        a += 0.22 * (1 - smooth(0, 180, d));
+      let g = 0;
+      for (const gl of glows) {
+        const d = Math.hypot(cx - gl.x, cy - gl.y);
+        if (d < GLOW_R) g = Math.max(g, gl.k * (1 - smooth(0, GLOW_R, d)));
       }
+      a += 0.3 * g;
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate((t.o + turn) * Math.PI / 2);
       ctx.globalAlpha = Math.min(a, 0.6);
-      ctx.strokeStyle = t.accent ? ACCENT : LINE;
+      ctx.strokeStyle = t.accent || g > 0.35 ? ACCENT : LINE;
       ctx.lineWidth = t.accent ? 2 : 1.25;
       const h = size / 2;
       ctx.beginPath();
@@ -749,6 +770,10 @@
     };
 
     const render = (now) => {
+      // Glow strength: eases in, holds, eases out (a slow sine over GLOW_MS).
+      glows = glows.filter((gl) => now - gl.start < GLOW_MS);
+      for (const gl of glows) gl.k = Math.sin(Math.PI * Math.min(1, (now - gl.start) / GLOW_MS));
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } // one loop at a time
       ctx.clearRect(0, 0, W, H);
       let turn = 0;
       if (flipping) {
@@ -757,7 +782,13 @@
         if (p >= 1) { tiles[flipping.i].o = (tiles[flipping.i].o + 1) % 4; flipping = null; turn = 0; }
       }
       for (let i = 0; i < tiles.length; i++) drawTile(i, flipping && flipping.i === i ? turn : 0);
-      rafId = flipping ? requestAnimationFrame(render) : null;
+      lastFrame = now;
+      rafId = flipping || glows.length ? requestAnimationFrame(tick) : null;
+    };
+    // About 30 frames a second is plenty for a slow glow and halves the work.
+    const tick = (now) => {
+      if (!flipping && now - lastFrame < 32) { rafId = requestAnimationFrame(tick); return; }
+      render(now);
     };
 
     const request = () => { if (rafId === null) rafId = requestAnimationFrame(render); };
@@ -780,14 +811,16 @@
 
     const flip = () => {
       if (flipping || resting()) return;
-      // Prefer cells near the pointer so the pattern seems to respond; otherwise anywhere.
-      let i = Math.floor(rand() * tiles.length);
-      if (pointer && rand() < 0.6) {
-        const c = Math.min(cols - 1, Math.max(0, Math.floor(pointer.x / size) + Math.floor(rand() * 5) - 2));
-        const r = Math.min(rows - 1, Math.max(0, Math.floor(pointer.y / size) + Math.floor(rand() * 5) - 2));
-        i = r * cols + c;
-      }
+      const i = Math.floor(rand() * tiles.length);
       flipping = { i, start: performance.now() };
+      request();
+    };
+
+    // A new glow somewhere random every 1.4 to 3 seconds, at most a few at once.
+    const spawnGlow = () => {
+      glowTimer = window.setTimeout(spawnGlow, 1400 + Math.random() * 1600);
+      if (resting() || glows.length >= GLOW_MAX) return;
+      glows.push({ x: Math.random() * W, y: Math.random() * H, start: performance.now(), k: 0 });
       request();
     };
 
@@ -795,6 +828,8 @@
       const run = !document.hidden && !reduce.matches;
       if (run && !timer) timer = window.setInterval(flip, FLIP_EVERY);
       if (!run && timer) { window.clearInterval(timer); timer = null; }
+      if (run && !glowTimer) glowTimer = window.setTimeout(spawnGlow, 600);
+      if (!run && glowTimer) { window.clearTimeout(glowTimer); glowTimer = null; glows = []; request(); }
     };
 
     let resizeT = null;
@@ -803,21 +838,24 @@
       resizeT = window.setTimeout(() => { flipping = null; build(); request(); }, 150);
     });
 
-    // Pointer glow (mouse only; touch would just flash).
-    window.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || reduce.matches) return;
-      pointer = { x: e.clientX, y: e.clientY };
-      if (resting()) return;
-      request();
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => { pointer = null; request(); });
+    // (Dec 8) The pointer glow is gone: hovering makes no difference; glows are random.
 
     document.addEventListener("visibilitychange", sync);
-    reduce.addEventListener("change", () => { pointer = null; sync(); request(); });
+    reduce.addEventListener("change", () => { sync(); request(); });
 
     build();
     render(performance.now());
     canvas.classList.add("is-ready");
     sync();
   })();
+})();
+
+/* Ringing telephone: pause the animation while Why choose us is off-screen (Dec 7). */
+(function phoneRing() {
+  const phone = document.querySelector(".why-phone");
+  if (!phone || !("IntersectionObserver" in window)) return;
+  phone.classList.add("is-off");
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => phone.classList.toggle("is-off", !e.isIntersecting));
+  }).observe(phone);
 })();

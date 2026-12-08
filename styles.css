@@ -1282,6 +1282,190 @@ a {
   color: var(--muted);
 }
 
+/* ---------- Why choose us (Dec 7) ----------
+   Left: heading, intro and three short promises (sticky on wide screens, plain
+   CSS, the page still scrolls natively). Right: four numbered reasons on soft
+   tiles, 2 x 2. Same tokens as Services, so it follows the light/dark switch.
+   Numbers sit on a yellow tile with graphite text (11.5:1); yellow is never text. */
+.why {
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.why-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.why-head {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.why-head .eyebrow,
+.why-head .section-title,
+.why-head .services-intro {
+  grid-area: auto;
+}
+
+.why-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+}
+
+.why-fact {
+  min-width: 0;
+}
+
+.why-fact dt {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.why-fact dd {
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.why-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.why-item {
+  display: grid;
+  align-content: start;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: clamp(1.5rem, 2.6vw, 2rem);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+}
+
+.why-num {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.875rem;
+  border-radius: 14px 14px 14px 26px; /* echoes the puzzle-tab curve of the eyebrow mark */
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  font-stretch: 110%;
+  font-variation-settings: "wdth" 110;
+  font-variant-numeric: tabular-nums;
+}
+
+.why-title {
+  margin: 0;
+  font-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+  font-weight: 800;
+  font-stretch: 110%;
+  font-variation-settings: "wdth" 110;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.why-text {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Cat cut-out under the three promises. Sized by width and by screen height so the
+   sticky column always fits on screen. Floats gently; still with reduced motion. */
+.why-cat {
+  display: block;
+  margin-top: clamp(1.5rem, 4vh, 2.75rem);
+  pointer-events: none;
+}
+
+.why-cat img {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+  max-height: min(36vh, 320px);
+  object-fit: contain;
+  object-position: left bottom;
+  /* The tail and phone cord run off the edges of the original photo: fade them out
+     instead of a hard cut. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .why-cat img {
+    animation: why-cat-float 5s ease-in-out infinite;
+  }
+}
+
+@keyframes why-cat-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Sticky only when the column (with the cat) fits in the window. */
+@media (min-width: 961px) and (min-height: 760px) {
+  .why-head {
+    position: sticky;
+    top: clamp(5.5rem, 12vh, 8rem);
+  }
+}
+
+@media (max-width: 960px) {
+  .why-cat img {
+    width: min(100%, 460px);
+    max-height: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .why-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .why-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .why-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .why-fact {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .why-fact dd {
+    margin: 0;
+  }
+}
+
 /* ---------- Connect with us ---------- */
 .connect {
   position: relative;
@@ -1637,3 +1821,626 @@ a {
 /* Yellow piece carries the longer words now ("our marketing strategy"): a touch smaller
    so "marketing" clears the white piece's tab at the joint. */
 .pc-orange-float .puzzle-text { font-size: 25px; }
+
+/* ---------- Service motion graphics (Dec 7, Davis) ----------
+   Each Services card has a small looping multicolour graphic (inline SVG in index.html,
+   class .mg). The colours are deliberately OUTSIDE the site palette, so they are
+   hard-coded here and in the SVGs rather than taken from the tokens.
+   Plain analogy: little GIF-like stickers, but made of shapes so they stay sharp and tiny.
+   Only transform and opacity animate, which the browser can do cheaply.
+   With reduced motion they hold a still, complete frame. */
+.service-icon.mg {
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.45);
+}
+
+.services-layout .service-icon.mg {
+  width: clamp(58px, 9vh, 80px);
+  height: clamp(58px, 9vh, 80px);
+}
+
+.service-icon.mg svg,
+.services-layout .service-icon.mg svg {
+  width: 86%;
+  height: 86%;
+  overflow: visible;
+}
+
+/* The tile stays white on hover so the colours keep reading on the yellow card. */
+@media (hover: hover) {
+  .service:hover .service-icon.mg {
+    background: #ffffff;
+  }
+}
+
+.mg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Still frame (reduced motion, or before the animation starts): results already ranked,
+   floating hearts hidden. The animations below override these. */
+.mg-seo .mg-row-a { transform: translateY(10px); }
+.mg-seo .mg-row-b { transform: translateY(20px); }
+.mg-social .mg-float { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mg-d2 { animation-delay: 0.25s !important; }
+  .mg-d3 { animation-delay: 0.5s !important; }
+  .mg-d4 { animation-delay: 0.75s !important; }
+
+  /* Social: the heart beats, small hearts float up */
+  .mg-social .mg-beat { animation: mg-beat 1.4s ease-in-out infinite; }
+  .mg-social .mg-float { opacity: 0; animation: mg-float 2.4s ease-out infinite; }
+  .mg-social .mg-float.mg-d2 { animation-delay: 0.8s !important; }
+  .mg-social .mg-float.mg-d3 { animation-delay: 1.6s !important; }
+
+  /* SEO: search dots bounce, the blue result climbs to the top */
+  .mg-seo .mg-dot { animation: mg-bounce 1.2s ease-in-out infinite; }
+  .mg-seo .mg-dot.mg-d2 { animation-delay: 0.12s !important; }
+  .mg-seo .mg-dot.mg-d3 { animation-delay: 0.24s !important; }
+  .mg-seo .mg-dot.mg-d4 { animation-delay: 0.36s !important; }
+  .mg-seo .mg-row-win { animation: mg-rank-win 4s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
+  .mg-seo .mg-row-a { animation: mg-rank-a 4s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
+  .mg-seo .mg-row-b { animation: mg-rank-b 4s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
+
+  /* Paid ads: the cursor clicks the bullseye, a ring pulses out */
+  .mg-ads .mg-cursor { transform-origin: 0 0; animation: mg-cursor 2.4s cubic-bezier(0.3, 0, 0.2, 1) infinite; }
+  .mg-ads .mg-pulse { animation: mg-pulse 2.4s ease-out infinite; }
+  .mg-ads .mg-burst { opacity: 0; animation: mg-burst 2.4s ease-out infinite; }
+
+  /* Branding: the three shapes orbit and pop in turn */
+  .mg-brand .mg-orbit { transform-box: view-box; transform-origin: 32px 34px; animation: mg-spin 9s linear infinite; }
+  .mg-brand .mg-pop { animation: mg-pop 1.8s ease-in-out infinite; }
+  .mg-brand .mg-pop.mg-d2 { animation-delay: 0.6s !important; }
+  .mg-brand .mg-pop.mg-d3 { animation-delay: 1.2s !important; }
+
+  /* Video: the clapper snaps shut, the play button pulses */
+  .mg-video .mg-clap { transform-origin: 0% 100%; animation: mg-clap 1.8s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+  .mg-video .mg-play { animation: mg-beat 1.8s ease-in-out infinite; animation-delay: 0.2s; }
+
+  /* Web: the bars grow and settle */
+  .mg-web .mg-bar { transform-origin: 50% 100%; animation: mg-grow 2.6s ease-in-out infinite; }
+  .mg-web .mg-bar.mg-d2 { animation-delay: 0.15s !important; }
+  .mg-web .mg-bar.mg-d3 { animation-delay: 0.3s !important; }
+  .mg-web .mg-bar.mg-d4 { animation-delay: 0.45s !important; }
+}
+
+@keyframes mg-beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.18); }
+  30% { transform: scale(0.96); }
+  45% { transform: scale(1.08); }
+}
+
+@keyframes mg-float {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-4px, -34px) scale(1.15); }
+}
+
+@keyframes mg-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-3px); }
+}
+
+/* Three rows in slots 0 / 10 / 20 px down. The blue one starts last and climbs to first. */
+@keyframes mg-rank-win {
+  0%, 25% { transform: translateY(20px); }
+  45%, 90% { transform: translateY(0); }
+  100% { transform: translateY(20px); }
+}
+@keyframes mg-rank-a {
+  0%, 25% { transform: translateY(0); }
+  45%, 90% { transform: translateY(10px); }
+  100% { transform: translateY(0); }
+}
+@keyframes mg-rank-b {
+  0%, 25% { transform: translateY(10px); }
+  45%, 90% { transform: translateY(20px); }
+  100% { transform: translateY(10px); }
+}
+
+@keyframes mg-cursor {
+  0% { transform: translate(18px, 18px); opacity: 0; }
+  15% { opacity: 1; }
+  40% { transform: translate(0, 0) scale(1); }
+  47% { transform: translate(0, 0) scale(0.82); }
+  54%, 85% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(18px, 18px); opacity: 0; }
+}
+
+@keyframes mg-pulse {
+  0%, 45% { transform: scale(1); opacity: 0; }
+  48% { opacity: 0.9; }
+  85%, 100% { transform: scale(1.45); opacity: 0; }
+}
+
+@keyframes mg-burst {
+  0%, 45% { opacity: 0; transform: translateY(2px); }
+  52% { opacity: 1; }
+  70%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+
+@keyframes mg-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mg-pop {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.22); }
+  40% { transform: scale(1); }
+}
+
+@keyframes mg-clap {
+  0%, 15% { transform: rotate(-22deg); }
+  32% { transform: rotate(0deg); }
+  38% { transform: rotate(-4deg); }
+  44%, 80% { transform: rotate(0deg); }
+  100% { transform: rotate(-22deg); }
+}
+
+@keyframes mg-grow {
+  0%, 100% { transform: scaleY(0.35); }
+  45%, 70% { transform: scaleY(1); }
+}
+
+/* ---------- Clients: real logos (Dec 7) ----------
+   Every logo sits in the same white tile (16:10), scaled to fit, so a tall logo and a wide
+   one take up the same space. Name (and place) underneath. Rows centre themselves, so a
+   short last row still looks neat. Overrides the placeholder grid above. */
+.clients-grid {
+  --cols: 4;
+  --gap: clamp(0.875rem, 2vw, 1.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1.5rem, 3vw, 2.25rem) var(--gap);
+}
+
+.client {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.75rem;
+  min-height: 0;
+  text-align: center;
+}
+
+.client-logo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: clamp(0.875rem, 2vw, 1.5rem);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 16px 36px -24px rgb(0 0 0 / 0.45);
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 260ms ease;
+}
+
+.client .client-logo img {
+  /* Taken out of the flow so the tile keeps its 16:10 shape whatever the file's size. */
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 80%;
+  height: 72%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+.client-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--fg);
+}
+
+.client-name small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .client:hover .client-logo {
+    transform: translateY(-4px);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 24px 44px -24px rgb(0 0 0 / 0.5);
+  }
+}
+
+@media (max-width: 860px) {
+  .clients-grid { --cols: 3; }
+}
+
+@media (max-width: 560px) {
+  .clients-grid { --cols: 2; }
+  .client-name { font-size: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-logo { transition: none; }
+}
+
+/* Team photos (Dec 7): real portraits fill the 4:5 slot. */
+img.member-photo {
+  display: block;
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* ---------- Team cut-outs (Dec 7) ----------
+   Background removed from each photo. Every person stands on the bottom edge of the
+   same 4:5 tile (a shared baseline), in front of a yellow circle, the logo yellow.
+   Used on the home page (Our Team) and the About page strip. */
+.member-cut {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  isolation: isolate;
+}
+
+/* The yellow circle sits behind the head and shoulders. */
+.member-cut::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 46%;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--brand);
+  transform: translate(-50%, -50%);
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.member-cut img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
+  object-position: 50% 100%; /* feet of the frame on the tile's bottom edge */
+  border-radius: 0;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: 50% 100%;
+}
+
+@media (hover: hover) {
+  .member:hover .member-cut::before,
+  .about-people li:hover .member-cut::before {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  .member:hover .member-cut img,
+  .about-people li:hover .member-cut img {
+    transform: scale(1.03);
+  }
+}
+
+/* The About page strip keeps its own spacing under the photo. */
+.about-people .member-cut {
+  margin-bottom: 0.625rem;
+  border-radius: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-cut::before,
+  .member-cut img {
+    transition: none;
+  }
+}
+
+/* Telephone (Dec 7) replaces the cat: same slot, same float. It has no cropped edges,
+   so the side fade the cat needed is switched off, and it sits a little smaller. */
+.why-phone img {
+  -webkit-mask-image: none;
+  mask-image: none;
+  width: min(100%, 400px);
+}
+
+/* Telephone aligned with the reasons (Dec 7, Davis: "align it").
+   Wide screens: the left column stretches to the height of the reason cards, the
+   sticky behaviour is dropped, and the phone fills the space under the promises,
+   centred both ways so it lines up with the 03/04 row instead of floating high-left. */
+@media (min-width: 961px) {
+  .why-layout { align-items: stretch; }
+  .why-head {
+    position: static;
+    display: flex;
+    flex-direction: column;
+  }
+  .why-phone {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .why-phone img {
+    width: min(88%, 380px);
+    max-height: none;
+    object-position: center;
+  }
+}
+
+/* Tablet and phone: the phone sits centred under the promises. */
+@media (max-width: 960px) {
+  .why-phone { display: flex; justify-content: center; }
+  .why-phone img { width: min(80%, 360px); object-position: center; }
+}
+
+/* Telephone with a spinning dial (Dec 7, Davis: replaced the ringing wobble).
+   .ring-box is the phone's own size, so everything below is placed in % of the photo
+   (594 x 403). .dial-spin is the clear finger wheel "unflattened" into a circle; scaleY(0.71)
+   squashes it back to the dial's angle, and the img inside rotates, so the holes turn
+   in perspective. The cream label and the finger stop sit on top, still. Paused off-screen (.is-off, script.js)
+   and still under reduced motion. */
+.why-phone .ring-box {
+  position: relative;
+  display: block;
+  width: min(88%, 380px);
+}
+.why-phone .ring-box picture { display: block; }
+.why-phone .ring-box > picture img {
+  width: 100%;
+  max-height: none;
+  object-position: center;
+  animation: none;
+}
+@media (max-width: 960px) {
+  .why-phone .ring-box { width: min(80%, 360px); }
+}
+
+.dial-spin {
+  position: absolute;
+  left: 42.003%;
+  top: 21.092%;
+  width: 32.997%;
+  aspect-ratio: 1;
+  transform: scaleY(0.71);
+  pointer-events: none;
+}
+.dial-spin img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.why-phone .dial-label {
+  position: absolute;
+  left: 48.653%;
+  top: 33.995%;
+  width: 18.855%;
+  height: auto;
+  max-height: none;
+  animation: none;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  pointer-events: none;
+}
+.why-phone .dial-stop {
+  position: absolute;
+  left: 64.646%;
+  top: 46.650%;
+  width: 9.933%;
+  height: auto;
+  animation: none;
+  transform: none;
+  max-height: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dial-spin img { animation: dial-spin 14s linear infinite; }
+  .why-phone.is-off .dial-spin img { animation-play-state: paused; }
+}
+@keyframes dial-spin { to { transform: rotate(360deg); } }
+
+/* Team tiles (Dec 7, Davis: "fix the colours"): warm off-white instead of stark white,
+   a soft light from the top, the logo yellow for the circle with a gentle warm depth,
+   and a quiet edge + shadow so the tile sits on the dark page instead of glaring. */
+.member-cut {
+  background:
+    radial-gradient(120% 80% at 50% 0%, #fffdf8 0%, rgba(255, 253, 248, 0) 60%),
+    #f3eee4;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 14px 32px -12px rgba(0, 0, 0, 0.55);
+}
+.member-cut::before {
+  background: radial-gradient(circle at 38% 32%, #fbe27a 0%, var(--yellow) 55%, #ecc233 100%);
+}
+
+
+/* ---------- Hero crowd image (Dec 8, Davis) ----------
+   Replaces the puzzle. Analogy: instead of pasting a photo on the wall, we paint the
+   person onto it. The PNG/WebP already has transparent sky and faded edges, so the
+   graphite page and the moving line art show through around her.
+   A soft yellow glow sits behind her head so she reads as "the one who gets noticed". */
+.hero-crowd {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  isolation: isolate; /* keeps the glow behind the photo, not behind the page */
+}
+
+.hero-crowd::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -6%;
+  width: 56%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--yellow) 30%, transparent), transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.hero-crowd picture { display: block; width: 100%; max-width: 640px; }
+
+.hero-crowd img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Lift the mid-greys a touch so skin and the white top sit with the cloud-white text. */
+  filter: contrast(1.05) brightness(1.02);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.motion .hero-crowd img {
+  animation: crowd-rise 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
+}
+
+.motion .hero-crowd::before {
+  animation: crowd-glow 1600ms ease 650ms both;
+}
+
+@keyframes crowd-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes crowd-glow {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 860px) {
+  .hero-crowd picture { max-width: 520px; }
+}
+
+/* ---------- Hero poster, take 3: ink bleed (Dec 8, Davis's reference) ----------
+   Analogy: a drop of ink lands on the page and the poster shows through the clear
+   middle. The ragged edge, the ink ring, the drops and the spatter are all baked into
+   hero-poster-ink.webp (transparent outside), so there is no CSS mask to band or seam,
+   and it looks the same in every browser. The ink is near-black (#0c0c0e), one step
+   darker than the graphite page, so its soft outer bleed melts into the background. */
+.hero-poster picture { max-width: 560px; }
+
+/* The outer ink is just atmosphere, so let it spill past the column into the gutter;
+   that keeps the poster itself large. overflow-x: clip on the hero stops any spill from
+   ever causing sideways scrolling (clip, unlike hidden, doesn't make a scroll box). */
+.hero { overflow-x: clip; }
+
+@media (min-width: 861px) {
+  .hero-poster picture {
+    width: 124%;
+    max-width: 700px;
+    margin-inline: -12%;
+  }
+}
+
+.hero-poster img {
+  filter: none;
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+
+/* No yellow glow: the ink ring does the framing now. */
+.hero-poster::before { content: none; }
+
+@media (max-width: 860px) {
+  .hero-poster picture { max-width: 460px; }
+}
+
+/* Phones: let the ink spill into the side gutters too, so the poster text stays legible. */
+@media (max-width: 560px) {
+  .hero-poster picture { width: 116%; margin-inline: -8%; }
+}
+
+/* ---------- EXPERIMENT: white hero (Dec 8, Davis: "make the hero background white for now") ----------
+   The hero reuses the existing light mode (.is-light, same as Services): script.js turns it
+   on while the hero is on screen. Only the two hero lines that are unreadable on white
+   need their own colours. To revert: remove this block, the heroWhite line in script.js
+   and the is-light line in the head script of index.html. */
+:root.is-light .hero-kicker { color: #66666a; }      /* grey label: 5.7:1 on white (logo grey is only 2.9:1) */
+:root.is-light .hero-tagline { color: #7a5f00; }     /* deep gold: yellow text on white would be 1.4:1; this is 6:1 */
+
+/* ---------- Hero vertical centring (Dec 8, Davis: "keep the size same and keep it in center") ----------
+   Analogy: hanging a framed picture by its frame, not by the cardboard box it came in.
+   The poster image has a band of almost-empty transparent space at the top (just a few
+   spatter dots: the top 12% of the file), so the ink sat low inside its own box. Centring
+   the box therefore put the visible ink low and the words high, with a big gap underneath.
+   Fix: trim that empty band (and the thin one at the bottom) from the layout with negative
+   margins, so the box the browser centres IS the visible ink. The dots still draw, they
+   just don't take up space. Poster size is unchanged.
+   Then the hero centres its content in the screen below the nav with equal space above
+   and below (the old padding was 2x bigger at the bottom, which also pushed things up).
+   To revert: restore styles.backup-before-hero-center-v2.css. */
+.hero {
+  align-items: center;                          /* centre words + poster in the screen */
+  padding-block: clamp(0.5rem, 2vh, 2rem);      /* equal space above and below */
+}
+.hero-grid { align-items: center; }             /* words centred on the ink */
+.hero-copy { align-self: center; }
+
+/* hero-poster-round: 1193x1273. Visible ink runs from row 145 to row 1247.
+   Margins in % are of the picture's width (= the image width), so:
+   top 145/1193 = 12.15%, bottom (1273-1247)/1193 = 2.2%. Re-measure if the image changes.
+   Side-by-side layout only: when stacked, the words sit right above the poster and the
+   top dots would land on the buttons. */
+@media (min-width: 861px) {
+  .hero-poster img {
+    margin-top: -12.15%;
+    margin-bottom: -2.2%;
+  }
+}
+/* Phones: slightly tighter padding so words + poster fit one screen at full size. */
+@media (max-width: 560px) {
+  .hero { padding-block: 0.75rem; }
+}
+/* Stacked: trim half the top band, so the whole hero still fits a phone screen
+   without the dots reaching the buttons. */
+@media (max-width: 860px) {
+  .hero-poster img {
+    margin-top: -6%;
+    margin-bottom: -2.2%;
+  }
+}
+
+/* ---------- Puzzle in Why choose us (Dec 8, Davis) ----------
+   The two pieces now sit in the right column of #why, where the four reasons were.
+   Pieces: cloud white "your idea" + logo-yellow "our marketing strategy", graphite text,
+   on the dark section. Same click/tap-to-join code (script.js) and reduced-motion rules. */
+.why-art {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  min-width: 0;
+}
+.why-art .puzzle { max-width: 600px; }
+.why-art .puzzle-hint { color: var(--muted); }
+/* Joint ring and keyboard ring stay visible on the dark page. */
+.why-art .pc-ring { stroke: var(--yellow); }
+@media (max-width: 960px) {
+  .why-art { margin-top: clamp(1rem, 4vw, 2rem); }
+  .why-art .puzzle { max-width: 520px; }
+}

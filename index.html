@@ -15,6 +15,7 @@
   // only when the visitor allows motion (otherwise the pieces simply render joined).
   (function (d) {
     d.classList.add("js");
+    d.classList.add("is-light"); // EXPERIMENT (Dec 8): white hero from the first paint; script.js keeps it in sync
     var motion = false;
     try {
       motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,8 +30,10 @@
     }
   })(document.documentElement);
 </script>
-<link rel="stylesheet" href="styles.css?v=20261205h">
-<link rel="stylesheet" href="works.css?v=20261205h">
+<link rel="stylesheet" href="styles.css?v=20261208h">
+<link rel="stylesheet" href="works.css?v=20261208h">
+<link rel="stylesheet" href="modals.css?v=20261208h">
+<link rel="stylesheet" href="about.css?v=20261208h">
 </head>
 <body>
 <!-- Intro: loader, the logo rises out of the white, drains into a paint drop that travels to the nav, and the ink floods the empty nav logo.
@@ -88,6 +91,7 @@
         <li><a href="#services">Services</a></li>
         <li><a href="#clients">Clients</a></li>
         <li><a href="#team">Team</a></li>
+        <li><a href="#about">About</a></li>
         <li><a class="nav-contact" href="#contact">Get in touch</a></li>
       </ul>
     </nav>
@@ -106,42 +110,17 @@
         </div>
       </div>
 
-      <!-- Signature: your idea + our strategy. Starts apart and floating; a click or tap brings them together, another pulls them apart.
-           Joined is the default state, so it is complete without JS and with reduced motion. -->
-      <figure class="puzzle" id="puzzle">
-        <svg viewBox="10 -10 500 370" role="img" aria-label="Two puzzle pieces fitting together: your idea and our marketing strategy." focusable="false">
-          <defs>
-            <path id="p-dark" d="M56 80H130V72A34 34 0 1 1 170 72V80H244A16 16 0 0 1 260 96V190H268A34 34 0 1 1 268 230H260V324A16 16 0 0 1 244 340H56A16 16 0 0 1 40 324V96A16 16 0 0 1 56 80Z"/>
-            <path id="p-orange" d="M276 80H350V88A34 34 0 1 0 390 88V80H464A16 16 0 0 1 480 96V324A16 16 0 0 1 464 340H276A16 16 0 0 1 260 324V230H268A34 34 0 1 0 268 190H260V96A16 16 0 0 1 276 80Z"/>
-          </defs>
-
-          <g class="pc-pair">
-            <!-- Orange piece -->
-            <g class="pc-pos pc-orange-pos">
-              <g class="pc-float pc-orange-float">
-                <use class="pc-orange-face" href="#p-orange"/>
-                <!-- Text swapped (Davis, Dec 5): the yellow piece says "our marketing strategy" -->
-                <text class="puzzle-text t-light t-on-orange" x="398" y="172">our</text>
-                <text class="puzzle-text t-accent t-ink" x="398" y="210">marketing</text>
-                <text class="puzzle-text t-light t-on-orange" x="398" y="248">strategy</text>
-              </g>
-            </g>
-
-            <!-- Dark piece, drawn last so its tab sits over the orange notch -->
-            <g class="pc-pos pc-dark-pos">
-              <g class="pc-float pc-dark-float">
-                <use class="pc-dark-face" href="#p-dark"/>
-                <!-- The white piece says "your idea" -->
-                <text class="puzzle-text t-big t-light" x="150" y="188">your</text>
-                <text class="puzzle-text t-big t-light" x="150" y="242">idea</text>
-              </g>
-            </g>
-          </g>
-
-          <!-- Snap ring at the joint -->
-          <circle class="pc-ring" cx="296" cy="210" r="40"/>
-        </svg>
-        <figcaption class="puzzle-hint" aria-hidden="true">Tap or click the pieces to fit them together</figcaption>
+      <!-- Hero image (Dec 8, Davis): replaces the puzzle pieces. One face rising above a crowd,
+           to match the headline. Davis wants the whole poster (Dec 8, take 2): only the agency logo and @handle were removed.
+           It sits inside a baked ink-blot (ragged edge, ink ring, drops), round window (Dec 8): hero-poster-round.webp.
+           Original poster kept in assets/source/. Puzzle CSS/JS is left in place but unused. -->
+      <figure class="hero-crowd hero-poster">
+        <picture>
+          <source srcset="assets/hero-poster-round.webp?v=20261208h" type="image/webp">
+          <img src="assets/hero-poster-round.png?v=20261208h" width="1193" height="1273"
+               alt="Black-and-white poster: a woman in dark sunglasses stands out above a crowd of look-alike faces, under the words: Don't just exist. Be the brand they notice. Where brands become leaders."
+               decoding="async" fetchpriority="high">
+        </picture>
       </figure>
     </div>
   </section>
@@ -229,7 +208,10 @@
        SERVICES
        Edit the words here. Each service is one <li class="service">:
        change the <h3> (name) and the <p> (one-liner). The icon is the <svg>
-       inside .service-icon; delete or swap it freely. To add a seventh
+       inside .service-icon. The icons are small looping motion graphics
+       (.mg, animated in styles.css under "Service motion graphics"); delete or swap them freely.
+       Pressing a card opens its window (the <dialog> with the id in the button's
+       aria-controls, near the end of this file). To add a seventh
        service, copy a whole <li> ... </li> block. The grid re-flows itself.
        ===================================================================== -->
   <!-- ===== SERVICES (redesigned Dec 5): what we do, how we work, call to action =====
@@ -248,69 +230,93 @@
 
           <ul class="services-grid" role="list">
             <li class="service reveal">
-              <span class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" focusable="false">
-                  <path class="i-line" d="M10 12h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22l-8 6v-6h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/>
-                  <path class="i-fill" d="M24 29s-7-4.2-7-9a3.6 3.6 0 0 1 7-1.4A3.6 3.6 0 0 1 31 20c0 4.8-7 9-7 9z"/>
+              <span class="service-icon mg mg-social" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <defs><linearGradient id="mg-social-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".68" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs>
+                  <path fill="url(#mg-social-g)" d="M12 16h28a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H24l-8 7v-7h-4a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z"/>
+                  <path class="mg-beat" fill="#fff" d="M26 38s-8-4.6-8-10a4.2 4.2 0 0 1 8-1.8A4.2 4.2 0 0 1 34 28c0 5.4-8 10-8 10z"/>
+                  <g transform="translate(54 46)"><path class="mg-float" fill="#FF3B5C" d="M0 4s-5-2.9-5-6.2a2.6 2.6 0 0 1 5-1.1a2.6 2.6 0 0 1 5 1.1C5 1.1 0 4 0 4z"/></g>
+                  <g transform="translate(57 46)"><path class="mg-float mg-d2" fill="#FF8AC4" d="M0 4s-5-2.9-5-6.2a2.6 2.6 0 0 1 5-1.1a2.6 2.6 0 0 1 5 1.1C5 1.1 0 4 0 4z"/></g>
+                  <g transform="translate(51 46)"><path class="mg-float mg-d3" fill="#FFB020" d="M0 4s-5-2.9-5-6.2a2.6 2.6 0 0 1 5-1.1a2.6 2.6 0 0 1 5 1.1C5 1.1 0 4 0 4z"/></g>
                 </svg>
               </span>
-              <h3 class="service-title">Social media marketing</h3>
+              <h3 class="service-title"><button class="service-open" type="button" aria-haspopup="dialog" aria-controls="svc-social">Social media marketing</button></h3>
               <p class="service-text">Calendars, community and creators that keep you in the feed.</p>
             </li>
             <li class="service reveal">
-              <span class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" focusable="false">
-                  <circle class="i-line" cx="21" cy="21" r="12"/>
-                  <path class="i-line" d="M30 30l11 11"/>
-                  <path class="i-fill" d="M15 24l4-5 4 3 5-6v10H15z"/>
+              <span class="service-icon mg mg-seo" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <rect x="5" y="7" width="54" height="15" rx="7.5" fill="#fff" stroke="#DADCE0" stroke-width="1.5"/>
+                  <circle cx="13.5" cy="14.5" r="3.2" fill="none" stroke="#4285F4" stroke-width="1.8"/>
+                  <path d="M16 17l2.4 2.4" stroke="#4285F4" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle class="mg-dot" cx="27" cy="14.5" r="2.4" fill="#4285F4"/>
+                  <circle class="mg-dot mg-d2" cx="34" cy="14.5" r="2.4" fill="#EA4335"/>
+                  <circle class="mg-dot mg-d3" cx="41" cy="14.5" r="2.4" fill="#FBBC05"/>
+                  <circle class="mg-dot mg-d4" cx="48" cy="14.5" r="2.4" fill="#34A853"/>
+                  <g class="mg-row mg-row-a"><rect x="8" y="30" width="5" height="5" rx="1.5" fill="#C4C8CE"/><rect x="16" y="30.5" width="30" height="4" rx="2" fill="#E3E5E8"/></g>
+                  <g class="mg-row mg-row-b"><rect x="8" y="30" width="5" height="5" rx="1.5" fill="#C4C8CE"/><rect x="16" y="30.5" width="24" height="4" rx="2" fill="#E3E5E8"/></g>
+                  <g class="mg-row mg-row-win"><rect x="8" y="30" width="5" height="5" rx="1.5" fill="#34A853"/><rect x="16" y="30.5" width="30" height="4" rx="2" fill="#1A73E8"/><path d="M52 35.5l3.5-5 3.5 5z" fill="#34A853"/></g>
                 </svg>
               </span>
-              <h3 class="service-title">Search engine optimisation</h3>
+              <h3 class="service-title"><button class="service-open" type="button" aria-haspopup="dialog" aria-controls="svc-seo">Search engine optimisation</button></h3>
               <p class="service-text">Get found by people already searching for what you sell.</p>
             </li>
             <li class="service reveal">
-              <span class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" focusable="false">
-                  <circle class="i-line" cx="24" cy="24" r="17"/>
-                  <circle class="i-line" cx="24" cy="24" r="10"/>
-                  <circle class="i-fill" cx="24" cy="24" r="4.5"/>
-                  <path class="i-line" d="M24 3v6M24 39v6M3 24h6M39 24h6"/>
+              <span class="service-icon mg mg-ads" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <circle class="mg-pulse" cx="28" cy="30" r="18" fill="none" stroke="#FF3B5C" stroke-width="2"/>
+                  <circle cx="28" cy="30" r="18" fill="#FF3B5C"/>
+                  <circle cx="28" cy="30" r="12" fill="#fff"/>
+                  <circle cx="28" cy="30" r="6" fill="#FF3B5C"/>
+                  <g class="mg-burst" stroke="#00B8D9" stroke-width="2" stroke-linecap="round"><path d="M28 22v-4M21 25l-3-3M35 25l3-3"/></g>
+                  <g transform="translate(29 31)"><path class="mg-cursor" d="M0 0v17l4.6-4.3 3.1 6.8 3.2-1.5-3.1-6.6H14z" fill="#2D6BFF" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
                 </svg>
               </span>
-              <h3 class="service-title">Paid ads</h3>
+              <h3 class="service-title"><button class="service-open" type="button" aria-haspopup="dialog" aria-controls="svc-ads">Paid ads</button></h3>
               <p class="service-text">Google, Meta and LinkedIn campaigns, tuned every week.</p>
             </li>
             <li class="service reveal">
-              <span class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" focusable="false">
-                  <path class="i-fill" d="M8 8h16v16H8z"/>
-                  <path class="i-line" d="M24 24h16v16H24z"/>
-                  <path class="i-line" d="M24 8a16 16 0 0 1 16 16H24z"/>
-                  <path class="i-line" d="M8 40a16 16 0 0 1 16-16v16z"/>
+              <span class="service-icon mg mg-brand" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <g class="mg-orbit">
+                    <circle class="mg-pop" cx="32" cy="15" r="9" fill="#FF6B4A"/>
+                    <rect class="mg-pop mg-d2" x="11" y="35" width="17" height="17" rx="3.5" fill="#12B5A6"/>
+                    <path class="mg-pop mg-d3" d="M45 34l10 18H35z" fill="#7B5CFF" stroke="#7B5CFF" stroke-width="3" stroke-linejoin="round"/>
+                  </g>
+                  <circle cx="32" cy="34" r="3" fill="#FFC21A"/>
                 </svg>
               </span>
-              <h3 class="service-title">Branding and design</h3>
+              <h3 class="service-title"><button class="service-open" type="button" aria-haspopup="dialog" aria-controls="svc-brand">Branding and design</button></h3>
               <p class="service-text">Names, logos and visual systems people remember.</p>
             </li>
             <li class="service reveal">
-              <span class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" focusable="false">
-                  <rect class="i-line" x="13" y="5" width="22" height="38" rx="4"/>
-                  <path class="i-fill" d="M21 17v14l11-7z"/>
+              <span class="service-icon mg mg-video" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <defs><linearGradient id="mg-video-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A3FFC"/><stop offset="1" stop-color="#FF4D8D"/></linearGradient></defs>
+                  <rect x="9" y="26" width="46" height="30" rx="4" fill="url(#mg-video-g)"/>
+                  <path class="mg-play" d="M28 33v16l13-8z" fill="#fff"/>
+                  <g class="mg-clap">
+                    <rect x="9" y="15" width="46" height="9" rx="2" fill="#1F2333"/>
+                    <path d="M15 15h6l-4 9h-6zM27 15h6l-4 9h-6zM39 15h6l-4 9h-6zM51 15h4v2l-3 7h-5z" fill="#fff"/>
+                  </g>
                 </svg>
               </span>
-              <h3 class="service-title">Content and video</h3>
+              <h3 class="service-title"><button class="service-open" type="button" aria-haspopup="dialog" aria-controls="svc-video">Content and video</button></h3>
               <p class="service-text">Short-form video, photography and copy for every platform.</p>
             </li>
             <li class="service reveal">
-              <span class="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" focusable="false">
-                  <rect class="i-line" x="5" y="8" width="38" height="30" rx="3"/>
-                  <path class="i-line" d="M5 15h38"/>
-                  <path class="i-fill" d="M12 32h5v-8h-5zM21 32h5V21h-5zM30 32h5V26h-5z"/>
+              <span class="service-icon mg mg-web" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <rect x="5" y="9" width="54" height="46" rx="5" fill="#fff" stroke="#D7DBE3" stroke-width="1.5"/>
+                  <path d="M5 19h54" stroke="#D7DBE3" stroke-width="1.5"/>
+                  <circle cx="11.5" cy="14" r="1.9" fill="#FF5F57"/><circle cx="17" cy="14" r="1.9" fill="#FEBC2E"/><circle cx="22.5" cy="14" r="1.9" fill="#28C840"/>
+                  <rect class="mg-bar" x="12" y="37" width="7" height="12" rx="1.5" fill="#4C6FFF"/>
+                  <rect class="mg-bar mg-d2" x="23" y="29" width="7" height="20" rx="1.5" fill="#00C2A8"/>
+                  <rect class="mg-bar mg-d3" x="34" y="33" width="7" height="16" rx="1.5" fill="#FF7A45"/>
+                  <rect class="mg-bar mg-d4" x="45" y="24" width="7" height="25" rx="1.5" fill="#A855F7"/>
                 </svg>
               </span>
-              <h3 class="service-title">Websites and analytics</h3>
+              <h3 class="service-title"><button class="service-open" type="button" aria-haspopup="dialog" aria-controls="svc-web">Websites and analytics</button></h3>
               <p class="service-text">Fast sites and clear dashboards that show what works.</p>
             </li>
           </ul>
@@ -359,10 +365,11 @@
   </section>
   <!-- ===== END SERVICES ===== -->
 
-  <!-- ===== CLIENTS (Dec 5) =====
-       To add a real logo: put the file in assets/clients/ (see README.txt there) and swap one
-       placeholder <span class="client-placeholder"> for an <img> as shown. Add or remove <li>s freely:
-       the grid fills 4 across on desktop, 3 on tablets, 2 on phones. -->
+  <!-- ===== CLIENTS (Dec 7: real logos, in Davis's order) =====
+       Each client is one <li>: the logo file (assets/clients/web/, trimmed and resized from the
+       originals in assets/clients/) and the name under it (<small> = place).
+       To add one, copy a whole <li> ... </li>; to reorder, move the <li>s. The rows centre themselves.
+       The logo's alt is empty on purpose: the name is written right under it. -->
   <section class="clients" id="clients" aria-labelledby="clients-title">
     <div class="container">
       <header class="clients-head">
@@ -372,45 +379,72 @@
       </header>
 
       <ul class="clients-grid" role="list">
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
-          <li class="client">
-            <!-- Replace this placeholder with: <img src="assets/clients/your-client.svg" alt="Client name" loading="lazy"> -->
-            <span class="client-placeholder"><span class="client-mark" aria-hidden="true"></span>Client logo</span>
-          </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/01-gokulam-grand.webp" alt="" width="220" height="208" loading="lazy" decoding="async"></span>
+          <span class="client-name">Sree Gokulam Grand Resort<small>Coorg</small></span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/02-hnc-hospitals.webp" alt="" width="260" height="260" loading="lazy" decoding="async"></span>
+          <span class="client-name">HNC Hospitals</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/03-deepika.webp" alt="" width="250" height="260" loading="lazy" decoding="async"></span>
+          <span class="client-name">Deepika<small>Kannur</small></span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/04-gth.webp" alt="" width="291" height="253" loading="lazy" decoding="async"></span>
+          <span class="client-name">GTH Green Trait Holidays</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/05-cp-ayurveda.webp" alt="" width="321" height="192" loading="lazy" decoding="async"></span>
+          <span class="client-name">CP Ayurveda Hospital</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/06-cj-buildware.webp" alt="" width="440" height="134" loading="lazy" decoding="async"></span>
+          <span class="client-name">CJ Buildware</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/07-milano-ceramica.webp" alt="" width="225" height="191" loading="lazy" decoding="async"></span>
+          <span class="client-name">Milano Ceramica</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/08-clairveda.webp" alt="" width="98" height="150" loading="lazy" decoding="async"></span>
+          <span class="client-name">Clairveda Ayur Clinic</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/09-atmantan.webp" alt="" width="199" height="260" loading="lazy" decoding="async"></span>
+          <span class="client-name">Atmantan Wellness<small>Pune</small></span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/08-clairveda.webp" alt="" width="98" height="150" loading="lazy" decoding="async"></span>
+          <span class="client-name">Clairveda Ayur Clinic<small>Mangalore</small></span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/10-shihab-thangal.webp" alt="" width="219" height="260" loading="lazy" decoding="async"></span>
+          <span class="client-name">Shihab Thangal Hospital<small>Tirur</small></span>
+        </li>
+        <!-- These three logos were in assets/clients/ but not in Davis's list (Dec 7). Delete any that should not show. -->
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/11-royal-weddings.webp" alt="" width="225" height="225" loading="lazy" decoding="async"></span>
+          <span class="client-name">Royal Weddings</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/12-wellness-by-ayushi.webp" alt="" width="440" height="185" loading="lazy" decoding="async"></span>
+          <span class="client-name">Wellness by Ayushi</span>
+        </li>
+        <li class="client">
+          <span class="client-logo"><img src="assets/clients/web/13-able-village.webp" alt="" width="411" height="260" loading="lazy" decoding="async"></span>
+          <span class="client-name">Able Village</span>
+        </li>
       </ul>
     </div>
   </section>
   <!-- ===== END CLIENTS ===== -->
 
-  <!-- ===== TEAM (Dec 5) =====
-       Edit names and roles below. Photos go in assets/team/ (see README.txt there).
+  <!-- ===== TEAM (Dec 7: real people) =====
+       Edit names and roles below. Photos are cut-outs (background removed) in
+       assets/team/<name>-cutout.webp (+ .png), cropped 4:5 from the originals in the role
+       folders there. Shown as plain cut-outs (.member-cut), no tile behind them.
        Copy or delete a <li class="member"> to change the number of people. -->
   <section class="team" id="team" aria-labelledby="team-title">
     <div class="container">
@@ -422,37 +456,181 @@
 
       <ul class="team-grid" role="list">
         <li class="member">
-          <!-- Photo: replace the <span class="member-photo">…</span> with
-               <img class="member-photo" src="assets/team/name.webp" alt="" loading="lazy"> -->
-          <span class="member-photo"><svg class="member-sil" viewBox="0 0 100 125" aria-hidden="true" focusable="false"><circle cx="50" cy="46" r="20"/><path d="M14 125c0-24 16-40 36-40s36 16 36 40z"/></svg></span>
-          <h3 class="member-name">Name Surname</h3>
-          <p class="member-role">Role</p>
+          <span class="member-photo member-cut"><img src="assets/team/shanu-salman-cutout.webp?v=20261208h" width="600" height="750" alt="Portrait of Shanu Salman" loading="lazy" decoding="async"></span>
+          <h3 class="member-name">Shanu Salman</h3>
+          <p class="member-role">Founder and CEO</p>
         </li>
         <li class="member">
-          <!-- Photo: replace the <span class="member-photo">…</span> with
-               <img class="member-photo" src="assets/team/name.webp" alt="" loading="lazy"> -->
-          <span class="member-photo"><svg class="member-sil" viewBox="0 0 100 125" aria-hidden="true" focusable="false"><circle cx="50" cy="46" r="20"/><path d="M14 125c0-24 16-40 36-40s36 16 36 40z"/></svg></span>
-          <h3 class="member-name">Name Surname</h3>
-          <p class="member-role">Role</p>
+          <span class="member-photo member-cut"><img src="assets/team/rubiya-salman-cutout.webp?v=20261208h" width="600" height="750" alt="Portrait of Rubiya Salman" loading="lazy" decoding="async"></span>
+          <h3 class="member-name">Rubiya Salman</h3>
+          <p class="member-role">Operations Director</p>
         </li>
         <li class="member">
-          <!-- Photo: replace the <span class="member-photo">…</span> with
-               <img class="member-photo" src="assets/team/name.webp" alt="" loading="lazy"> -->
-          <span class="member-photo"><svg class="member-sil" viewBox="0 0 100 125" aria-hidden="true" focusable="false"><circle cx="50" cy="46" r="20"/><path d="M14 125c0-24 16-40 36-40s36 16 36 40z"/></svg></span>
-          <h3 class="member-name">Name Surname</h3>
-          <p class="member-role">Role</p>
+          <span class="member-photo member-cut"><img src="assets/team/anjal-cutout.webp?v=20261208h" width="600" height="750" alt="Portrait of Anjal" loading="lazy" decoding="async"></span>
+          <h3 class="member-name">Anjal</h3>
+          <p class="member-role">Brand and Performance Manager</p>
         </li>
         <li class="member">
-          <!-- Photo: replace the <span class="member-photo">…</span> with
-               <img class="member-photo" src="assets/team/name.webp" alt="" loading="lazy"> -->
-          <span class="member-photo"><svg class="member-sil" viewBox="0 0 100 125" aria-hidden="true" focusable="false"><circle cx="50" cy="46" r="20"/><path d="M14 125c0-24 16-40 36-40s36 16 36 40z"/></svg></span>
-          <h3 class="member-name">Name Surname</h3>
-          <p class="member-role">Role</p>
+          <span class="member-photo member-cut"><img src="assets/team/sarang-cutout.webp?v=20261208h" width="600" height="750" alt="Portrait of Sarang" loading="lazy" decoding="async"></span>
+          <h3 class="member-name">Sarang</h3>
+          <p class="member-role">Creative Director</p>
         </li>
       </ul>
     </div>
   </section>
   <!-- ===== END TEAM ===== -->
+
+  <!-- ===== WHY CHOOSE US (Dec 7) =====
+       EDIT: change the words freely. Each reason is one <li class="why-item">:
+       the <h3> is the reason, the <p> is one line about it. Copy or delete a whole
+       <li> ... </li> to change how many there are; the grid re-flows itself.
+       The three "promises" under the heading are .why-fact items: a short big value
+       plus a label. Keep them true (no invented numbers). -->
+  <section class="why" id="why" aria-labelledby="why-title">
+    <div class="container why-layout">
+      <header class="why-head">
+        <p class="eyebrow">Why Camovra</p>
+        <h2 class="section-title" id="why-title">Why choose us</h2>
+        <p class="services-intro">We plan, make and measure everything in one place, so your marketing moves faster and you always know what it is doing.</p>
+
+        <!-- EDIT: the three promises -->
+        <dl class="why-facts">
+          <div class="why-fact"><dt>1 day</dt><dd>to reply to every enquiry</dd></div>
+          <div class="why-fact"><dt>Weekly</dt><dd>reports in plain language</dd></div>
+          <div class="why-fact"><dt>1 team</dt><dd>for strategy, content and ads</dd></div>
+        </dl>
+
+        <!-- Red rotary telephone (Dec 7, replaced the cat): assets/why-phone.webp (+ .png fallback).
+             Swap the files to change it, or delete this <picture> to remove it.
+             Note: Davis's source image carries a stock-site watermark; replace with the licensed file. -->
+        <div class="why-cat why-phone">
+          <span class="ring-box">
+            <picture>
+            <source srcset="assets/why-phone.webp" type="image/webp">
+            <img src="assets/why-phone.png" width="594" height="403" loading="lazy" decoding="async"
+                 alt="A red vintage rotary telephone, ready for your call.">
+          </picture>
+            <!-- Spinning finger wheel: the clear disc with the holes turns over the photo; the cream
+                 centre label and the metal finger stop are laid back on top and stay still. -->
+            <span class="dial-spin" aria-hidden="true"><img src="assets/why-phone-wheel.webp" alt="" width="588" height="588" decoding="async"></span>
+            <img class="dial-label" src="assets/why-phone-label.webp" alt="" width="112" height="80" aria-hidden="true" decoding="async">
+            <img class="dial-stop" src="assets/why-phone-stop.webp" alt="" width="59" height="59" aria-hidden="true" decoding="async">
+          </span>
+        </div>
+      </header>
+
+      <!-- Puzzle (Dec 8, Davis): replaces the four numbered reasons. The reasons are kept
+           below in a comment; to bring them back, delete the .why-art block and uncomment.
+      <ol class="why-list" role="list">
+              <li class="why-item reveal">
+                <span class="why-num" aria-hidden="true">01</span>
+                <h3 class="why-title">Strategy before posts</h3>
+                <p class="why-text">We start with your goals and your audience, then plan the content and the spend around them.</p>
+              </li>
+              <li class="why-item reveal">
+                <span class="why-num" aria-hidden="true">02</span>
+                <h3 class="why-title">One team, every channel</h3>
+                <p class="why-text">Social, search, ads and design under one roof, so nothing gets lost between agencies.</p>
+              </li>
+              <li class="why-item reveal">
+                <span class="why-num" aria-hidden="true">03</span>
+                <h3 class="why-title">Results you can read</h3>
+                <p class="why-text">Clear reports tied to leads and sales, not likes. You see what works and what we change next.</p>
+              </li>
+              <li class="why-item reveal">
+                <span class="why-num" aria-hidden="true">04</span>
+                <h3 class="why-title">Creative that stops the scroll</h3>
+                <p class="why-text">In-house video and design made to be watched, built for each platform from the first frame.</p>
+              </li>
+            </ol>
+      -->
+      <!-- Your idea + our strategy. Starts apart and floating; a click or tap brings them
+           together, another pulls them apart. Joined by default, so it is complete without JS
+           and with reduced motion. Driven by the puzzle code in script.js (#puzzle). -->
+      <div class="why-art">
+        <figure class="puzzle" id="puzzle">
+          <svg viewBox="10 -10 500 370" role="img" aria-label="Two puzzle pieces fitting together: your idea and our marketing strategy." focusable="false">
+            <defs>
+              <path id="p-dark" d="M56 80H130V72A34 34 0 1 1 170 72V80H244A16 16 0 0 1 260 96V190H268A34 34 0 1 1 268 230H260V324A16 16 0 0 1 244 340H56A16 16 0 0 1 40 324V96A16 16 0 0 1 56 80Z"/>
+              <path id="p-orange" d="M276 80H350V88A34 34 0 1 0 390 88V80H464A16 16 0 0 1 480 96V324A16 16 0 0 1 464 340H276A16 16 0 0 1 260 324V230H268A34 34 0 1 0 268 190H260V96A16 16 0 0 1 276 80Z"/>
+            </defs>
+            <g class="pc-pair">
+              <g class="pc-pos pc-orange-pos">
+                <g class="pc-float pc-orange-float">
+                  <use class="pc-orange-face" href="#p-orange"/>
+                  <text class="puzzle-text t-light t-on-orange" x="398" y="172">our</text>
+                  <text class="puzzle-text t-accent t-ink" x="398" y="210">marketing</text>
+                  <text class="puzzle-text t-light t-on-orange" x="398" y="248">strategy</text>
+                </g>
+              </g>
+              <g class="pc-pos pc-dark-pos">
+                <g class="pc-float pc-dark-float">
+                  <use class="pc-dark-face" href="#p-dark"/>
+                  <text class="puzzle-text t-big t-light" x="150" y="188">your</text>
+                  <text class="puzzle-text t-big t-light" x="150" y="242">idea</text>
+                </g>
+              </g>
+            </g>
+            <circle class="pc-ring" cx="296" cy="210" r="40"/>
+          </svg>
+          <figcaption class="puzzle-hint" aria-hidden="true">Tap or click the pieces to fit them together</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <!-- ===== END WHY CHOOSE US ===== -->
+
+  <!-- ===== ABOUT US (Dec 7, moved here from about.html) =====
+       Davis's own text, word for word. EDIT: change the words inside the tags freely.
+       The closing line is split into one <span class="kw"> per word so the words can rise in
+       one after another; keep a space between the spans if you edit it.
+       The big logo on the right is the Camovra bulb (same drawing as assets/logo), animated in
+       about.css: the three rays light up in turn, the lens glows, two dots orbit. -->
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <header class="about-head">
+        <p class="eyebrow">Who we are</p>
+        <h2 class="section-title about-heading" id="about-title">About Us</h2>
+      </header>
+      <div class="about-grid">
+        <div class="about-copy">
+          <p class="about-label">CAMOVRA ADVERTISING</p>
+          <h3 class="about-title">Creative Excellence. Premium Impact.</h3>
+          <p class="about-lead">At CAMOVRA ADVERTISING, we believe every brand has a story worth telling — and we transform those stories into powerful visual experiences.</p>
+          <p>We are a creative advertising and digital marketing agency specializing in Branding, Digital Marketing, Social Media Promotions, and Premium Video Advertising, Website Design &amp; Development. Our passion is to create high-quality advertisements that capture attention, build brand identity, connect with audiences, and make businesses stand out in a competitive world.</p>
+          <p>From stunning cinematic visuals and creative brand campaigns to engaging social media content and strategic digital promotions, we bring creativity, innovation, and professional excellence to every project.</p>
+        </div>
+
+        <!-- Animated logo. Decorative: the brand name is already in the text. -->
+        <div class="about-logo" aria-hidden="true">
+          <span class="al-glow"></span>
+          <svg class="al-orbit" viewBox="-100 -100 200 200" focusable="false"><ellipse cx="0" cy="0" rx="92" ry="92"/><circle class="al-dot" cx="0" cy="-92" r="4"/><circle class="al-dot al-dot2" cx="0" cy="92" r="2.6"/></svg>
+          <svg class="al-bulb" viewBox="-110 -140 245 290" focusable="false">
+            <path class="al-ring" fill="var(--logo-grey,#969698)" d="M-3 -88.95A89 89 0 1 0 88.95 3H63.93A64 64 0 1 1 -3 -63.93Z"/>
+            <g class="al-rays" fill="var(--logo-grey,#969698)" stroke="var(--logo-grey,#969698)" stroke-width="10" stroke-linejoin="round">
+              <path class="al-ray al-r1" d="M120.65 -9.22A121 121 0 0 0 110.85 -48.5L90.16 -38.41A98 98 0 0 1 97.64 -8.41Z"/>
+              <path class="al-ray al-r2" d="M98.05 -70.9A121 121 0 0 0 69.17 -99.28L56.8 -79.86A98 98 0 0 1 78.85 -58.19Z"/>
+              <path class="al-ray al-r3" d="M46.56 -111.68A121 121 0 0 0 7.11 -120.79L6.71 -97.77A98 98 0 0 1 36.83 -90.82Z"/>
+            </g>
+            <g fill="var(--logo-grey,#969698)"><rect x="-31" y="95" width="62" height="11" rx="5.5"/><rect x="-26" y="111" width="52" height="12" rx="6"/><rect x="-16.5" y="128" width="33" height="11" rx="5.5"/></g>
+            <g class="al-lens">
+              <path fill="var(--logo-yellow,#F7D247)" fill-rule="evenodd" d="M-3 -54.92A55 55 0 1 0 54.92 3H17.75A18 18 0 1 1 -3 -17.75ZM-9.67 -41.9A43 43 0 0 0 -33.42 -27.06L-26.42 -21.4A34 34 0 0 1 -7.65 -33.13ZM-38.65 -18.85A43 43 0 0 0 -42.68 -5.24L-33.75 -4.14A34 34 0 0 1 -30.56 -14.9Z"/>
+              <path class="al-quarter" fill="var(--logo-yellow,#F7D247)" d="M3 -86.95A87 87 0 0 1 86.95 -3H51.91A52 52 0 0 0 3 -51.91Z"/>
+            </g>
+            <path class="al-core" fill="var(--logo-ink,#221F1E)" d="M3 -3V-26.83A27 27 0 0 1 26.83 -3Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="about-quote reveal">We don't just create advertisements. We create experiences, build identities, and make brands unforgettable.</p>
+
+      <div class="about-band">
+        <p class="about-band-line reveal"><span class="kw-brand"><span class="kw" style="--i:0">CAMOVRA</span> <span class="kw" style="--i:1">ADVERTISING</span></span> <span class="kw" style="--i:2">—</span> <span class="kw" style="--i:3">Where</span> <span class="kw" style="--i:4">Vision</span> <span class="kw" style="--i:5">Becomes</span> <span class="kw" style="--i:6">Identity</span></p>
+        <a class="btn about-btn" href="#contact">Start a project</a>
+      </div>
+    </div>
+  </section>
+  <!-- ===== END ABOUT US ===== -->
 
   <!-- ===== CONNECT (Dec 5) =====
        Replace the placeholder email, phone, WhatsApp number, address and social links.
@@ -504,6 +682,470 @@
 
 </main>
 
+<!-- =====================================================================
+     SERVICE WINDOWS (Dec 7)
+     One <dialog> per Services card. A card opens the dialog named in its
+     button's aria-controls (e.g. aria-controls="svc-social" opens id="svc-social").
+     EDIT: all words below are placeholder copy. Change them freely:
+       .svc-lead      one or two lines under the title
+       .svc-list      "What's included" (one <li> each)
+       .svc-steps     "How it runs" (one <li> each, numbered automatically)
+       .svc-chips     "What you get"
+     The picture on the left of each window is a mock-up built from HTML, not an
+     image. Since Dec 7 it uses the real client logos (assets/clients/web/) and real
+     posters from our reels (works/posters/). Any NUMBERS are still samples, labelled
+     "Sample figures" on screen: never present them as real client results.
+     Styles: modals.css. Open/close: modals.js.
+     ===================================================================== -->
+
+<!-- ===== Social media marketing ===== -->
+<dialog class="svc-modal" id="svc-social" aria-labelledby="svc-social-title" aria-describedby="svc-social-lead">
+  <div class="svc-sheet">
+    <header class="svc-head">
+      <p class="eyebrow">Service</p>
+      <h2 class="svc-title" id="svc-social-title">Social media marketing</h2>
+      <p class="svc-lead" id="svc-social-lead">We plan, make and post content that fits each platform, then talk to the people who reply.</p>
+      <button class="svc-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="svc-body">
+      <figure class="svc-figure">
+        <div class="mock" aria-hidden="true">
+          <div class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mock-name">Content calendar · Week 1</span><span class="mock-badge">Example</span></div>
+          <div class="cal-grid">
+            <div class="cal-day"><b>Mon</b><span class="post p-reel">Reel<small>Gokulam Grand resort tour</small></span></div>
+            <div class="cal-day"><b>Tue</b><span class="post p-carousel">Carousel<small>CJ Buildware tile picks</small></span></div>
+            <div class="cal-day"><b>Wed</b><span class="post p-story">Story<small>HNC health tip</small></span><span class="post p-reel">Reel<small>Milano Ceramica showroom</small></span></div>
+            <div class="cal-day"><b>Thu</b><span class="post p-post">Post<small>Clairveda Ayurveda care</small></span></div>
+            <div class="cal-day"><b>Fri</b><span class="post p-reel">Reel<small>GTH holiday package</small></span></div>
+            <div class="cal-day"><b>Sat</b><span class="post p-story">Story<small>Atmantan wellness day</small></span></div>
+            <div class="cal-day"><b>Sun</b><span class="post p-live">Live<small>Doctor Q&amp;A</small></span></div>
+          </div>
+          <div class="mock-split">
+            <div class="ig-post">
+              <div class="ig-head"><img class="ig-avatar ig-logo" src="assets/clients/web/01-gokulam-grand.webp" alt=""><span>Sree Gokulam Grand Resort</span></div>
+              <div class="ig-media ig-photo"><img src="works/posters/work-04.webp" alt=""><span class="ig-play"></span></div>
+              <div class="ig-actions"><span class="ig-heart"></span><span class="ig-bubble"></span><span class="ig-send"></span></div>
+              <p class="ig-caption"><b>Hotel reel</b> Your home away from home in Coorg.</p>
+            </div>
+            <div class="inbox">
+              <p class="inbox-title">Community inbox</p>
+              <div class="inbox-row"><img class="dot-av" src="assets/clients/web/01-gokulam-grand.webp" alt=""><span class="inbox-msg">Rooms free this weekend?</span><span class="tag tag-ok">Replied</span></div>
+              <div class="inbox-row"><img class="dot-av" src="assets/clients/web/06-cj-buildware.webp" alt=""><span class="inbox-msg">Is the Diwali offer on?</span><span class="tag tag-ok">Replied</span></div>
+              <div class="inbox-row"><img class="dot-av" src="assets/clients/web/02-hnc-hospitals.webp" alt=""><span class="inbox-msg">OP timings on Sunday?</span><span class="tag tag-ok">Replied</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Example week planned across our clients' accounts, with a real Gokulam Grand reel. Inbox messages are illustrative.</figcaption>
+      </figure>
+
+      <div class="svc-info">
+        <section>
+          <h3>What's included</h3>
+          <ul class="svc-list">
+            <li>Monthly content strategy and calendar</li>
+            <li>Posts, reels and stories made in-house</li>
+            <li>Comments and DMs answered</li>
+            <li>Creator and influencer collaborations</li>
+            <li>Monthly report on reach, engagement and leads</li>
+          </ul>
+        </section>
+        <section>
+          <h3>How it runs</h3>
+          <ol class="svc-steps">
+            <li>We audit your accounts and competitors.</li>
+            <li>You approve a monthly calendar.</li>
+            <li>We create, schedule and publish.</li>
+            <li>We read the numbers and adjust.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>What you get</h3>
+          <ul class="svc-chips"><li>Content calendar</li><li>Ready-to-post creatives</li><li>Captions and hashtags</li><li>Monthly report</li></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="svc-foot">
+      <a class="btn" href="#contact" data-go-contact>Start a project</a>
+      <button class="link svc-back" type="button" data-close>Back to services</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ===== Search engine optimisation ===== -->
+<dialog class="svc-modal" id="svc-seo" aria-labelledby="svc-seo-title" aria-describedby="svc-seo-lead">
+  <div class="svc-sheet">
+    <header class="svc-head">
+      <p class="eyebrow">Service</p>
+      <h2 class="svc-title" id="svc-seo-title">Search engine optimisation</h2>
+      <p class="svc-lead" id="svc-seo-lead">We make your website the answer when people search for what you sell.</p>
+      <button class="svc-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="svc-body">
+      <figure class="svc-figure">
+        <div class="mock" aria-hidden="true">
+          <div class="serp-search">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <span>resort in coorg</span>
+            <span class="mock-badge">Example</span>
+          </div>
+          <div class="serp-tabs"><span class="on">All</span><span>Maps</span><span>Images</span><span>Hotels</span></div>
+          <div class="serp-res is-you">
+            <span class="serp-url"><img class="fav" src="assets/clients/web/01-gokulam-grand.webp" alt="">Sree Gokulam Grand Resort &amp; Spa › Madikeri, Coorg</span>
+            <span class="serp-t">Sree Gokulam Grand Resort &amp; Spa, Coorg</span>
+            <span class="serp-d">Resort and spa in Madikeri, Coorg. Rooms, dining and experiences for families and couples.</span>
+          </div>
+          <div class="serp-res"><span class="serp-url"><i class="fav g"></i><span class="mock-line w30"></span></span><span class="mock-line w80 tall"></span><span class="mock-line w95"></span></div>
+          <div class="serp-res"><span class="serp-url"><i class="fav g"></i><span class="mock-line w25"></span></span><span class="mock-line w70 tall"></span><span class="mock-line w90"></span></div>
+          <table class="rank-table">
+            <thead><tr><th>Search we target</th><th>Client</th></tr></thead>
+            <tbody>
+              <tr><td>resort in coorg</td><td class="kw-client"><img src="assets/clients/web/01-gokulam-grand.webp" alt="">Gokulam Grand</td></tr>
+              <tr><td>hospital in tirur</td><td class="kw-client"><img src="assets/clients/web/10-shihab-thangal.webp" alt="">Shihab Thangal</td></tr>
+              <tr><td>ayurveda clinic mangalore</td><td class="kw-client"><img src="assets/clients/web/08-clairveda.webp" alt="">Clairveda</td></tr>
+              <tr><td>tiles showroom near me</td><td class="kw-client"><img src="assets/clients/web/07-milano-ceramica.webp" alt="">Milano Ceramica</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>Example search and the kind of searches we target for our clients. Illustrative, not live rankings.</figcaption>
+      </figure>
+
+      <div class="svc-info">
+        <section>
+          <h3>What's included</h3>
+          <ul class="svc-list">
+            <li>Keyword research based on what customers type</li>
+            <li>Technical fixes: speed, indexing and mobile</li>
+            <li>Page copy, titles and meta descriptions</li>
+            <li>Google Business Profile and local listings</li>
+            <li>Articles that answer real customer questions</li>
+            <li>Links from relevant, trusted sites</li>
+          </ul>
+        </section>
+        <section>
+          <h3>How it runs</h3>
+          <ol class="svc-steps">
+            <li>Site audit and keyword map.</li>
+            <li>Technical fixes first.</li>
+            <li>We write and optimise pages.</li>
+            <li>Monthly ranking and traffic report.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>What you get</h3>
+          <ul class="svc-chips"><li>SEO audit</li><li>Keyword map</li><li>Optimised pages</li><li>Ranking report</li></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="svc-foot">
+      <a class="btn" href="#contact" data-go-contact>Start a project</a>
+      <button class="link svc-back" type="button" data-close>Back to services</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ===== Paid ads ===== -->
+<dialog class="svc-modal" id="svc-ads" aria-labelledby="svc-ads-title" aria-describedby="svc-ads-lead">
+  <div class="svc-sheet">
+    <header class="svc-head">
+      <p class="eyebrow">Service</p>
+      <h2 class="svc-title" id="svc-ads-title">Paid ads</h2>
+      <p class="svc-lead" id="svc-ads-lead">Campaigns on Google, Meta and LinkedIn, built around one clear goal and tuned every week.</p>
+      <button class="svc-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="svc-body">
+      <figure class="svc-figure">
+        <div class="mock" aria-hidden="true">
+          <div class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mock-name">Campaign overview · Last 30 days</span><span class="mock-badge">Sample figures</span></div>
+          <div class="kpis">
+            <div class="kpi"><span>Spend</span><b>₹48,200</b></div>
+            <div class="kpi"><span>Clicks</span><b>6,940</b><em class="up">+18%</em></div>
+            <div class="kpi"><span>Click rate</span><b>2.8%</b><em class="up">+0.4</em></div>
+            <div class="kpi"><span>Cost per lead</span><b>₹212</b><em class="up">−21%</em></div>
+          </div>
+          <div class="mock-split">
+            <div class="channels">
+              <p class="inbox-title">Campaigns by industry</p>
+              <div class="ch"><span>Hospitals</span><span class="ch-bar"><i style="--w:40%;--c:#4C6FFF"></i></span><b>40%</b></div>
+              <div class="ch"><span>Resorts</span><span class="ch-bar"><i style="--w:25%;--c:#12B5A6"></i></span><b>25%</b></div>
+              <div class="ch"><span>Ayurveda</span><span class="ch-bar"><i style="--w:20%;--c:#34A853"></i></span><b>20%</b></div>
+              <div class="ch"><span>Interiors</span><span class="ch-bar"><i style="--w:15%;--c:#E1306C"></i></span><b>15%</b></div>
+              <svg class="spark" viewBox="0 0 200 50" preserveAspectRatio="none"><path d="M0 42 L25 38 L50 40 L75 30 L100 32 L125 22 L150 24 L175 12 L200 8"/></svg>
+            </div>
+            <div class="ad-card">
+              <div class="ig-head"><img class="ig-avatar ig-logo" src="assets/clients/web/06-cj-buildware.webp" alt=""><span>CJ Buildware<small>Sponsored</small></span></div>
+              <div class="ad-media ad-photo"><img src="works/posters/work-03.webp" alt=""><b>Diwali offer</b><span>Tiles &amp; sanitary</span></div>
+              <div class="ad-cta"><span>CJ Buildware</span><span class="ad-btn">Learn more</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Ad built from our real CJ Buildware Diwali video. Dashboard numbers and the industry split are sample figures, not any client's results.</figcaption>
+      </figure>
+
+      <div class="svc-info">
+        <section>
+          <h3>What's included</h3>
+          <ul class="svc-list">
+            <li>Campaign strategy and budget split</li>
+            <li>Ad copy and creatives in several versions</li>
+            <li>Audience targeting and retargeting</li>
+            <li>Conversion tracking set up properly</li>
+            <li>Weekly optimisation and A/B tests</li>
+          </ul>
+        </section>
+        <section>
+          <h3>How it runs</h3>
+          <ol class="svc-steps">
+            <li>We agree the goal and the budget.</li>
+            <li>We set up tracking and campaigns.</li>
+            <li>We launch and test variations.</li>
+            <li>Budget moves to what converts.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>What you get</h3>
+          <ul class="svc-chips"><li>Campaign plan</li><li>Ad creatives</li><li>Live dashboard</li><li>Weekly update</li></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="svc-foot">
+      <a class="btn" href="#contact" data-go-contact>Start a project</a>
+      <button class="link svc-back" type="button" data-close>Back to services</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ===== Branding and design ===== -->
+<dialog class="svc-modal" id="svc-brand" aria-labelledby="svc-brand-title" aria-describedby="svc-brand-lead">
+  <div class="svc-sheet">
+    <header class="svc-head">
+      <p class="eyebrow">Service</p>
+      <h2 class="svc-title" id="svc-brand-title">Branding and design</h2>
+      <p class="svc-lead" id="svc-brand-lead">A name, a look and a voice that people recognise at a glance and remember later.</p>
+      <button class="svc-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="svc-body">
+      <figure class="svc-figure">
+        <div class="mock mock-board" aria-hidden="true">
+          <div class="bb-logo bb-real">
+            <img src="assets/clients/web/01-gokulam-grand.webp" alt="">
+            <span class="mock-badge">Example board</span>
+          </div>
+          <div class="bb-swatches">
+            <span style="--c:#5F6B58"><b>Sage</b>#5F6B58</span>
+            <span style="--c:#B8976A"><b>Gold</b>#B8976A</span>
+            <span style="--c:#2F3330"><b>Charcoal</b>#2F3330</span>
+            <span style="--c:#F4EFE6" class="light"><b>Sand</b>#F4EFE6</span>
+          </div>
+          <div class="bb-type">
+            <span class="bb-aa bb-aa-real">Aa</span>
+            <span><b>Sree Gokulam Grand Resort &amp; Spa</b>Madikeri, Coorg<br>Colours sampled from the logo</span>
+          </div>
+          <div class="bb-apps">
+            <div class="bb-card bb-card-real"><img src="assets/clients/web/01-gokulam-grand.webp" alt=""><span class="mock-line w60"></span><span class="mock-line w40"></span></div>
+            <div class="bb-avatar"><img src="assets/clients/web/01-gokulam-grand.webp" alt=""></div>
+            <div class="bb-post bb-post-real"><img src="works/posters/work-01.webp" alt=""><b>Your home away from home.</b></div>
+          </div>
+        </div>
+        <figcaption>Example brand board laid out with Sree Gokulam Grand's logo and our reel for them: colours, card, profile picture and post.</figcaption>
+      </figure>
+
+      <div class="svc-info">
+        <section>
+          <h3>What's included</h3>
+          <ul class="svc-list">
+            <li>Brand discovery workshop</li>
+            <li>Naming and tagline, if you need them</li>
+            <li>Logo and symbol</li>
+            <li>Colour palette and typography</li>
+            <li>Brand guidelines</li>
+            <li>Templates for social, print and slides</li>
+          </ul>
+        </section>
+        <section>
+          <h3>How it runs</h3>
+          <ol class="svc-steps">
+            <li>Discovery workshop with your team.</li>
+            <li>Moodboards and two or three directions.</li>
+            <li>Design and refine the chosen one.</li>
+            <li>Hand over guidelines and files.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>What you get</h3>
+          <ul class="svc-chips"><li>Logo files</li><li>Brand guidelines</li><li>Social templates</li><li>Stationery</li></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="svc-foot">
+      <a class="btn" href="#contact" data-go-contact>Start a project</a>
+      <button class="link svc-back" type="button" data-close>Back to services</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ===== Content and video ===== -->
+<dialog class="svc-modal" id="svc-video" aria-labelledby="svc-video-title" aria-describedby="svc-video-lead">
+  <div class="svc-sheet">
+    <header class="svc-head">
+      <p class="eyebrow">Service</p>
+      <h2 class="svc-title" id="svc-video-title">Content and video</h2>
+      <p class="svc-lead" id="svc-video-lead">Short-form video, photography and copy, planned for each platform from the first frame.</p>
+      <button class="svc-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="svc-body">
+      <figure class="svc-figure">
+        <div class="mock" aria-hidden="true">
+          <div class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mock-name">Storyboard · Hotel and showroom reels</span><span class="mock-badge">Our work</span></div>
+          <div class="board">
+            <div class="frame"><img class="fr-art" src="works/posters/work-04.webp" alt=""><b>01 Hook</b><small>Arrival at the resort</small></div>
+            <div class="frame"><img class="fr-art" src="works/posters/work-01.webp" alt=""><b>02 Story</b><small>Host walks the grounds</small></div>
+            <div class="frame"><img class="fr-art" src="works/posters/work-05.webp" alt=""><b>03 Showroom</b><small>CJ Buildware reel</small></div>
+            <div class="frame"><img class="fr-art" src="works/posters/work-03.webp" alt=""><b>04 Offer</b><small>Festive call to action</small></div>
+          </div>
+          <div class="timeline">
+            <div class="tl-ruler"><span>0s</span><span>10s</span><span>20s</span><span>30s</span></div>
+            <div class="tl-track"><em>V1</em><span class="clip c1"></span><span class="clip c2"></span><span class="clip c3"></span><span class="clip c4"></span></div>
+            <div class="tl-track"><em>T</em><span class="clip ct1"></span><span class="clip ct2"></span></div>
+            <div class="tl-track wave"><em>A1</em><span class="wavebar"></span></div>
+            <span class="playhead"></span>
+          </div>
+        </div>
+        <figcaption>Frames from reels we made for Sree Gokulam Grand and CJ Buildware, laid out as a storyboard and edit timeline.</figcaption>
+      </figure>
+
+      <div class="svc-info">
+        <section>
+          <h3>What's included</h3>
+          <ul class="svc-list">
+            <li>Concepts and scripts</li>
+            <li>Shoot planning and storyboards</li>
+            <li>Filming and product photography</li>
+            <li>Editing, captions, music and sound</li>
+            <li>Versions for every format: 9:16, 1:1 and 16:9</li>
+          </ul>
+        </section>
+        <section>
+          <h3>How it runs</h3>
+          <ol class="svc-steps">
+            <li>Brief and concept.</li>
+            <li>Script and storyboard you approve.</li>
+            <li>Shoot day.</li>
+            <li>Edit, review and deliver.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>What you get</h3>
+          <ul class="svc-chips"><li>Edited reels</li><li>Photo set</li><li>Scripts</li><li>Captions</li></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="svc-foot">
+      <a class="btn" href="#contact" data-go-contact>Start a project</a>
+      <button class="link svc-back" type="button" data-close>Back to services</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ===== Websites and analytics ===== -->
+<dialog class="svc-modal" id="svc-web" aria-labelledby="svc-web-title" aria-describedby="svc-web-lead">
+  <div class="svc-sheet">
+    <header class="svc-head">
+      <p class="eyebrow">Service</p>
+      <h2 class="svc-title" id="svc-web-title">Websites and analytics</h2>
+      <p class="svc-lead" id="svc-web-lead">Fast websites that turn visitors into enquiries, and a dashboard that shows what is working.</p>
+      <button class="svc-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="svc-body">
+      <figure class="svc-figure">
+        <div class="mock" aria-hidden="true">
+          <div class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mock-url"><img class="url-logo" src="assets/clients/web/07-milano-ceramica.webp" alt="">Milano Ceramica · site analytics</span><span class="mock-badge">Sample figures</span></div>
+          <div class="kpis three">
+            <div class="kpi"><span>Visitors</span><b>12.4k</b><em class="up">+22%</em></div>
+            <div class="kpi"><span>Enquiry rate</span><b>3.1%</b><em class="up">+0.9</em></div>
+            <div class="kpi speed"><span>Speed score</span><b><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="ring" cx="18" cy="18" r="15" pathLength="100"/></svg>96</b></div>
+          </div>
+          <div class="mock-split">
+            <div class="chart">
+              <p class="inbox-title">Visitors, last 12 weeks</p>
+              <svg viewBox="0 0 240 90" preserveAspectRatio="none">
+                <defs><linearGradient id="mk-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C6FFF" stop-opacity=".35"/><stop offset="1" stop-color="#4C6FFF" stop-opacity="0"/></linearGradient></defs>
+                <path class="grid" d="M0 22H240M0 45H240M0 68H240"/>
+                <path fill="url(#mk-area)" d="M0 76 L22 72 L44 74 L66 64 L88 66 L110 54 L132 56 L154 44 L176 40 L198 30 L220 26 L240 16 V90 H0Z"/>
+                <path class="line" d="M0 76 L22 72 L44 74 L66 64 L88 66 L110 54 L132 56 L154 44 L176 40 L198 30 L220 26 L240 16"/>
+              </svg>
+            </div>
+            <div class="pages">
+              <p class="inbox-title">Top pages</p>
+              <div class="pg"><span>/</span><b>4.8k</b></div>
+              <div class="pg"><span>/tiles</span><b>2.1k</b></div>
+              <div class="pg"><span>/showroom</span><b>1.6k</b></div>
+              <div class="pg"><span>/contact</span><b>940</b></div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Example analytics dashboard for a client like Milano Ceramica. All figures are samples, not real results.</figcaption>
+      </figure>
+
+      <div class="svc-info">
+        <section>
+          <h3>What's included</h3>
+          <ul class="svc-list">
+            <li>Website design and build</li>
+            <li>Mobile-first, fast-loading pages</li>
+            <li>Contact forms, WhatsApp and booking set up</li>
+            <li>Analytics and conversion tracking</li>
+            <li>A simple monthly dashboard</li>
+            <li>Help with hosting and updates</li>
+          </ul>
+        </section>
+        <section>
+          <h3>How it runs</h3>
+          <ol class="svc-steps">
+            <li>We plan the pages and the goal of each.</li>
+            <li>Design, then your review.</li>
+            <li>Build, test and launch.</li>
+            <li>Measure and improve every month.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>What you get</h3>
+          <ul class="svc-chips"><li>Live website</li><li>Analytics setup</li><li>Dashboard</li><li>Handover training</li></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="svc-foot">
+      <a class="btn" href="#contact" data-go-contact>Start a project</a>
+      <button class="link svc-back" type="button" data-close>Back to services</button>
+    </footer>
+  </div>
+</dialog>
+<!-- ===== END SERVICE WINDOWS ===== -->
+
+
 <footer class="site-footer">
   <div class="container footer-row">
     <p class="footer-brand">Camovra · Branding &amp; advertising</p>
@@ -513,7 +1155,8 @@
 </footer>
 
 
-<script src="script.js?v=20261205h" defer></script>
-<script src="works.js?v=20261205h" defer></script>
+<script src="script.js?v=20261208h" defer></script>
+<script src="works.js?v=20261208h" defer></script>
+<script src="modals.js?v=20261208h" defer></script>
 </body>
 </html>
