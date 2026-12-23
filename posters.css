@@ -1,0 +1,215 @@
+/* Camovra: POSTER WALL after Works (Dec 17, Davis)
+   Scrolling on from Works, the video sphere shrinks to a point (posters.js), a small yellow
+   the cards shrink into the Camovra orb, it blows apart and the team's posters burst out into a curved, concave wall: small in the
+   middle, big and angled toward you at the sides, the outer ones cut by the screen edges.
+   Then it stays pinned: drag / swipe it, tap a poster to see it large.
+   Logic + poster list: posters.js. Remove: delete the <section class="posters"> in
+   index.html and the two posters.css/js tags. Backup: backups/before-posters/ */
+
+.posters {
+  position: relative;
+  z-index: 1;               /* under Works (z 2), so the shrinking sphere draws over it */
+  height: 290vh;            /* posters.js sets the exact length */
+  height: 290svh;
+  background: #000;
+}
+html.all-light .posters { background: #f4f4f4; }
+
+.ps-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* the wall lives in the screen under the nav, so nothing ever sits behind the nav */
+.ps-view {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--header-h, 84px);
+  bottom: 0;
+  overflow: hidden;
+  perspective: var(--ps-p, 1000px);
+  perspective-origin: 50% 50%;
+}
+
+.ps-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.ps-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--ps-w, 120px);
+  height: var(--ps-h, 150px);
+  margin: calc(var(--ps-h, 150px) / -2) 0 0 calc(var(--ps-w, 120px) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ps-r, 16px);
+  overflow: hidden;
+  background: #e4e4e4;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  opacity: 0;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.ps-card:focus-visible { outline: 3px solid #f7d247; outline-offset: 3px; }
+.ps-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* every web copy is already 4:5, square ones were padded, nothing is cut */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* drag / swipe: sideways is ours, up/down still scrolls the page */
+.ps-view { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.posters.is-ready .ps-view { cursor: grab; }
+.posters.is-dragging .ps-view,
+.posters.is-dragging .ps-card { cursor: grabbing; }
+
+/* the Camovra orb the Works cards shrink into (look comes from .ws-orb in works.css) */
+.ws-orb.ps-orb {
+  position: fixed;
+  z-index: 5;              /* over the shrinking Works sphere, under the nav (10) */
+  left: 50%;
+  top: 50%;
+  width: var(--ps-orb, 200px);
+  margin: calc(var(--ps-orb, 200px) / -2) 0 0 calc(var(--ps-orb, 200px) / -2);
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* small hint under the wall; fades once someone drags */
+.ps-hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(14px, 3.2svh, 32px);
+  translate: -50% 0;
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: rgb(28 29 32 / 0.55);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.posters.is-ready .ps-hint { opacity: 1; }
+.posters .ps-hint.is-used { opacity: 0; }
+html:not(.all-light) .ps-hint { color: rgb(244 244 244 / 0.6); }
+
+/* big view of one poster */
+.ps-box {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(12 12 14 / 0.88);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.ps-box[hidden] { display: none; }
+.ps-box.is-open { opacity: 1; }
+.ps-box-img {
+  max-width: min(92vw, 720px);
+  max-height: 86svh;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+  transform: scale(0.94);
+  transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
+}
+.ps-box.is-open .ps-box-img { transform: none; }
+.ps-box button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #f4f4f4;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.ps-box button:hover { background: #f7d247; color: #1c1d20; border-color: #f7d247; }
+.ps-box button:focus-visible { outline: 2px solid #f7d247; outline-offset: 3px; }
+.ps-box svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ps-box-close { top: 20px; right: 20px; }
+.ps-box-prev { left: max(16px, 3vw); top: 50%; translate: 0 -50%; }
+.ps-box-next { right: max(16px, 3vw); top: 50%; translate: 0 -50%; }
+.ps-box-count {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  color: rgb(244 244 244 / 0.75);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+html.ps-box-open, html.ps-box-open body { overflow: hidden; }
+@media (max-width: 700px) {
+  .ps-box-prev, .ps-box-next { top: auto; bottom: 10px; translate: none; }
+  .ps-box-count { bottom: 24px; }
+  .ps-box-img { max-height: 78svh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-orb.ps-orb { display: none; }
+  .ps-box, .ps-box-img { transition: none; }
+}
+
+/* "more" above the wall, "from us" below it (Dec 17, Davis). Same type as the tagline page.
+   Each sits in the middle of the free space above / below the middle poster (--ps-gap from
+   posters.js) and comes in with the burst (--ps-in). */
+.ps-word {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: min(5.4vw, calc(var(--ps-gap, 200px) * 0.42), 84px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #1c1d20;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: var(--ps-in, 0);
+}
+.ps-word--top {
+  top: calc(var(--header-h, 84px) + var(--ps-gap, 200px) * 0.5);
+  translate: -50% calc(-50% - (1 - var(--ps-in, 0)) * 24px);
+}
+.ps-word--bottom {
+  bottom: calc(var(--ps-gap, 200px) * 0.5);
+  translate: -50% calc(50% + (1 - var(--ps-in, 0)) * 24px);
+}
+.ps-word--bottom em { font-style: normal; color: #c8434c; }   /* same red as "advertisements" */
+html:not(.all-light) .ps-word { color: #f4f4f4; }
+@media (max-width: 700px) {
+  .ps-word { font-size: min(12vw, calc(var(--ps-gap, 200px) * 0.42)); }
+}
+/* the drag hint now sits under "from us" */
+.ps-hint { bottom: max(10px, calc(var(--ps-gap, 200px) * 0.5 - min(5.4vw, var(--ps-gap, 200px) * 0.42, 84px) * 0.5 - 30px)); }
+@media (max-width: 700px) {
+  .ps-hint { bottom: max(10px, calc(var(--ps-gap, 200px) * 0.5 - min(12vw, var(--ps-gap, 200px) * 0.42) * 0.5 - 30px)); }
+}

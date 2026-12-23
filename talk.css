@@ -1,0 +1,79 @@
+/* "Let's talk" window (Dec 21, Davis). Opened by any Services card.
+   Reuses .svc-modal / .svc-sheet / .svc-close from modals.css; this file only sizes
+   the window and styles the message box. Markup: dialog#svc-talk in index.html. Script: talk.js. */
+.svc-modal.talk-modal { width: min(560px, calc(100% - 2rem)); }
+.talk-modal .svc-sheet { border-radius: clamp(14px, 1.4vw, 20px); }
+.talk-modal .svc-head { margin-bottom: 1.1rem; }
+.talk-modal .svc-title { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; }
+
+.talk-form { display: grid; gap: 0.75rem; }
+.talk-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #111;
+}
+.talk-msg {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 9.5rem;
+  resize: vertical;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid rgb(17 17 17 / 0.22);
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 1rem;           /* 16px+ so iPhones don't zoom in on focus */
+  line-height: 1.5;
+}
+.talk-msg:focus-visible { outline: none; border-color: #111; box-shadow: 0 0 0 3px rgb(37 211 102 / 0.35); }
+.talk-msg[aria-invalid="true"] { border-color: #c40e3a; }
+.talk-error { margin: -0.25rem 0 0; font-size: 0.85rem; color: #c40e3a; }
+.talk-error[hidden] { display: none; }
+
+/* The direction note: tells the user what will happen before they press the button. */
+.talk-note {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: rgb(37 211 102 / 0.1);
+  color: #1d3b2a;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.talk-note svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: #128c4a; }
+
+.talk-send {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: #25d366;       /* WhatsApp green; #0b2414 text keeps contrast above 7:1 */
+  color: #0b2414;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.talk-send svg { width: 20px; height: 20px; }
+.talk-send:hover { background: #1fbe5b; }
+.talk-send:active { transform: translateY(1px); }
+.talk-send:focus-visible { outline: 3px solid #111; outline-offset: 3px; }
+
+/* Phones: modals.css makes service windows full-screen; this short one stays a centred card. */
+@media (max-width: 640px) {
+  .svc-modal.talk-modal { width: calc(100% - 1.5rem); height: auto; max-height: calc(100dvh - 1.5rem); margin: auto; }
+  .talk-modal .svc-sheet { height: auto; max-height: calc(100dvh - 1.5rem); border-radius: 18px; padding: 1.25rem 1rem; }
+  .talk-msg { min-height: 8rem; }
+  .talk-send { justify-self: stretch; justify-content: center; }
+}

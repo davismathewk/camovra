@@ -245,6 +245,9 @@
 
       overlay.classList.add("is-leaving");
       overlay.style.pointerEvents = "none";
+      // Dec 8 (Davis): the hero text and the ink poster enter now, while the drop is still
+      // travelling to the nav (hero-ink.js listens for this).
+      document.dispatchEvent(new Event("camovra:intro-reveal"));
       anims.push(bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: REVEAL, delay: 120, easing: "ease-in-out", fill: "forwards" }));
 
       // The nav logo waits as an empty impression for the ink to fill.
@@ -278,6 +281,8 @@
         if (p < 1) { rafId = requestAnimationFrame(tick); return; }
         rafId = null;
         trail.style.opacity = "0";
+        // Dec 9 (Davis): the drop has landed; the hero poster fades in now (hero-ink.js).
+        document.dispatchEvent(new Event("camovra:intro-landed"));
         splash(to);
       };
       rafId = requestAnimationFrame(tick);
@@ -355,6 +360,46 @@
     setHeaderH();
     if ("ResizeObserver" in window) new ResizeObserver(setHeaderH).observe(header);
     else window.addEventListener("resize", setHeaderH);
+    // Dec 11: the nav stays on screen; it gets its off-white backing only after the page scrolls.
+    const markScrolled = () => header.classList.toggle("is-scrolled", window.scrollY > 4);
+    markScrolled();
+    window.addEventListener("scroll", markScrolled, { passive: true });
+  }
+
+  /* ---------- Bold nav link for the section in view (Dec 11, Davis) ----------
+     A line sits 40% down the screen (below the nav); whichever linked section crosses it
+     gets .is-current + aria-current. Sections with no link (hero, Why) leave none bold.
+     "Home" (#top) is left out: #top is the whole page, so it would always count as current. */
+  const navLinks = [...document.querySelectorAll('.nav-list a[href^="#"]:not([href="#top"])')]
+    .map((a) => ({ a, el: document.getElementById(a.getAttribute("href").slice(1)) }))
+    .filter((l) => l.el);
+  if (navLinks.length) {
+    let spyQueued = false;
+    const spy = () => {
+      spyQueued = false;
+      const headH = header ? header.offsetHeight : 0;
+      const probe = headH + (window.innerHeight - headH) * 0.4;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      // "Home" shows as soon as the first page after the hero (Works) crosses the same line (Dec 22)
+      document.documentElement.classList.toggle("past-hero", navLinks[0].el.getBoundingClientRect().top <= probe);
+      let current = atBottom ? navLinks[navLinks.length - 1] : null;
+      if (!current) {
+        for (const l of navLinks) {
+          const r = l.el.getBoundingClientRect();
+          if (r.top <= probe && r.bottom > probe) { current = l; break; }
+        }
+      }
+      navLinks.forEach((l) => {
+        const on = l === current;
+        l.a.classList.toggle("is-current", on);
+        if (on) l.a.setAttribute("aria-current", "location");
+        else l.a.removeAttribute("aria-current");
+      });
+    };
+    const queueSpy = () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } };
+    spy();
+    window.addEventListener("scroll", queueSpy, { passive: true });
+    window.addEventListener("resize", queueSpy);
   }
 
   /* ---------- Mobile menu ---------- */
@@ -592,12 +637,15 @@
       const past = (el) => el && el.getBoundingClientRect().top < mid;
       // EXPERIMENT (Dec 8, Davis): white hero too, until Works reaches the middle.
       // To revert: delete heroWhite from the line below (and the head-script line in index.html).
-      const heroWhite = !past(document.getElementById("works"));
-      const on = heroWhite || (past(svc) && !past(team)) || past(quote);
+      // Perf (Dec 14): not needed while the site is always white (on = true); restore with the old rule.
+      // const heroWhite = !past(document.getElementById("works"));
+      // Dec 9 (Davis): keep the whole site white; never switch to dark. Old rule kept for revert:
+      // const on = heroWhite || (past(svc) && !past(team)) || past(quote);
+      const on = true;
       if (on === light) return;
       light = on;
       root.classList.toggle("is-light", on);
-      if (meta) meta.setAttribute("content", on ? "#ffffff" : "#1c1d20");
+      if (meta) meta.setAttribute("content", on ? "#f4f4f4" : "#1c1d20");
       document.dispatchEvent(new Event("camovra:theme"));
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
@@ -616,10 +664,10 @@
     const to = form.getAttribute("data-to") || "";
     const note = form.querySelector(".form-note");
     const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    // Dec 14: first name + email are required; last name, service and description are optional.
     const fields = [
-      { el: form.elements.name, err: "cf-name-err", check: (v) => v.length >= 2 || "Please tell us your name." },
+      { el: form.elements.first, err: "cf-first-err", check: (v) => v.length >= 1 || "Please tell us your first name." },
       { el: form.elements.email, err: "cf-email-err", check: (v) => EMAIL.test(v) || "Please enter a valid email, like name@company.com." },
-      { el: form.elements.message, err: "cf-msg-err", check: (v) => v.length >= 10 || "A line or two about your project helps (10+ characters)." },
     ];
     const validate = (f) => {
       const ok = f.check(f.el.value.trim());
@@ -634,9 +682,12 @@
       e.preventDefault();
       const bad = fields.filter((f) => !validate(f));
       if (bad.length) { bad[0].el.focus(); return; }
-      const name = fields[0].el.value.trim();
-      const subject = "Project enquiry from " + name;
-      const body = fields[2].el.value.trim() + "\n\n" + name + "\n" + fields[1].el.value.trim();
+      const val = (n) => (form.elements[n] ? form.elements[n].value.trim() : "");
+      const name = (val("first") + " " + val("last")).trim();
+      const service = val("service");
+      const subject = (service ? service + " enquiry from " : "Project enquiry from ") + name;
+      const body = (service ? "Service: " + service + "\n\n" : "") + (val("message") || "(no description)") +
+        "\n\n" + name + "\n" + val("email");
       window.location.href = "mailto:" + encodeURIComponent(to).replace("%40", "@") +
         "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
       if (note) note.textContent = "Your email app should open now. If it doesn't, write to us at " + to + ".";
@@ -691,6 +742,9 @@
   (function art() {
     const canvas = document.querySelector(".site-art");
     if (!canvas || !canvas.getContext) return;
+    // Perf (Dec 14): the backdrop is hidden (display:none in works.css), so don't keep
+    // drawing it 30 times a second behind the page.
+    if (getComputedStyle(canvas).display === "none") return;
     const ctx = canvas.getContext("2d");
     const css = getComputedStyle(document.documentElement);
     let LINE = css.getPropertyValue("--art-line").trim() || "#f2f4f1";
@@ -858,4 +912,225 @@
   new IntersectionObserver((entries) => {
     entries.forEach((e) => phone.classList.toggle("is-off", !e.isIntersecting));
   }).observe(phone);
+})();
+
+/* "Our Team" heading: words rise out of a mask the first time the Team section scrolls into
+   view (Dec 11, Davis). Only adds classes; CSS block "Our Team heading reveal" does the motion.
+   No JS or reduced motion = heading just shows as before. Revert: delete this block. */
+(function teamTitleReveal() {
+  const title = document.querySelector("#team .w-title");
+  if (!title || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const words = title.textContent.trim().split(/\s+/);
+  const boxed = title.querySelector(".w-box")?.textContent.trim(); // "Team" keeps its blue box
+  title.setAttribute("aria-label", words.join(" "));
+  title.innerHTML = words
+    .map((w, i) => `<span class="tt-w${w === boxed ? " w-box" : ""}" aria-hidden="true" style="--i:${i}">${w}</span>`)
+    .join(" ");
+  title.classList.add("tt-armed");
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    title.classList.add("tt-in");
+    io.disconnect();
+  }, { threshold: 0.6 });
+  io.observe(title);
+})();
+
+/* Why Us -> logo (Dec 16, Davis; was the puzzle join from Dec 13): scroll scrubs the "WHY US?" poster apart,
+   then cam + the lens O + vra join into the Camovra logo. Pinned via CSS .is-scrub.
+   Reduced motion / no JS: nothing here runs and the joined puzzle sits under the poster.
+   Revert: delete this block (and the CSS block "Why Us -> puzzle join"). */
+(function whyPuzzle() {
+  const sec = document.querySelector("#why.why-us");
+  if (!sec || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const big = sec.querySelector(".why-big");
+  const close = sec.querySelector(".why-close");
+  const chips = [...sec.querySelectorAll(".why-chips li")];
+  const vsTable = sec.querySelector(".why-vs");
+  const join = sec.querySelector(".why-join");
+  // Dec 16 (Davis): the puzzle is replaced by the logo forming: cam + lens O + vra (+ bulb last).
+  const cam = sec.querySelector(".wl-cam");
+  const vra = sec.querySelector(".wl-vra");
+  const lensO = sec.querySelector(".wl-o");
+  const bulb = sec.querySelector(".wl-bulb");
+  const ring = sec.querySelector(".wl-ring");
+  const cap = sec.querySelector(".wj-cap");
+  if (!big || !join || !cam || !vra || !lensO) return;
+  let art = null;   // the arc art canvas behind WHY US? (why-art.js); fades out with the poster
+  sec.classList.add("is-scrub");
+
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  // Each chip flies away from the middle of the poster, in its own direction.
+  const dirs = chips.map((li) => {
+    const x = parseFloat(li.style.getPropertyValue("--x")) || 0;
+    const y = parseFloat(li.style.getPropertyValue("--y")) || 0;
+    const dx = x - 30, dy = y - 45, len = Math.hypot(dx, dy) || 1;
+    return [dx / len, dy / len];
+  });
+
+  let queued = false, lastP = -1;
+  function frame() {
+    queued = false;
+    const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 84;
+    const r = sec.getBoundingClientRect();
+    const run = r.height - (window.innerHeight - hh);
+    const p = run > 0 ? clamp((hh - r.top) / run) : 1;
+    // Perf (Dec 14): nothing changes while Why is off screen (p stuck at 0 or 1): skip the writes.
+    if (p === lastP) return;
+    lastP = p;
+
+    const out = ease(seg(p, 0.1, 0.4));          // poster breaks up
+    big.style.transform = `scale(${1 - 0.3 * out})`;
+    big.style.opacity = String(1 - out);
+    if (vsTable) {                                // Dec 19: the Them vs Us table leaves with the poster
+      vsTable.style.opacity = out > 0 ? String(1 - out) : "";
+      vsTable.style.translate = `${out * 30}vw 0`;
+    }
+    if (close) close.style.opacity = String(1 - seg(p, 0.06, 0.26));
+    chips.forEach((li, i) => {
+      const [dx, dy] = dirs[i];
+      li.style.translate = `${dx * out * 55}vw ${dy * out * 55}vh`;
+      li.style.rotate = `${(dx < 0 ? -1 : 1) * out * 35}deg`;
+      li.style.opacity = out > 0 ? String(1 - out) : ""; // leave the pop-in reveal alone at rest
+    });
+
+    art = art || sec.querySelector(".why-art-canvas");
+    if (art) art.style.opacity = String(1 - out);   // no art on the logo page (Davis)
+
+    // cam from the left, vra from the right, the lens O spins in between, all lock together
+    join.style.opacity = String(seg(p, 0.28, 0.36));
+    const slide = ease(seg(p, 0.3, 0.72)), k = 1 - slide;
+    cam.setAttribute("transform", `translate(${-1000 * k} 0)`);
+    vra.setAttribute("transform", `translate(${1000 * k} 0)`);
+    const o = ease(seg(p, 0.36, 0.76));
+    lensO.setAttribute("transform", `rotate(${-270 * (1 - o)} 621.5 467.5) translate(621.5 467.5) scale(${Math.max(0.001, o)}) translate(-621.5 -467.5)`);
+    const s = seg(p, 0.76, 0.86);                 // yellow ring flash as they lock
+    if (ring) {
+      ring.style.opacity = s > 0 && s < 1 ? String(Math.sin(Math.PI * s)) : "0";
+      ring.setAttribute("r", String(100 + 90 * s));
+    }
+    if (bulb) {                                   // the bulb joins last, so the end is the full logo
+      const b = ease(seg(p, 0.78, 0.9));
+      bulb.style.opacity = String(b);
+      bulb.setAttribute("transform", `translate(40 462) scale(${0.6 + 0.4 * b}) translate(-40 -462)`);
+    }
+    if (cap) {
+      const c = seg(p, 0.86, 0.96);
+      cap.style.opacity = String(c);
+      cap.style.transform = `translateY(${(1 - c) * 16}px)`;
+    }
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", () => { lastP = -1; queue(); });
+  frame();
+})();
+
+/* Why Us chips wiggle (Dec 13, Davis: "remove the cards going in circles, let it wiggle around
+   WHY US at some distance"). Each chip stays on its own resting spot around the words and just
+   wiggles there: a small, lively, random-looking jiggle (mixed sine waves, own speeds) plus a
+   slight tilt rock, on top of the shape morph. The wiggle size is worked out per chip from the
+   free space around it, so it can never reach the letters (a comfortable gap is kept), another
+   chip, the closing line, the nav or the screen edges. Uses CSS `translate`/`rotate` on .why-chip,
+   so the morph and the scroll fly-out keep working. Reduced motion: nothing runs.
+   Revert: delete this block. */
+(function whyChipsWiggle() {
+  const sec = document.querySelector("#why.why-us");
+  if (!sec || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const chips = [...sec.querySelectorAll(".why-chip")];
+  const lis = chips.map((c) => c.parentElement);
+  const words = [...sec.querySelectorAll(".why-w, .why-u")];
+  const close = sec.querySelector(".why-close");
+  const pin = sec.querySelector(".why-pin") || sec;
+  if (!chips.length || !words.length) return;
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const R = (d) => ({ l: d.left, r: d.right, t: d.top, b: d.bottom });
+  const union = (a, b) => ({ l: Math.min(a.l, b.l), r: Math.max(a.r, b.r), t: Math.min(a.t, b.t), b: Math.max(a.b, b.b) });
+  // Gap between two boxes (0 if they touch or overlap).
+  const gap = (a, b) => Math.max(0, Math.max(b.l - a.r, a.l - b.r, b.t - a.b, a.t - b.b));
+  const waves = chips.map(() => ({
+    ax: rnd(1.5, 2.6), bx: rnd(0.6, 1.1), px: rnd(0, 6.3), qx: rnd(0, 6.3),
+    ay: rnd(1.4, 2.4), by: rnd(0.5, 1.0), py: rnd(0, 6.3), qy: rnd(0, 6.3),
+    ar: rnd(1.2, 2.0), pr: rnd(0, 6.3),
+  }));
+  let amp = [], running = false, start = 0, visible = false;
+
+  function measure() {
+    const savedLi = lis.map((li) => [li.style.translate, li.style.rotate, li.style.transform, li.style.transition]);
+    lis.forEach((li) => { li.style.transition = "none"; li.style.translate = ""; li.style.rotate = ""; li.style.transform = "none"; });
+    const keep = chips.map((c) => [c.style.translate, c.style.rotate]);
+    chips.forEach((c) => { c.style.translate = ""; c.style.rotate = ""; });
+    const P = pin.getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(chips[0]).fontSize) || 16;
+    const maxA = Math.max(6, Math.min(16, fs * 0.7));                // wiggle size cap
+    const keepOff = Math.max(10, fs * 0.6);                          // comfortable gap from the letters
+    const B = { l: P.left + 6, r: P.right - 6, t: P.top + 8, b: P.bottom - 6 };
+    const L = words.map((w) => R(w.getBoundingClientRect())).reduce(union);
+    let T = null;
+    if (close) { const rg = document.createRange(); rg.selectNodeContents(close); T = R(rg.getBoundingClientRect()); }
+    const rects = chips.map((c) => R(c.getBoundingClientRect()));
+    amp = rects.map((r, i) => {
+      // Room each way; the rock (tilt) and the morph's slight skew get a few px of margin.
+      let room = Math.min(r.l - B.l, B.r - r.r, r.t - B.t, B.b - r.b) - 3;
+      room = Math.min(room, gap(r, L) - keepOff);
+      if (T) room = Math.min(room, gap(r, T) - 6);
+      rects.forEach((o, j) => { if (j !== i) room = Math.min(room, gap(r, o) / 2 - 4); });
+      return Math.max(0, Math.min(maxA, room));
+    });
+    lis.forEach((li, i) => { li.style.translate = savedLi[i][0]; li.style.rotate = savedLi[i][1]; li.style.transform = savedLi[i][2]; void li.offsetWidth; li.style.transition = savedLi[i][3]; });
+    chips.forEach((c, i) => { c.style.translate = keep[i][0]; c.style.rotate = keep[i][1]; });
+    sec.whyWiggleAmp = amp;                                          // read-only, for checking in dev tools
+  }
+
+  function frame(now) {
+    if (!running) return;
+    const t = (now - start) / 1000;
+    const ease = Math.max(0, Math.min(1, t / 0.8));
+    chips.forEach((c, i) => {
+      const w = waves[i], A = amp[i] * ease;
+      // Each wave pair stays within [-1, 1], so the chip never moves more than A.
+      const x = A * (0.65 * Math.sin(w.ax * t + w.px) + 0.35 * Math.sin(w.bx * t + w.qx));
+      const y = A * (0.65 * Math.sin(w.ay * t + w.py) + 0.35 * Math.sin(w.by * t + w.qy));
+      const rot = Math.min(3, A / 4) * Math.sin(w.ar * t + w.pr);
+      c.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+      c.style.rotate = `${rot.toFixed(2)}deg`;
+    });
+    requestAnimationFrame(frame);
+  }
+
+  function begin() {
+    if (running) return;
+    measure();
+    running = true;
+    start = performance.now();
+    requestAnimationFrame(frame);
+  }
+  const stop = () => { running = false; };
+
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      visible = e.isIntersecting;
+      if (visible) setTimeout(() => { if (visible) begin(); }, 900);
+      else stop();
+    });
+  }, { threshold: 0.6 }).observe(sec.querySelector(".why-stage") || sec);
+
+  let rz;
+  window.addEventListener("resize", () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => { if (running) { stop(); begin(); } }, 250);
+  });
+})();
+
+/* Perf (Dec 14): mark sections that are more than a screen away with .is-away, so their
+   looping CSS animations pause (see "Perf" block at the end of styles.css). Visible = unchanged. */
+(function pauseAway() {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle("is-away", !e.isIntersecting));
+  }, { rootMargin: "100% 0px" });
+  document.querySelectorAll("#why, #team, #clients, #about").forEach((s) => io.observe(s));
 })();

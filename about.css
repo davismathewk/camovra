@@ -198,3 +198,102 @@
   line-height: 0.92;
   letter-spacing: -0.02em;
 }
+
+/* Centred About (Dec 14, Davis: "centrify everything"): one centred column,
+   text then logo, quote and yellow band centred. Kicker + "Creative Excellence"
+   heading removed from index.html the same day. Backup: backups/about-before-remove-heading. */
+.about-head,
+.about-copy,
+.about-quote,
+.about-band { text-align: center; }
+.about-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.about-copy { max-width: 62ch; }
+.about-copy p:not(.eyebrow):not(.about-label):not(.about-lead) { margin-inline: auto; }
+.about-logo { width: min(100%, 320px); }
+.about-quote { margin-inline: auto; }
+.about-band { flex-direction: column; justify-content: center; }
+@media (max-width: 900px) {
+  .about-logo { width: min(78%, 300px); }
+}
+@media (max-width: 560px) {
+  .about-band { align-items: center; }
+}
+/* Dec 14 (Davis): yellow "Where Vision Becomes Identity" band removed from index.html;
+   the quote is now the last item, so it drops its bottom margin. Backup: backups/about-before-remove-band. */
+.about-quote { margin-bottom: 0; }
+/* Dec 14 (Davis): "Us" in the About Us heading in his crimson (sampled #bc274a). Backup: backups/about-before-us-colour. */
+.about-us-word { color: #bc274a; }
+/* Dec 14 (Davis): each letter of "advertisements" in the closing line its own colour.
+   Screen readers get the hidden plain word; the coloured letters are aria-hidden.
+   Backup: backups/about-before-colour-letters. */
+.ad-word { white-space: nowrap; }
+.ad-word .cl1 { color: #c0102f; } /* ruby */
+.ad-word .cl2 { color: #0f3fbf; } /* sapphire */
+.ad-word .cl3 { color: #c9961a; } /* rich gold */
+.ad-word .cl4 { color: #007a4d; } /* emerald */
+.ad-word .cl5 { color: #6a1bb0; } /* royal purple */
+.ad-word .cl6 { color: #111111; } /* ink black */
+.ad-word .cl7 { color: #d0661a; } /* copper */
+/* Dec 14: high-contrast luxury palette (softer luxury set in backups/about-before-luxury-contrast) (backup backups/about-before-luxury-letters has the bright one). 14 letters, 14 different colours (cl1-cl7 above, cl8-cl14 here). */
+.ad-word .cl8  { color: #00727a; } /* deep teal */
+.ad-word .cl9  { color: #b0186e; } /* fuchsia jewel */
+.ad-word .cl10 { color: #0b1f5c; } /* navy */
+.ad-word .cl11 { color: #9b4fd1; } /* amethyst */
+.ad-word .cl12 { color: #0d4d2f; } /* forest emerald */
+.ad-word .cl13 { color: #d0587e; } /* rose gold */
+.ad-word .cl14 { color: #5a0a14; } /* oxblood */
+
+/* Dec 14 (Davis): whole word "advertisements" in one blue, sampled from his swatch (#24508d).
+   Overrides the per-letter colours above (kept for easy revert). Backup: backups/about-before-blue-word. */
+.ad-word [class^="cl"] { color: #cc3242; } /* deeper coral, same hue, 4.65:1 (lighter #d4515e in backups/about-before-coral-contrast) */ /* Dec 14: coral from his swatch (was magenta #e138d5, backup backups/about-before-coral-word; blue #24508d in backups/about-before-magenta-word) */
+
+/* Travelling bulb (Dec 14, Davis): bulb-fly.js moves the About bulb into this fixed layer,
+   (Dec 16) fades it in where the About text was, then brings it down into Contact.
+   Under the sticky nav (z 60), above the page. Backup: backups/about-before-bulb. */
+.bulb-fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 300px;
+  height: 300px;
+  transform-origin: 0 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.bulb-fly .about-logo { width: 100%; margin: 0; }
+
+/* Statement page (Dec 14, Davis): the closing line on its own screen after About,
+   with a place for the travelling bulb above it (.st-spot). Backup: backups/about-before-quote-page. */
+.statement {
+  min-height: calc(100vh - var(--header-h, 64px));
+  min-height: calc(100svh - var(--header-h, 64px));
+  display: flex;
+  align-items: center;
+  padding: 2rem 0;
+  box-sizing: border-box;
+}
+.statement-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.st-spot {
+  width: clamp(110px, 30svh, 240px);
+  aspect-ratio: 1;
+  margin-bottom: clamp(1rem, 3svh, 2rem);
+}
+.statement .about-quote { margin: 0 auto; }
+@media (max-width: 560px) {
+  .st-spot { width: clamp(90px, 32vw, 140px); }
+}
+/* Dec 14: "Trust Us," removed; the line breaks after "advertisements." (<br> in index.html),
+   so let the first line run a bit wider. Backup: backups/statement-before-no-trust-us. */
+.statement .about-quote { max-width: 30ch; }
+
+/* Dec 19 (Davis): lead line ("At CAMOVRA ADVERTISING, ...") a little wider than the paragraphs
+   below. The column widens; the paragraphs keep their own 62ch. Backup: backups/about-before-wider-lead. */
+.about-copy { max-width: min(100%, 48rem); }

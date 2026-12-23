@@ -79,8 +79,9 @@
 
   /* Sizes */
   --container: 1200px;
-  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
-  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  /* Dec 11 (Davis): page margins = the nav's edge gaps from his reference (4.8% / 5.1% of the width). Was max(16px, safe-area). */
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px), 4.8vw);
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px), 5.1vw);
   --radius: 4px;
 
   color-scheme: dark;
@@ -93,7 +94,7 @@
    Yellow stays a fill (cards, numbers, CTA band) with graphite text on it:
    yellow text on white would be unreadable (1.4:1). */
 :root.is-light {
-  --paper: #ffffff;
+  --paper: #f4f4f4; /* Dec 11: off-white from Davis's reference (was #ffffff) */
   --ink: var(--graphite);
   color-scheme: light;
 }
@@ -1074,10 +1075,6 @@ a {
     font-size: clamp(0.875rem, 2vh, 1.0625rem);
     line-height: 1.45;
   }
-
-  .services-cta {
-    margin-top: calc(2 * clamp(1.75rem, 6vh, 4.5rem));
-  }
 }
 
 @media (max-width: 960px) {
@@ -1094,139 +1091,6 @@ a {
 @media (max-width: 560px) {
   .services-layout .services-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Call to action: a yellow band, graphite words, a graphite button. */
-.services-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.5rem, 4vw, 3rem);
-  background: var(--brand);
-  border-radius: var(--radius);
-}
-
-.services-cta .btn {
-  background: var(--graphite);
-  color: var(--cloud);
-}
-
-.services-cta-title {
-  margin: 0 0 0.375rem;
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
-  font-weight: 800;
-  font-stretch: 115%;
-  font-variation-settings: "wdth" 115;
-  line-height: 1.1;
-  color: var(--on-brand);
-}
-
-.services-cta-text {
-  margin: 0;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  color: var(--on-brand);
-}
-
-/* On yellow, the hover swap needs its own colours. */
-.services-cta .btn:hover {
-  background: var(--cloud);
-  color: var(--graphite);
-}
-
-.services-cta .btn:focus-visible {
-  outline-color: var(--graphite);
-}
-
-/* ---------- Our Clients ----------
-   A plain logo wall like Davis's reference: 4 across, lots of air, no borders.
-   Logos are sized by height so wide and tall marks look equally weighted. */
-.clients {
-  position: relative;
-  padding-block: clamp(4rem, 9vw, 7.5rem);
-}
-
-.clients-head {
-  display: grid;
-  gap: 0.875rem;
-  justify-items: center;
-  text-align: center;
-  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
-}
-
-.clients-head .eyebrow,
-.clients-head .section-title,
-.clients-head .services-intro {
-  grid-area: auto;
-}
-
-.clients-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 4vw, 4rem);
-}
-
-.client {
-  display: grid;
-  place-items: center;
-  min-height: clamp(88px, 11vw, 140px);
-  min-width: 0;
-}
-
-.client img {
-  display: block;
-  max-width: 78%;
-  max-height: clamp(44px, 5.5vw, 72px);
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-
-/* Placeholder: a soft grey tile, the same colour as the service cards. */
-.client-placeholder {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  width: min(100%, 220px);
-  justify-content: center;
-  padding: clamp(1rem, 2.2vw, 1.5rem) 1rem;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.client-mark {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  background: var(--brand);
-  border-radius: 0 0 0 22px; /* the puzzle-tab quarter circle, like the eyebrows */
-}
-
-@media (max-width: 860px) {
-  .clients-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .clients-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .client-placeholder {
-    font-size: 0.75rem;
   }
 }
 
@@ -1726,10 +1590,6 @@ a {
   .services-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .services-cta .btn {
-    width: 100%;
-  }
 }
 
 @media (max-width: 720px) {
@@ -1986,87 +1846,6 @@ a {
 @keyframes mg-grow {
   0%, 100% { transform: scaleY(0.35); }
   45%, 70% { transform: scaleY(1); }
-}
-
-/* ---------- Clients: real logos (Dec 7) ----------
-   Every logo sits in the same white tile (16:10), scaled to fit, so a tall logo and a wide
-   one take up the same space. Name (and place) underneath. Rows centre themselves, so a
-   short last row still looks neat. Overrides the placeholder grid above. */
-.clients-grid {
-  --cols: 4;
-  --gap: clamp(0.875rem, 2vw, 1.5rem);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(1.5rem, 3vw, 2.25rem) var(--gap);
-}
-
-.client {
-  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.75rem;
-  min-height: 0;
-  text-align: center;
-}
-
-.client-logo {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  padding: clamp(0.875rem, 2vw, 1.5rem);
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 16px 36px -24px rgb(0 0 0 / 0.45);
-  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 260ms ease;
-}
-
-.client .client-logo img {
-  /* Taken out of the flow so the tile keeps its 16:10 shape whatever the file's size. */
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 80%;
-  height: 72%;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
-}
-
-.client-name {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--fg);
-}
-
-.client-name small {
-  display: block;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-@media (hover: hover) {
-  .client:hover .client-logo {
-    transform: translateY(-4px);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 24px 44px -24px rgb(0 0 0 / 0.5);
-  }
-}
-
-@media (max-width: 860px) {
-  .clients-grid { --cols: 3; }
-}
-
-@media (max-width: 560px) {
-  .clients-grid { --cols: 2; }
-  .client-name { font-size: 0.875rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .client-logo { transition: none; }
 }
 
 /* Team photos (Dec 7): real portraits fill the 4:5 slot. */
@@ -2426,6 +2205,20 @@ img.member-photo {
   }
 }
 
+/* ---------- Hero centring on the blot (Dec 8, Davis: "centre align the left elements,
+   buttons at the bottom of the text") ----------
+   The words (label, headline, buttons) are centred on the main ink blot itself, not on the
+   image box with its spatter dots and drip: the layout box now runs from the top of the blot
+   (row 188 of 1273) to its bottom (row 1145). Dots and drip still draw, they take no space.
+   top 188/1193 = 15.76%, bottom (1273-1145)/1193 = 10.73% of the image width.
+   Poster size unchanged. To revert: delete this block. */
+@media (min-width: 861px) {
+  .hero-poster img { margin-top: -15.76%; margin-bottom: -10.73%; }
+  /* "Bring the ink poster up a little" (Dec 8): extra space below lifts the whole row,
+     words and poster together, so they stay centred on each other. */
+  .hero { padding-bottom: clamp(2.5rem, 9vh, 6rem); }
+}
+
 /* ---------- Puzzle in Why choose us (Dec 8, Davis) ----------
    The two pieces now sit in the right column of #why, where the four reasons were.
    Pieces: cloud white "your idea" + logo-yellow "our marketing strategy", graphite text,
@@ -2444,3 +2237,2224 @@ img.member-photo {
   .why-art { margin-top: clamp(1rem, 4vw, 2rem); }
   .why-art .puzzle { max-width: 520px; }
 }
+
+/* Hero ink drop (Dec 8, Davis): hero-ink.js draws the drop and spread on a canvas over the
+   poster, then hands back to the real image. Without JS or with reduced motion: no change. */
+.hero-poster picture { position: relative; }
+.hero-poster.ink-anim img { visibility: hidden; }
+.ink-canvas { position: absolute; pointer-events: none; }
+/* Hero text enters with the ink (Dec 8): label, headline, buttons rise in, staggered.
+   .hero-pre/.hero-in are set by hero-ink.js only when the intro plays. */
+.hero-pre .hero-copy > * { opacity: 0; transform: translateY(18px); }
+.hero-pre.hero-in .hero-copy > * {
+  opacity: 1; transform: none;
+  transition: opacity 700ms ease, transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-pre.hero-in .hero-copy > :nth-child(2) { transition-delay: 120ms; }
+.hero-pre.hero-in .hero-copy > :nth-child(3) { transition-delay: 240ms; }
+
+
+/* ---------- Our Team: scattered grid (Dec 9, Davis's reference) ----------
+   Analogy: a contact sheet pinned to a wall with a few prints missing. A fixed grid of
+   square cells; each tile is pinned to a cell with --c/--r (desktop) or --pc/--pr (phone),
+   and every cell nobody claims stays empty, which gives the scattered rhythm.
+   Photos are black and white; hovering or focusing one brings its colour back. */
+.team-scatter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: clamp(6px, 0.9vw, 12px);
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.team-scatter > * {
+  grid-column: var(--c);
+  grid-row: var(--r);
+  min-width: 0;
+}
+
+.team-scatter-title {
+  align-self: end;
+  margin: 0;
+  padding: 0 0 0.15em 0.1em;
+  font-size: clamp(2rem, 1rem + 2.6vw, 3.25rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap; /* runs into the empty cell beside it, like the reference */
+  color: var(--fg);
+}
+
+.t-tile {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #e6e6e6;
+}
+
+.t-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.06);
+  transition: filter 500ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Name and role sit on the dark suits at the bottom; a soft shade keeps them readable. */
+.t-tile figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 3.5rem 0.875rem 0.75rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0.15) 75%, rgba(0, 0, 0, 0) 100%);
+  color: #fff;
+}
+
+.t-name {
+  font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.0625rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.t-role {
+  font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+@media (hover: hover) {
+  .t-tile:hover img {
+    filter: none;
+    transform: scale(1.03);
+  }
+}
+.t-tile:focus-within img {
+  filter: none;
+}
+
+/* Brand block: the logo yellow with a slanted top, tucked in the corner of its cell. */
+.t-mark {
+  align-self: end;
+  justify-self: end;
+  display: grid;
+  place-items: end center;
+  width: clamp(64px, 9vw, 104px);
+  aspect-ratio: 1;
+  padding-bottom: 0.4em;
+  background: var(--yellow);
+  clip-path: polygon(0 0, 100% 16%, 100% 100%, 0 100%);
+  color: var(--graphite);
+  font-weight: 800;
+  font-size: clamp(0.8rem, 0.6rem + 0.6vw, 1.05rem);
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 700px) {
+  .team-scatter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .team-scatter > * {
+    grid-column: var(--pc);
+    grid-row: var(--pr);
+  }
+  .t-tile figcaption {
+    padding: 2.5rem 0.625rem 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-tile img { transition: none; }
+  .t-tile:hover img { transform: none; }
+}
+
+
+/* ---------- Our Team: pure black and white + founder in the middle (Dec 9, Davis) ----------
+   The section becomes a white sheet (covering the line art behind the page) with black type,
+   like the reference. --cs/--rs let a tile span cells: the founder's tile is 2x2 in the centre.
+   Photos stay greyscale even on hover; the brand block is black instead of yellow. */
+.team-scatter-wrap {
+  position: relative;
+  z-index: 1;
+  background: #f4f4f4;
+  color: #000;
+}
+.team-scatter > * {
+  grid-column: var(--c) / span var(--cs, 1);
+  grid-row: var(--r) / span var(--rs, 1);
+}
+.team-scatter-wrap .team-scatter-title {
+  color: #000;
+  white-space: normal;
+  align-self: end;
+}
+.team-scatter-wrap .t-tile { background: #ececec; }
+.team-scatter-wrap .t-tile img,
+.team-scatter-wrap .t-tile:hover img,
+.team-scatter-wrap .t-tile:focus-within img {
+  filter: grayscale(1) contrast(1.06);
+}
+.team-scatter-wrap .t-lead .t-name { font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.625rem); }
+.team-scatter-wrap .t-lead .t-role { font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.0625rem); }
+.team-scatter-wrap .t-lead figcaption { padding: 4.5rem 1.25rem 1rem; }
+.team-scatter-wrap .t-mark {
+  background: #000;
+  color: #fff;
+}
+@media (max-width: 700px) {
+  .team-scatter > * {
+    grid-column: var(--pc) / span var(--pcs, 1);
+    grid-row: var(--pr) / span var(--prs, 1);
+  }
+  .team-scatter-wrap .t-mark { display: none; }
+}
+
+/* Fits in one screen (Dec 9, Davis: "fit in one view"). Analogy: sizing a poster to the
+   wall rather than the wall to the poster. The grid is 4 squares wide and 3 tall on wide
+   screens (height = 3/4 of width) and 2 wide by 4 tall on phones (height = 2x width), so its
+   width is capped by the screen height; the section is exactly one screen tall. */
+.team-scatter-wrap {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding-block: 3rem;
+}
+.team-scatter-wrap .team-scatter {
+  width: 100%;
+  max-width: min(1080px, calc((100svh - 7.5rem) * 4 / 3));
+}
+@media (max-width: 700px) {
+  .team-scatter-wrap { padding-block: 1.5rem; }
+  .team-scatter-wrap .team-scatter {
+    max-width: min(100%, calc((100svh - 4.5rem) / 2));
+  }
+}
+
+/* Team photos in colour (Dec 9, Davis: "bring color to the photos").
+   The section stays black and white; only the photos are in full colour. */
+.team-scatter-wrap .t-tile img,
+.team-scatter-wrap .t-tile:hover img,
+.team-scatter-wrap .t-tile:focus-within img {
+  filter: none;
+}
+
+
+/* ---------- Our Team: full photos wall (Dec 9, Davis: "complete images, no cutting") ----------
+   Analogy: framed prints hung on a gallery wall. Each print keeps its own shape; we only
+   choose how tall to hang it and whether it hangs high, low or centred, which gives the
+   scattered look without cropping anything.
+   --u is one "wall height": the screen height minus padding and captions, but also limited by
+   the screen width (the row of photos is about 1.95 x --u wide), so the whole section always
+   fits in one view. Each photo's height is a fraction of --u; its width follows its own shape. */
+.team-wall-wrap {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding: 2.5rem clamp(16px, 3vw, 40px);
+  background: #f4f4f4;
+  color: #000;
+}
+
+.team-wall {
+  --gap: clamp(10px, 1.2vw, 18px);
+  --cap: 3.25rem; /* room for a caption under a photo */
+  --u: min(780px, calc(100svh - 5rem - var(--cap)), calc((100vw - 6rem - 4 * var(--gap)) / 2.45));
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+  height: calc(var(--u) + var(--cap));
+}
+
+.w-item {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+.w-item img {
+  display: block;
+  width: auto;
+  height: calc(var(--u) * var(--k));
+  max-width: none;
+  object-fit: contain; /* never crops */
+  background: #f2f2f2;
+}
+
+/* Heights (fraction of --u) and where each print hangs. */
+.w-sarang { --k: 0.5;  align-self: flex-end; }
+.w-rubiya { --k: 0.64; align-self: flex-start; }
+.w-lead   { --k: 0.8;  align-self: center; }
+.w-anjal  { --k: 0.58; align-self: flex-start; }
+
+.w-item figcaption {
+  display: grid;
+  gap: 1px;
+  padding-top: 0.5rem;
+  max-width: calc(var(--u) * var(--k) * 0.9 + 6rem);
+}
+.w-name {
+  font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.0625rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #000;
+}
+.w-role {
+  font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  line-height: 1.3;
+  color: #444;
+}
+.w-lead .w-name { font-size: clamp(1rem, 0.85rem + 0.6vw, 1.375rem); }
+
+.w-title {
+  align-self: flex-end;
+  flex: none;
+  width: calc(var(--u) * 0.36);
+  margin: 0 0 var(--cap);
+  font-size: clamp(2rem, 1rem + 2.6vw, 3.5rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  font-variation-settings: "wdth" 115;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: #000;
+}
+
+/* Phones: title on top, the founder big in the middle, the other three in one row under him,
+   all the same height. Sizes are worked out from the screen so it still fits one view. */
+@media (max-width: 700px) {
+  .team-wall-wrap { padding: 1.25rem 16px; }
+  .team-wall {
+    --row: calc((100vw - 32px - 2 * var(--gap)) / 2.03); /* height of the 3-photo row */
+    --lead: min(calc(100vw - 32px), calc(100svh - 2.5rem - 3rem - var(--row) - 2 * 3.6rem - 3 * var(--gap)));
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-areas: "title title title" "lead lead lead" "s r a";
+    justify-content: center;
+    align-items: start;
+    height: auto;
+  }
+  .w-title { grid-area: title; width: auto; margin: 0; align-self: end; justify-self: start; font-size: 2.25rem; }
+  .w-lead { grid-area: lead; justify-self: center; align-self: start; }
+  .w-sarang { grid-area: s; align-self: start; }
+  .w-rubiya { grid-area: r; align-self: start; }
+  .w-anjal { grid-area: a; align-self: start; }
+  .w-lead img { height: var(--lead); }
+  .w-sarang img, .w-rubiya img, .w-anjal img { height: var(--row); }
+  .w-item figcaption { max-width: none; padding-top: 0.35rem; }
+  .w-sarang figcaption, .w-rubiya figcaption, .w-anjal figcaption { width: 0; min-width: 100%; }
+  .w-name { font-size: 0.8125rem; }
+  .w-role { font-size: 0.6875rem; }
+}
+
+
+/* "Our Team" above Sarang (Dec 9, Davis: same font, a little bigger, nothing else changed).
+   .w-col stacks the title on Sarang's photo; the title is given zero width of its own
+   (min-width: 100%) so it never widens Sarang's column. Photo sizes and heights are unchanged. */
+.w-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  align-self: stretch;
+  flex: none;
+}
+.w-col .w-sarang { align-self: auto; }
+.w-col .w-title {
+  align-self: auto;
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  font-size: clamp(2.5rem, 1.2rem + 3.2vw, 4.25rem);
+}
+/* Dec 9: the empty slot at the end of the row was removed (Davis), so the photos sit centred. */
+@media (max-width: 700px) {
+  .w-col { display: contents; }
+  .w-col .w-title { width: auto; min-width: 0; font-size: 2.5rem; }
+}
+
+
+/* Dec 9 (Davis): whole site stays white. Footer was a graphite band; now white with dark text.
+   Revert: delete this block (backup in backups/white-before-always-white). */
+.site-footer { background: var(--paper); color: var(--ink); }
+.site-footer .footer-tagline { color: #7a5f00; }  /* deep gold, 6:1 on white */
+.site-footer .footer-copy { color: var(--muted); }
+html .works-intro .works-hint { color: #7a5f00; }  /* yellow hint was 1.4:1 on white; deep gold is 6:1 */
+
+
+/* ---------- Hero headline from the poster (Dec 9, Davis) ----------
+   The poster's words now live in the page; the poster itself is picture only.
+   "BRAND" gets a blue gradient: it starts at the girl's T-shirt blue (#0226db, sampled
+   from Davis's swatch) and runs into the sky blue / cyan of his gradient reference.
+   Analogy: the word is a stencil and the gradient is the paint sprayed through it
+   (background-clip: text). Fallback colour is the shirt blue for old browsers.
+   The light end is kept at #5fd3f2, not the palest cyan, so the word stays readable on white.
+   To revert: restore backups/hero-before-blue-brand/. */
+.hero-overline {
+  display: block;
+  margin-bottom: 0.35em;
+  font-size: 0.32em;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hero-brand {
+  color: #0226db;
+  text-transform: uppercase;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-brand {
+    background: linear-gradient(100deg, #0226db 0%, #0a5fe6 30%, #1bb2f5 65%, #5fd3f2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    padding-right: 0.04em; /* keeps the last letter's edge inside the painted box */
+  }
+}
+.hero-lede-poster {
+  margin: -0.5rem 0 0;
+  font-size: clamp(0.8125rem, 0.75rem + 0.2vw, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Hero + nav on plain white (Dec 9, Davis: "make the hero page background pure white"):
+   covers the patterned backdrop behind the first screen only. To revert: delete these lines. */
+.site-header,
+.hero { background: #f4f4f4; } /* Dec 11: off-white (was #ffffff) */
+
+/* ---------- Slim nav bar (Dec 9, Davis: "use this size for the menu bar and logo and brand name") ----------
+   Matches his reference: logo + name about 25px tall, 14px links, thin bar.
+   The intro measures the nav logo live, so the paint drop still lands in the smaller logo.
+   To revert: delete this block, or restore backups/nav-before-slim/styles.css. */
+.header-row { padding-block: 0.875rem; gap: 1.25rem; }
+.brand-mark { width: 124px; }                 /* viewBox 1076x221 -> about 25px tall */
+.nav-list { gap: 1.75rem; }
+.nav-list a { font-size: 0.875rem; }          /* 14px */
+@media (max-width: 720px) {
+  .header-row { padding-block: 0.75rem; }
+  .brand-mark { width: 116px; }
+  .js .nav-toggle { min-height: 40px; padding: 0.375rem 0.75rem; font-size: 0.875rem; }
+  .js .nav-list a { font-size: 1rem; }        /* open menu stays easy to tap */
+}
+
+/* ---------- Poster headline "BE / THE / BRAND" (Dec 9, Davis: make it like "THE END.") ----------
+   Analogy: a gig poster, where the words ARE the picture. Three short words stacked,
+   heaviest weight (Archivo 900 via the variable axis), lines packed tight so the letters
+   almost touch, sized so BRAND (the widest word) fills the left column.
+   Small supporting lines sit above and below, like the small text blocks in his reference.
+   To revert: restore backups/hero-before-the-end/. */
+.hero-title--poster {
+  font-size: clamp(3.75rem, 0.5rem + 10.4vw, 10rem);
+  font-weight: 900;
+  font-stretch: 100%;
+  font-variation-settings: "wght" 900, "wdth" 100;
+  line-height: 0.76;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  text-wrap: nowrap;
+  color: #000;
+}
+.hero-title--poster > span { display: block; }
+/* Size from the column's own width: BRAND is about 3.8em wide, so 26% of the column fills it. */
+.hero-copy { container-type: inline-size; }
+@supports (font-size: 1cqi) {
+  .hero-title--poster { font-size: min(25.5cqi, 11rem); }
+}
+.hero-title--poster .hero-brand { width: fit-content; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.hero-overline {
+  margin: 0 0 -0.75rem;
+  font-size: clamp(0.75rem, 0.65rem + 0.3vw, 0.9375rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #000;
+}
+.hero-lede-poster {
+  margin: 0;
+  font-size: clamp(0.8125rem, 0.72rem + 0.3vw, 1rem);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+}
+.hero-lede-poster span { margin-right: 0.1em; }
+
+/* ---------- Centred poster, BRAND in front (Dec 9, Davis: "bring the ink poster in the proper
+   centre of the page and place the text beautifully. focus on BRAND") ----------
+   Analogy: a film poster. The picture sits dead centre; the title runs huge across its
+   lower edge, in front of the ink, and the small credits sit in the corners.
+   - The poster is centred in the page; BE / THE sit in the free space to its left,
+     "...they notice / Where brands become leaders" in the free space to its right.
+   - BRAND is the biggest thing on screen and overlaps the bottom of the ink ring, below
+     the girl's blue top, so it never covers her face or the top.
+   Numbers: --pw = poster width, --pbox = height of the visible blot (layout box),
+   --B = BRAND size, --S = BE/THE size. Everything else is derived from them.
+   To revert: delete this block, or restore backups/hero-before-centre-poster/. */
+.hero-grid {
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  --B: min(19vw, 30svh, 18rem);
+  --pw: min(680px, 48vw, calc((100svh - var(--header-h, 56px) - 2.5rem - var(--B) * 0.55) / 0.802));
+  --pbox: calc(var(--pw) * 0.802);
+  --top: 0px;
+  --h1top: 0px;
+  --S: clamp(2.5rem, calc(((100cqw - var(--pw)) / 2 - 1.25rem) / 2.45), 7.5rem);
+  padding-top: var(--top);
+  padding-bottom: max(0px, calc(var(--B) * 0.6 - var(--pbox) * 0.2));
+}
+.hero { padding-block: clamp(0.75rem, 3vh, 2rem); }
+
+.hero-grid .hero-poster {
+  width: var(--pw);
+  margin-inline: calc((100% - var(--pw)) / 2);
+}
+.hero-grid .hero-poster picture {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.hero-grid .hero-copy {
+  position: absolute;
+  inset: 0 var(--gutter-r) 0 var(--gutter-l); /* the container's padding */
+  z-index: 2;
+  display: block;
+  align-self: stretch;    /* older rule centres .hero-copy; abspos boxes honour that now */
+  justify-self: stretch;
+  pointer-events: none;
+}
+.hero-grid .hero-copy a { pointer-events: auto; }
+
+.hero-grid .hero-overline {
+  position: absolute;
+  left: 0;
+  top: calc(var(--h1top) - 1.9rem);
+  margin: 0;
+}
+
+.hero-grid .hero-title--poster {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--h1top);
+  margin: 0;
+  font-size: var(--S);
+}
+.hero-grid .hero-title--poster > span:not(.hero-brand) { display: block; width: fit-content; }
+
+/* BRAND: centred on the page, its letters sitting on the lower ink ring. */
+.hero-grid .hero-title--poster .hero-brand {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) - var(--h1top) + var(--pbox) * 0.79);
+  translate: -50% 0;
+  margin: 0;
+  font-size: var(--B);
+  line-height: 0.76;
+  white-space: nowrap;
+}
+
+.hero-grid .hero-lede-poster {
+  position: absolute;
+  right: 0;
+  top: calc(var(--top) + var(--pbox) * 0.36);
+  width: max(9rem, calc((100cqw - var(--pw)) / 2 - 1.5rem));
+  margin: 0;
+  text-align: right;
+  text-wrap: balance;
+}
+
+/* Tablets and phones: BE THE on one line above the poster, poster full width,
+   BRAND across its lower edge, the small lines underneath. */
+@media (max-width: 860px) {
+  .hero-grid {
+    --B: min(25cqw, 12rem);
+    --S: min(18cqw, 7rem);
+    --pw: min(112cqw, 560px, calc((100svh - var(--header-h, 56px) - var(--S) - var(--B) * 0.5 - 7rem) / 0.985));
+    --pbox: calc(var(--pw) * 0.985);
+    --h1top: 1.9rem;
+    --top: calc(1.9rem + var(--S) * 0.9);
+    padding-bottom: calc(max(0px, var(--B) * 0.6 - var(--pbox) * 0.17) + 3.5rem);
+  }
+  .hero-grid .hero-title--poster > span:not(.hero-brand) { display: inline; }
+  .hero-grid .hero-lede-poster {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    text-align: center;
+  }
+  .hero-grid .hero-overline { left: 0; }
+}
+@media (min-width: 861px) {
+  .hero-grid .lede-line { display: block; } /* desktop: "Where brands / become leaders." as two even lines */
+}
+
+/* ---------- Hero = Davis's reference, exactly (Dec 9) ----------
+   Analogy: a print layout pinned to a grid. Every size and position is copied from his
+   1600px-wide reference and written in vw (1vw = 16px at 1600 wide), so the whole
+   composition scales as one picture and keeps the same proportions at any desktop width.
+   Measured from the reference (px at 1600): poster ink ring x 420-1150, y 60-760;
+   "DON'T JUST EXIST" caps at x 69, y 346 (13px tall); BE caps x 76, y 402-454;
+   THE caps x 73, y 467-571; BRAND caps x 80-1541 from y 592 to the bottom edge (865);
+   right lines end at x 1580, caps at y 494 and 523.
+   Text tops are cap top minus 0.148em (Archivo's gap above capitals at line-height 1).
+   The hero starts under the (now transparent) nav, as in the reference.
+   Phones keep the stacked layout. To revert: delete this block, or restore
+   backups/hero-before-ref-layout/. */
+@media (min-width: 861px) {
+  .site-header { background: transparent; }
+  .hero {
+    position: relative;
+    display: block;
+    margin-top: calc(-1 * var(--header-h, 55px));
+    padding: 0;
+    min-height: 0;
+    height: max(54.1vw, 100svh);    /* fills the screen; the composition sits at the bottom */
+  }
+  /* The composition is a 1600 x 865 "artboard" (54.1vw tall) pinned to the bottom of the
+     hero, so BRAND always meets the bottom edge of the first screen, as in the reference. */
+  .hero .hero-grid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 54.1vw;
+    display: block;
+    container-type: normal;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+  .hero .hero-grid .hero-copy {
+    position: absolute;
+    inset: 0;
+  }
+  .hero .hero-grid .hero-poster {
+    position: absolute;
+    left: 23.65vw;                  /* ring left edge lands at x 420 */
+    top: -2.52vw;                   /* ring top lands at y 60 */
+    width: 50.85vw;                 /* ring 730 wide */
+    margin: 0;
+  }
+  .hero .hero-grid .hero-poster img { margin: 0; }
+
+  .hero .hero-grid .hero-overline {
+    left: 4.25vw;
+    top: 20.55vw;
+    margin: 0;
+    font-size: 1.1875vw;
+    line-height: 1;
+    letter-spacing: 0.344em;
+  }
+  .hero .hero-grid .hero-title--poster {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    font-size: 1vw;                 /* children set their own sizes */
+    line-height: 1;
+  }
+  .hero .hero-grid .hero-title--poster > span {
+    position: absolute;
+    display: block;
+    line-height: 1;
+    margin: 0;
+    translate: none;
+    letter-spacing: -0.045em;       /* per word: em on the parent would be 1vw-based */
+  }
+  .hero .hero-grid .hero-title--poster > span:nth-child(1) { left: 4.4vw;  top: 23.53vw; font-size: 4.75vw; }   /* BE */
+  .hero .hero-grid .hero-title--poster > span:nth-child(2) { left: 4.4vw;  top: 26.88vw; font-size: 9.5vw; }    /* THE */
+  .hero .hero-grid .hero-title--poster > span.hero-brand  { left: 3.3vw;  top: 32.3vw; font-size: 25.05vw; padding: 0; } /* BRAND */
+
+  .hero .hero-grid .hero-lede-poster {
+    left: 73.4vw;                   /* both lines start at x 1174 */
+    right: auto;
+    top: 30.38vw;
+    width: auto;
+    font-size: 1.1875vw;
+    line-height: 1.53;
+    letter-spacing: 0.11em;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .hero .hero-grid .lede-line { display: inline; }
+  .hero .hero-grid .hero-lede-poster span[aria-hidden] { margin-right: 0.1em; }
+}
+
+/* BRAND in yellow (Dec 9, Davis's gradient reference): pale light top-left, golden in the
+   middle, deep amber to near-black bottom-right. The palest yellow is only 1.3:1 on white,
+   so the gradient starts one step deeper and a hairline amber edge keeps the letter shapes
+   crisp on the white page. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-brand {
+    background: radial-gradient(140% 190% at 6% 0%,
+      #ffe47c 0%, #ffd94f 16%, #fbc817 32%, #e4ab02 50%, #a86f02 68%, #5a3a02 84%, #1f1200 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 0.004em rgb(190 130 0 / 0.45);
+  }
+}
+.hero-brand { color: #e4ab02; }
+
+/* BRAND: one flat golden yellow, no gradient (Dec 9, Davis: "remove the gradient, pure golden yellow").
+   Overrides the gradient blocks above. To get the gradient back, delete these lines. */
+.hero-brand,
+.hero .hero-grid .hero-title--poster > span.hero-brand {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #eaae2c;   /* Dec 21 (Davis): "a little more yellow" (was #e2a12a); T-shirt colour as it looks (lit fabric of the poster shirt); was #f5b800, then #c88018 (shirt average, read too brown) */
+  -webkit-text-stroke: 0;
+  color: #eaae2c;
+}
+
+/* Hero load sequence (Dec 9, Davis): after the intro's paint drop lands in the nav logo,
+   ink spreads from the poster's centre (hero-ink.js canvas), then 1s after it is clear the hero text fades in.
+   Opacity only, no movement. hero-ink.js adds the classes; reduced motion / no JS: no change. */
+.hero-seq .hero-crowd img { animation: none; opacity: 0; } /* revealed by the ink spread canvas, then swapped in */
+.hero-seq.hero-img-in .hero-crowd img { opacity: 1; }
+.hero-seq .hero-copy { opacity: 0; transition: opacity 900ms ease; }
+.hero-seq.hero-text-in .hero-copy { opacity: 1; }
+
+/* ---------- Hero sequence v3 (Dec 10, Davis) ----------
+   1. the intro's paint drop lifts off toward the nav -> burgundy ink spreads from the poster's
+      centre, her top already yellow (hero-ink.js canvas)
+   2. 1.2s into the 2s ink spread, the text rises fast from the bottom (0.65s, 50ms stagger), bottom line first:
+      BRAND golden yellow, everything else pure black. No colour transition (Davis: "avoid the
+      transition to yellow").
+   No JS / reduced motion: no .hero-seq, so everything just shows.
+   Earlier versions (white top / black ink / colour fade): backups/hero-before-no-transition/. */
+.hero .hero-overline,
+.hero .hero-title--poster,
+.hero .hero-lede-poster { color: #000; }
+
+/* text rises from the bottom (replaces the plain fade) */
+.hero-seq .hero-copy { opacity: 1; transition: none; }
+.hero-seq .hero-overline,
+.hero-seq .hero-title--poster > span,
+.hero-seq .hero-lede-poster { opacity: 0; }
+.hero-seq.hero-text-in .hero-overline,
+.hero-seq.hero-text-in .hero-title--poster > span,
+.hero-seq.hero-text-in .hero-lede-poster {
+  animation: hero-rise 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-seq.hero-text-in .hero-title--poster > span.hero-brand { animation-delay: 0ms; }
+.hero-seq.hero-text-in .hero-lede-poster                      { animation-delay: 50ms; }
+.hero-seq.hero-text-in .hero-title--poster > span:nth-child(2) { animation-delay: 100ms; }
+.hero-seq.hero-text-in .hero-title--poster > span:nth-child(1) { animation-delay: 150ms; }
+.hero-seq.hero-text-in .hero-overline                          { animation-delay: 200ms; }
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(clamp(28px, 4.5vw, 72px)); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Nav sized and spaced like Davis's reference (Dec 11) ----------
+   Measured on his 662px-wide screenshot and scaled with the screen (vw), so the gaps to the
+   screen edge stay the same share of the width as in the reference at any desktop size:
+   logo 4.8% from the left edge, last item 5.1% from the right edge, logo row centred 4.5% of
+   the width from the top, logo about 9.5% of the width, links ~1.05vw with ~2.4vw gaps.
+   Logo left, links grouped on the right (the reference's icon buttons are not added).
+   To revert: delete this block, or restore backups/nav-bg-before-offwhite/styles.css. */
+.site-header .header-row {
+  max-width: none;
+  padding-left: max(var(--gutter-l), 4.8vw);
+  padding-right: max(var(--gutter-r), 5.1vw);
+}
+@media (min-width: 721px) {
+  .site-header .header-row { padding-top: clamp(12px, 3.55vw, 64px); padding-bottom: 0.875rem; }  /* top gap as in the reference; only the space under the bar is trimmed (Davis) */
+  .site-header .brand-mark { width: clamp(104px, 9.5vw, 180px); }
+  .site-header .nav-list { gap: clamp(18px, 2.4vw, 40px); }
+  .site-header .nav-list a { font-size: clamp(13px, 1.05vw, 17px); }
+}
+
+/* ---------- One left and one right margin for the whole site (Dec 11, Davis) ----------
+   The nav's two edge gaps are the site's margins (--gutter-l / --gutter-r above). Containers
+   no longer stop at 1232px, so text starts at the left margin and ends at the right margin
+   at every width. The hero's desktop artboard is moved onto the same margins below; BRAND
+   is not aligned as text, it is sized to run from margin to margin.
+   "Get in touch" becomes a yellow box. To revert: delete this block and the --gutter
+   change, or restore backups/nav-before-margins/. */
+.container { max-width: none; }
+.nav-list .nav-contact {
+  display: inline-block;
+  padding: 0.55em 1.05em;
+  margin-block: -0.55em;  /* the box doesn't make the bar taller */
+  border-radius: var(--radius);
+  background: var(--yellow);
+  color: #221f1e;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.nav-list .nav-contact:hover { background: color-mix(in srgb, var(--yellow) 85%, #000); color: #221f1e; }
+/* Hero artboard on the margins (desktop). Positions were measured from rendered ink, so the
+   letters themselves (not their boxes) sit on 4.8vw and end at 100% - 5.1vw. */
+@media (min-width: 861px) {
+  .hero .hero-grid .hero-overline { left: 4.67vw; }
+  .hero .hero-grid .hero-title--poster > span:nth-child(2) { left: 4.54vw; }               /* THE */
+  .hero .hero-grid .hero-lede-poster { left: 69.69vw; }                                   /* lines end on the right margin */
+  .hero .hero-grid .hero-title--poster > span.hero-brand { left: 2.98vw; top: 32.56vw; font-size: 24.72vw; } /* BRAND: margin to margin, bottom unchanged */
+}
+/* Our Team uses the same side margins (was 16px on phones, 3vw on desktop). The photo row stays centred. */
+.team-wall-wrap.team-wall-wrap { padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+
+/* ---------- Nav always on screen (Dec 11, Davis: "keep the menu bar visible in all pages") ----------
+   Sticky at the top over every section, on the off-white so it always reads. Anchor jumps stop
+   below it. works.js centres the Works ring in the space under it.
+   To revert: delete this block and the --header-h lines in works.js measure(). */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: transparent;           /* see-through at the top, so the hero ink is never covered */
+  transition: background-color 200ms ease;
+}
+.site-header.is-scrolled { background: var(--paper); }  /* script.js adds it once the page scrolls */
+html { scroll-padding-top: var(--header-h, 64px); }
+
+/* ==========================================================================
+   Services: tilted cards (Dec 11, Davis, from his reference)
+   Five big rounded cards, tilted and overlapping like a fanned strip, each in its own
+   contrasting colour with a rendered 3D object breaking out of the top-right corner.
+   The whole card is the button that opens the service window (modals.js).
+   modals.css resets .service-open with all: unset and loads later, so button selectors
+   use two classes (.service-open.sv-card) to win.
+   Card colours: --sv-bg (card), --sv-fg (strong line), --sv-soft (light line),
+   --sv-btn / --sv-btn-fg (round arrow). Revert: backups/services-before-tilted-cards/
+   ========================================================================== */
+.sv-fan {
+  --tilt: -14deg;
+  list-style: none;
+  margin: 0;
+  padding: clamp(3rem, 6vw, 6rem) 0 clamp(5rem, 9vw, 8.5rem);
+  display: flex;
+  justify-content: center;
+}
+
+.sv-item {
+  position: relative;
+  z-index: calc(1 + var(--i));
+  flex: 0 0 23%;
+  min-width: 0;
+  margin-left: -4.5%;
+  transform: translateY(calc(var(--i) * 2.2vw));
+}
+.sv-item:first-child { margin-left: 0; }
+.sv-item:hover, .sv-item:focus-within { z-index: 10; }
+
+.sv-c1 { --sv-bg: #ffffff; --sv-fg: #111111; --sv-soft: #6b6b6b; --sv-btn: #111111; --sv-btn-fg: #ffffff; }
+.sv-c2 { --sv-bg: #2747e6; --sv-fg: #ffffff; --sv-soft: #c9d2fb; --sv-btn: #ffffff; --sv-btn-fg: #2747e6; }
+.sv-c3 { --sv-bg: #121212; --sv-fg: #ffffff; --sv-soft: #9b9b9b; --sv-btn: #f7d247; --sv-btn-fg: #111111; }
+.sv-c4 { --sv-bg: #f7d247; --sv-fg: #111111; --sv-soft: #5e5020; --sv-btn: #111111; --sv-btn-fg: #f7d247; }
+.sv-c5 { --sv-bg: #6e1424; --sv-fg: #ffffff; --sv-soft: #e6b9c1; --sv-btn: #ffffff; --sv-btn-fg: #6e1424; }
+
+.service-open.sv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1.42;
+  padding: clamp(1rem, 1.7vw, 1.75rem) clamp(1.1rem, 1.9vw, 2rem);
+  border-radius: clamp(18px, 1.9vw, 30px);
+  background: var(--sv-bg);
+  color: var(--sv-fg);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.06), 0 34px 60px -28px rgb(0 0 0 / 0.42);
+  transform: rotate(var(--tilt));
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 450ms ease;
+}
+/* modals.css gives the button a full-size ::after (the click area); keep it under the content. */
+.service-open.sv-card::after { z-index: 0; }
+
+.sv-art {
+  position: absolute;
+  z-index: 1;
+  top: -30%;
+  right: -9%;
+  width: 62%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.28));
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sv-title {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 85%;
+  font-size: clamp(1.1rem, 0.3rem + 1.45vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.sv-title b { display: block; font-weight: 800; }
+.sv-title span { display: block; color: var(--sv-soft); }
+
+.sv-more {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: clamp(0.9rem, 1.6vw, 1.6rem);
+  font-size: clamp(0.625rem, 0.45rem + 0.3vw, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sv-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+  background: var(--sv-btn);
+  color: var(--sv-btn-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-open.sv-card:hover {
+    transform: rotate(var(--tilt)) translateY(-14px);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.06), 0 44px 70px -26px rgb(0 0 0 / 0.5);
+  }
+  .service-open.sv-card:hover .sv-art { transform: translate(4px, -8px) rotate(4deg); }
+}
+
+.service-open.sv-card:focus { outline: none; }
+.service-open.sv-card:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 7px #f7d247;
+}
+
+/* Tablets and phones: one row you swipe through, cards snap to the centre, smaller tilt.
+   The row runs edge to edge (under the margins) so cards can slide in from the sides. */
+@media (max-width: 1000px) {
+  .sv-fan {
+    --tilt: -6deg;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r));
+    padding: 4.5rem var(--gutter-r) 3.5rem var(--gutter-l);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter-l) var(--gutter-r);
+    scrollbar-width: none;
+  }
+  .sv-fan::-webkit-scrollbar { display: none; }
+  .sv-item {
+    flex: 0 0 min(76vw, 420px);
+    margin-left: 0;
+    transform: none;
+    scroll-snap-align: center;
+  }
+  .sv-title { font-size: clamp(1.35rem, 0.9rem + 2vw, 1.9rem); }
+  .sv-more { font-size: 0.75rem; }
+  .sv-art { top: -26%; right: -5%; width: 58%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-open.sv-card, .sv-art { transition: none; }
+  .service-open.sv-card:hover { transform: rotate(var(--tilt)); }
+  .service-open.sv-card:hover .sv-art { transform: none; }
+}
+
+/* Services: fit one screen + hover details (Dec 11, Davis)
+   No "Services" label or intro line, a smaller "What we do", and cards sized by the screen
+   height as well as its width (vh), so the heading, the cards and the "How we work" line
+   fit under the nav on a laptop. Card insides scale with the card (cqi = % of the card width).
+   Hover (or keyboard focus) swaps "Learn more" for the service's one-line description.
+   Revert: backups/services-before-fit-hover/ */
+.services { padding-block: clamp(1.25rem, 3.5vh, 2.5rem) clamp(1.5rem, 4vh, 3.5rem); }
+#services .services-head { display: block; margin-bottom: 0; }
+#services-title { font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem); }
+
+.sv-fan { align-items: flex-start; padding: clamp(3.5rem, 13vh, 7rem) 0 clamp(2rem, 6vh, 4rem); }
+.sv-item {
+  container-type: inline-size;
+  flex-basis: min(23%, 40vh);
+  margin-left: calc(-1 * min(4.5%, 7.8vh));
+  margin-top: calc(var(--i) * min(2.2vw, 3.6vh));  /* the step down, as margin so the row's height includes it */
+  transform: none;
+}
+.service-open.sv-card {
+  padding: 6.5cqi 7cqi;
+  border-radius: clamp(16px, 9cqi, 30px);
+}
+.sv-title { font-size: clamp(1rem, 8.6cqi, 2.1rem); }
+.sv-more {
+  margin-top: 5cqi;
+  font-size: clamp(0.6rem, 3.6cqi, 0.8125rem);
+  min-height: 2.5em;
+}
+.sv-arrow { flex: none; }
+
+
+@media (max-width: 1000px) {
+  .sv-fan { padding: 4.75rem var(--gutter-r) 3rem var(--gutter-l); }
+  .sv-item { flex-basis: min(76vw, 420px); margin-left: 0; margin-top: 0; transform: none; }
+  .sv-title { font-size: clamp(1.25rem, 8.4cqi, 1.9rem); }
+  .sv-more { font-size: 0.75rem; }
+}
+/* Hover details under the cards (Dec 11, Davis): name + description of the hovered card,
+   with a bar in that card's colour. Filled by modals.js. */
+.sv-detail {
+  display: flex;
+  align-items: stretch;
+  gap: 0.875rem;
+  min-height: 3.2em;
+  margin-top: 0;
+  font-size: clamp(1rem, 0.8rem + 0.55vw, 1.25rem);
+}
+.sv-detail-bar {
+  flex: none;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--sv-bg, #d6d6d6);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  transition: background-color 200ms ease;
+}
+.sv-detail-text {
+  margin: 0;
+  max-width: 70ch;
+  align-self: center;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.sv-detail.is-on .sv-detail-text { color: var(--ink); animation: sv-detail-in 240ms ease both; }
+.sv-detail-text b { font-weight: 800; }
+@keyframes sv-detail-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sv-detail.is-on .sv-detail-text { animation: none; }
+  .sv-detail-bar { transition: none; }
+}
+
+/* Services = exactly one screen (Dec 11, Davis): when scrolled to Services, the section fills
+   the screen below the sticky nav, so the next section (Clients) never peeks in at the bottom.
+   Content is centred in that space, with clear room under the nav for "What we do".
+   Revert: backups/services-before-one-screen/ */
+.services {
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--header-h, 84px));
+  min-height: calc(100svh - var(--header-h, 84px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(1.25rem, 3.5vh, 3rem) clamp(1rem, 3vh, 2.5rem);
+}
+.services > .container { width: 100%; box-sizing: border-box; }
+#services .services-head { margin-bottom: clamp(0.75rem, 3vh, 2rem); }   /* keeps the 3D art clear of the heading */
+.sv-fan { padding-top: clamp(3.5rem, 12.5vh, 10rem); }
+.sv-item { flex-basis: min(23%, 37vh); margin-left: calc(-1 * min(4.5%, 7.2vh)); }
+.sv-detail { margin-top: clamp(0.75rem, 3vh, 2rem); }
+@media (max-width: 1000px) {
+  .sv-fan { padding-top: 4.75rem; padding-bottom: 3.5rem; }
+  .sv-item { flex-basis: min(76vw, 420px); margin-left: 0; }
+  /* softer shadow so the swipe row doesn't cut it off in a visible line */
+  .service-open.sv-card { box-shadow: 0 2px 4px rgb(0 0 0 / 0.06), 0 18px 28px -16px rgb(0 0 0 / 0.35); }
+}
+/* Touch screens have no hover (a tap opens the service window), so no hover line there. */
+@media (hover: none) { .sv-detail { display: none; } }
+
+/* Services v3: straight glass row (Dec 11, Davis, from his second reference)
+   One straight line of big cards (no tilt, no stepping), each overlapping the one before by a
+   quarter of its width, later cards on top. Each card is frosted glass: a see-through colour
+   gradient + backdrop blur, a thin light border, a top highlight and a soft diagonal sheen.
+   Card width = a quarter of the row (5 cards - 4 overlaps of 25% = 4 card widths), capped by
+   the screen height so the section still fits one screen. Revert: backups/services-before-glass-row/ */
+.sv-fan { --tilt: 0deg; align-items: flex-end; padding-top: clamp(4rem, 15vh, 11rem); }
+.sv-item {
+  flex-basis: min(25%, 50vh);
+  margin-left: calc(-0.25 * min(25%, 50vh));   /* overlap = a quarter of the card width */
+  margin-top: 0;
+}
+.sv-item:first-child { margin-left: 0; }
+
+.sv-c1 { --sv-grad: linear-gradient(150deg, rgb(255 255 255 / 0.9), rgb(222 227 236 / 0.82)); --sv-fg: #111111; --sv-soft: #5f6166; --sv-btn: #111111; --sv-btn-fg: #ffffff; --sv-bg: #ffffff; }
+.sv-c2 { --sv-grad: linear-gradient(150deg, rgb(78 112 255 / 0.9), rgb(24 44 196 / 0.9)); --sv-fg: #ffffff; --sv-soft: #d3dbff; --sv-btn: #ffffff; --sv-btn-fg: #1f3ad6; --sv-bg: #2747e6; }
+.sv-c3 { --sv-grad: linear-gradient(150deg, rgb(62 62 70 / 0.88), rgb(8 8 10 / 0.92)); --sv-fg: #ffffff; --sv-soft: #a6a6ad; --sv-btn: #f7d247; --sv-btn-fg: #111111; --sv-bg: #121212; }
+.sv-c4 { --sv-grad: linear-gradient(150deg, rgb(255 230 120 / 0.92), rgb(240 186 30 / 0.9)); --sv-fg: #111111; --sv-soft: #4e4113; --sv-btn: #111111; --sv-btn-fg: #f7d247; --sv-bg: #f7d247; }
+.sv-c5 { --sv-grad: linear-gradient(150deg, rgb(160 40 66 / 0.9), rgb(78 10 26 / 0.93)); --sv-fg: #ffffff; --sv-soft: #f0c4cd; --sv-btn: #ffffff; --sv-btn-fg: #6e1424; --sv-bg: #6e1424; }
+
+.service-open.sv-card {
+  aspect-ratio: 1.3;
+  transform: none;
+  background: var(--sv-grad);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.06),
+    0 2px 4px rgb(0 0 0 / 0.05),
+    0 30px 60px -30px rgb(0 0 0 / 0.45);
+}
+/* glass sheen across the top-left of each card, under the text */
+.service-open.sv-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.06) 38%, rgb(255 255 255 / 0) 55%);
+}
+.sv-art { top: -36%; right: -4%; width: 64%; }
+.sv-title { max-width: 92%; font-size: clamp(1.1rem, 9.4cqi, 2.6rem); }
+.sv-more { font-size: clamp(0.6rem, 3.5cqi, 0.875rem); }
+
+@media (hover: hover) and (pointer: fine) {
+  .service-open.sv-card:hover {
+    transform: translateY(-14px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 2px 4px rgb(0 0 0 / 0.05), 0 40px 70px -28px rgb(0 0 0 / 0.5);
+  }
+}
+.service-open.sv-card:focus-visible { box-shadow: 0 0 0 7px #f7d247; }
+
+@media (max-width: 1000px) {
+  .sv-fan { padding-top: 5.25rem; align-items: stretch; }
+  .sv-item { flex-basis: min(76vw, 420px); margin-left: 0; }
+  .service-open.sv-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 18px 28px -16px rgb(0 0 0 / 0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-open.sv-card:hover { transform: none; }
+}
+
+/* Services v4: big tilted glass cards + big type (Dec 11, Davis)
+   Tilt and step-down are back (like his first reference), cards are much bigger and keep the
+   v3 gradient glass. --w = card width: 30% of the row, capped by the screen height so the
+   section still fits one screen; the overlap is whatever makes the 5 cards fill the row
+   exactly. Under the cards: big two-line type like his "GROWTH / DIGITAL SOLUTIONS"
+   reference (light line, bold caps line), with the description on the right.
+   Revert: backups/services-before-big-type/ */
+.services { padding-block: clamp(0.75rem, 2.5vh, 2rem) clamp(1rem, 3vh, 2.5rem); }
+#services .services-head { margin: 0; }
+.sv-fan {
+  --tilt: -14deg;
+  align-items: flex-start;
+  /* side padding = how far the tilted corners stick out, so they stay inside the margins */
+  padding: calc(0.2 * min(28vw, 45vh)) calc(0.075 * min(28vw, 45vh)) calc(0.13 * min(28vw, 45vh));
+}
+.sv-item {
+  --w: min(28%, 45vh);
+  flex-basis: var(--w);
+  margin-left: calc((100% - 5 * var(--w)) / 4);                    /* negative: the overlap */
+  margin-top: calc(var(--i) * 0.06 * min(28vw, 45vh));             /* step down to the right */
+}
+.sv-item:first-child { margin-left: 0; }
+.service-open.sv-card { aspect-ratio: 1.42; transform: rotate(var(--tilt)); }
+.sv-title { max-width: 62%; font-size: clamp(1.1rem, 8.2cqi, 2.6rem); }
+.sv-item:last-child .sv-title { max-width: 90%; }   /* nothing covers the last card */
+.sv-art { top: -30%; right: -6%; width: 60%; }
+@media (hover: hover) and (pointer: fine) {
+  .service-open.sv-card:hover { transform: rotate(var(--tilt)) translateY(-14px); }
+}
+
+/* the big type */
+.sv-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  min-height: 0;
+  margin-top: 0;
+  font-size: 1rem;
+}
+.sv-head {
+  margin: 0;
+  font-size: clamp(2rem, min(4.4vw, 7.6vh), 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.sv-head-light { display: block; font-weight: 400; }
+.sv-head-bold { display: block; font-weight: 800; letter-spacing: -0.055em; }
+.sv-detail-text {
+  max-width: 34ch;
+  margin: 0 0 0.35em;
+  font-size: clamp(0.95rem, 0.8rem + 0.35vw, 1.15rem);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.sv-detail.is-on .sv-head, .sv-detail.is-on .sv-detail-text { animation: sv-detail-in 260ms ease both; }
+.sv-detail.is-on .sv-detail-text { color: var(--ink); }
+
+@media (max-width: 1000px) {
+  .sv-fan { --tilt: -6deg; padding: 4.75rem var(--gutter-r) 3.5rem var(--gutter-l); align-items: stretch; }
+  .sv-item { --w: min(76vw, 420px); flex-basis: var(--w); margin-left: 0; margin-top: 0; }
+  .sv-head { font-size: clamp(2rem, 9vw, 3rem); }
+}
+/* Touch screens: keep the big default type, drop the "point at a service" hint. */
+@media (hover: none) {
+  .sv-detail { display: flex; }
+  .sv-detail-text { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-open.sv-card:hover { transform: rotate(var(--tilt)); }
+  .sv-detail.is-on .sv-head, .sv-detail.is-on .sv-detail-text { animation: none; }
+}
+
+/* Services v4b: more vibrant colours + grain (Dec 11, Davis)
+   Richer, more saturated gradients (less see-through, so the colour reads strong), the glass
+   sheen moved into the card background, and a fine grain on ::before: an SVG fractal-noise
+   tile blended with "overlay" so it shows on both light and dark cards.
+   Revert: backups/services-before-vibrant-noise/ */
+.sv-c1 { --sv-grad: linear-gradient(150deg, rgb(255 255 255 / 0.96), rgb(214 224 246 / 0.92)); --sv-soft: #575a63; }
+.sv-c2 { --sv-grad: linear-gradient(150deg, rgb(92 120 255 / 0.96), rgb(20 40 235 / 0.96) 60%, rgb(10 22 170 / 0.97)); --sv-soft: #dfe5ff; }
+.sv-c3 { --sv-grad: linear-gradient(150deg, rgb(64 62 84 / 0.95), rgb(16 15 24 / 0.97) 60%, rgb(4 4 6 / 0.98)); --sv-soft: #b2b1bd; }
+.sv-c4 { --sv-grad: linear-gradient(150deg, rgb(255 236 90 / 0.97), rgb(255 200 0 / 0.96) 60%, rgb(255 168 0 / 0.97)); --sv-soft: #4a3a00; }
+.sv-c5 { --sv-grad: linear-gradient(150deg, rgb(222 44 84 / 0.95), rgb(150 14 48 / 0.96) 60%, rgb(92 6 30 / 0.97)); --sv-soft: #ffd3dc; }
+
+.service-open.sv-card {
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.3) 0%, rgb(255 255 255 / 0.06) 38%, rgb(255 255 255 / 0) 55%),
+    var(--sv-grad);
+}
+.service-open.sv-card::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.32;
+}
+
+/* Services v4c: hover slides the neighbours aside (Dec 11, Davis)
+   modals.js sets --dx on each card: cards left of the hovered one slide left, cards right of
+   it slide right, just enough to show the hovered card whole. The first and last cards never
+   move, so nothing leaves the margins. Transform only (no layout shift).
+   Revert: backups/services-before-slide-hover/ */
+.sv-item {
+  transform: translateX(var(--dx, 0px));
+  transition: transform 520ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.sv-item:hover, .sv-item:focus-within { z-index: calc(1 + var(--i)); }  /* keep the stack; the slide reveals the card */
+@media (max-width: 1000px) { .sv-item { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sv-item { transition: none; } }
+
+/* Services v4d: level row (Dec 11, Davis): every tilted card on the same line, no step down
+   from left to right. Each card keeps its own -14deg tilt. Revert: backups/services-before-level-row/ */
+.sv-item { margin-top: 0; }
+.sv-detail { margin-top: clamp(1.5rem, 5vh, 3.5rem); }   /* clear air between the cards and the big type */
+
+/* Services v4e: slow glide + upright hovered card (Dec 11, Davis)
+   Neighbours glide aside slowly (0.85s ease-in-out, no overshoot) and the hovered card turns
+   upright (tilt to 0), lifts and grows a little, then eases back. The state comes from
+   modals.js (.is-active on the li), not :hover, so it doesn't flicker while things move.
+   Revert: backups/services-before-upright-hover/ */
+.sv-item { transition: transform 850ms cubic-bezier(0.45, 0, 0.25, 1); }
+.service-open.sv-card,
+.sv-art { transition: transform 800ms cubic-bezier(0.45, 0, 0.25, 1), box-shadow 800ms cubic-bezier(0.45, 0, 0.25, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .service-open.sv-card:hover { transform: rotate(var(--tilt)); }
+  .service-open.sv-card:hover .sv-art { transform: none; }
+  .sv-item.is-active .service-open.sv-card {
+    transform: rotate(0deg) translateY(-10px) scale(1.04);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 2px 4px rgb(0 0 0 / 0.05), 0 44px 70px -26px rgb(0 0 0 / 0.5);
+  }
+  .sv-item.is-active .sv-art { transform: translate(4px, -8px) rotate(4deg); }
+}
+.sv-item.is-active .service-open.sv-card:focus-visible { transform: rotate(0deg) scale(1.04); }
+@media (max-width: 1000px) {
+  .sv-item.is-active .service-open.sv-card { transform: rotate(var(--tilt)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-open.sv-card, .sv-art, .sv-item { transition: none; }
+}
+
+/* Services v4f: Websites card in Davis's lemon green #b4eb85 (sampled from his swatch, Dec 11).
+   Revert: backups/services-before-lemon-green/ */
+.sv-c4 {
+  --sv-grad: linear-gradient(150deg, rgb(206 247 170 / 0.97), rgb(180 235 133 / 0.96) 60%, rgb(142 212 92 / 0.97));
+  --sv-bg: #b4eb85;
+  --sv-fg: #111111;
+  --sv-soft: #34501c;
+  --sv-btn: #111111;
+  --sv-btn-fg: #b4eb85;
+}
+
+/* Services v4g: Social Media card in Davis's orange-to-amber (sampled from his swatch, Dec 11):
+   #e38f34 on the left to #ebb63f on the right. Revert: backups/services-before-orange-card/ */
+.sv-c1 {
+  --sv-grad: linear-gradient(90deg, rgb(227 143 52 / 0.97), rgb(235 182 63 / 0.97));
+  --sv-bg: #e38f34;
+  --sv-fg: #111111;
+  --sv-soft: #4a2805;
+  --sv-btn: #111111;
+  --sv-btn-fg: #ebb63f;
+}
+.sv-c1 .sv-art { filter: drop-shadow(0 12px 14px rgb(90 35 0 / 0.5)) drop-shadow(0 0 1px rgb(90 35 0 / 0.6)); }  /* yellow phone stays separate from the amber card */
+
+/* Services v4h: default big type is WHAT WE / OFFER; hovered service text crossfades in and out
+   (Dec 11, Davis). Revert: backups/services-before-what-we-offer/ */
+.sv-detail.is-on .sv-head, .sv-detail.is-on .sv-detail-text { animation: sv-detail-in 420ms ease both; }
+
+/* Services v4i: fold / unfold on scroll (Dec 11, Davis)
+   .is-folded (set by modals.js while Services is off screen) stacks the cards in the middle
+   in a small fan; removing it lets them glide out into the row. .is-folding = the 1.1s
+   fold/unfold glide with a little stagger (--fd); hover is off meanwhile.
+   Revert: backups/services-before-fold/ */
+.sv-fan.is-folding .sv-item {
+  transition: transform 1100ms cubic-bezier(0.45, 0, 0.25, 1) var(--fd, 0ms), opacity 900ms ease var(--fd, 0ms);
+}
+.sv-fan.is-folded .sv-item {
+  transform: translateX(var(--fx, 0px)) rotate(calc((var(--i) - 2) * 5deg)) scale(0.92);
+}
+@media (max-width: 1000px) {
+  /* swipe row: a simple rise and fade instead of the stack */
+  .sv-fan.is-folded .sv-item { transform: translateY(28px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-fan.is-folded .sv-item { transform: none; opacity: 1; }
+}
+
+/* Services v4k: centred big type in colour + word-by-word motion (Dec 11, Davis)
+   Default WHAT WE / OFFER in Davis's dark burgundy #2c1617, centred under the cards. On hover the
+   old words sink out upwards while the card's words rise in from below one by one, in that
+   card's colour (--sv-tone, darkened where needed to read on the off-white). The description
+   hangs under the type in space that is always reserved, so nothing jumps.
+   Revert: backups/services-before-centred-type/ */
+.sv-c1 { --sv-tone: #c2620f; }   /* orange-amber card, deepened to read on off-white */
+.sv-c2 { --sv-tone: #1428eb; }   /* blue card */
+.sv-c3 { --sv-tone: #24232e; }   /* graphite card */
+.sv-c4 { --sv-tone: #4e8a26; }   /* lemon green card, deepened */
+.sv-c5 { --sv-tone: #c40e3a; }   /* crimson card */
+.sv-detail {
+  --desc-size: clamp(0.95rem, 0.8rem + 0.35vw, 1.15rem);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center;
+  padding-bottom: calc(1.4 * var(--desc-size) + 0.7rem);   /* room for the one-line description */
+  margin-top: clamp(1rem, 3.2vh, 2.5rem);
+}
+.sv-head-stack { position: relative; display: grid; justify-items: center; width: 100%; }
+.sv-head-stack > .sv-head { grid-area: 1 / 1; color: #6f1422; }   /* Davis swatch */
+.sv-detail.is-on .sv-head { animation: none; }
+.sv-head.is-out { pointer-events: none; }
+.sv-w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.05em; margin: -0.06em -0.05em; }
+.sv-wi { display: inline-block; }
+.sv-head.is-in .sv-wi { animation: sv-rise 620ms cubic-bezier(0.16, 0.84, 0.24, 1) calc(340ms + var(--k) * 55ms) both; }   /* starts only once the old words are gone: no overlap */
+.sv-head.is-out .sv-wi { animation: sv-sink 260ms cubic-bezier(0.55, 0, 0.75, 0.2) calc(var(--k) * 15ms) both; }
+@keyframes sv-rise { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes sv-sink { from { transform: none; opacity: 1; } to { transform: translateY(-110%); opacity: 0; } }
+.sv-head-stack > .sv-detail-text {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  width: min(96ch, 92%); max-width: none; margin: 0.7rem 0 0;
+  font-size: var(--desc-size);
+  color: color-mix(in srgb, var(--tone, #2c1617) 78%, #000);
+}
+.sv-detail.is-on .sv-head-stack > .sv-detail-text { color: color-mix(in srgb, var(--tone, #2c1617) 78%, #000); animation: sv-desc-in 520ms cubic-bezier(0.16, 0.84, 0.24, 1) 420ms both; }
+@keyframes sv-desc-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translateX(-50%); } }
+@media (hover: none) { .sv-detail { padding-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sv-head.is-in .sv-wi { animation: sv-fade 300ms ease 260ms both; }
+  .sv-head.is-out .sv-wi { animation: sv-fade 240ms ease reverse both; }
+  .sv-detail.is-on .sv-head-stack > .sv-detail-text { animation: sv-fade 300ms ease 260ms both; transform: translateX(-50%); }
+  @keyframes sv-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Services v4l: sharp corners (Dec 11, Davis): cards use the same radius as the "Get in touch"
+   button (--radius, 4px). Glass sheen and grain layers inherit it. Revert: backups/services-before-sharp-corners/ */
+.service-open.sv-card { border-radius: clamp(10px, 0.85vw, 14px); }   /* Davis: 4px was too sharp */
+.service-open.sv-card::before, .service-open.sv-card::after { border-radius: inherit; }
+
+/* Services v4m (Dec 11, Davis): faster fold/unfold (0.56s, 35ms stagger, was 1.1s) and the big
+   type under the cards in black only (default and every hovered service).
+   Revert: backups/services-before-fast-fold-black/ */
+.sv-fan.is-folding .sv-item { transition: transform 560ms cubic-bezier(0.45, 0, 0.25, 1) var(--fd, 0ms), opacity 460ms ease var(--fd, 0ms); }
+.sv-head-stack > .sv-head { color: #000 !important; }   /* overrides the per-card colour set by modals.js */
+.sv-head-stack > .sv-detail-text,
+.sv-detail.is-on .sv-head-stack > .sv-detail-text { color: #000; }
+
+/* ---------- Clients: looping logo rows (Dec 11, Davis's reference) ----------
+   One screen tall under the nav. clients-marquee.js builds rows of logo + name that slide
+   sideways forever (two copies of each row, moved by -50% so the loop point is invisible).
+   Rows alternate direction, fade at the screen edges, pause on mouse hover.
+   With "reduce motion" the list (.clients-grid) shows as a still wrapped grid instead. */
+.clients {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h, 84px));
+  min-height: calc(100svh - var(--header-h, 84px));
+  padding-block: clamp(2rem, 5vh, 3.5rem);
+  overflow-x: clip;               /* the rows are wider than the screen: never a sideways scroll */
+  --tile: clamp(44px, 3.9vw, 60px);
+}
+.clients-head {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+  margin-bottom: clamp(1.75rem, 5vh, 3rem);
+}
+.clients-head .eyebrow,
+.clients-head .section-title,
+.clients-head .services-intro { grid-area: auto; }
+
+/* One client: logo in a small white rounded tile, name beside it. Used by the rows and the still grid. */
+.client,
+.client-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: none;
+}
+.client-logo {
+  position: relative;
+  flex: none;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: 22%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07);
+  overflow: hidden;
+}
+.client-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  object-fit: contain;
+}
+.client-name,
+.client-pill-name {
+  font-size: clamp(0.9375rem, 1.2vw, 1.1875rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.client-name small { display: none; }
+
+/* Still grid (no JS, or reduce motion). */
+.clients-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.875rem, 2.2vh, 1.5rem) clamp(1.5rem, 3vw, 2.75rem);
+}
+.clients.has-marquee .clients-grid { display: none; }
+
+/* Moving rows: full screen width, faded at both edges. */
+.clients-marquee {
+  display: grid;
+  gap: clamp(1rem, 3vh, 1.75rem);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.marquee-row { overflow: hidden; padding-block: 2px; }
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: clients-loop var(--dur, 60s) linear infinite;
+  will-change: transform;
+}
+.marquee-row.is-reverse .marquee-track { animation-direction: reverse; }
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: var(--pill-gap);
+  padding-right: var(--pill-gap);   /* same space after the last pill, so the join matches */
+  --pill-gap: clamp(1.75rem, 3vw, 3rem);
+}
+@keyframes clients-loop {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (hover: hover) {
+  .marquee-row:hover .marquee-track { animation-play-state: paused; }
+}
+@media (max-width: 560px) {
+  .clients { --tile: 42px; }
+  .client-name, .client-pill-name { font-size: 0.9375rem; }
+  .client, .client-pill { gap: 0.625rem; }
+  .clients-marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* Services WALL try-out (Dec 11, Davis's poster-wall reference): the five cards hung like a
+   gallery wall: mixed portrait and landscape sizes, staggered heights, tiny tilts, a slight 3D
+   lean with layered soft shadows. The 3D objects sit inside the cards here.
+   Switch: class "is-wall" on ul.sv-fan in index.html. REVERT = delete " is-wall" from that
+   class (everything below only applies with it). Full backup: backups/services-before-wall/ */
+@media (min-width: 1001px) {
+  .sv-fan.is-wall {
+    /* wall box: 236 x 90 design units (square units, so card shapes never stretch); --H is its height */
+    --H: clamp(300px, min(54vh, 33vw), 600px);
+    position: relative;
+    display: block;
+    width: calc(var(--H) * 236 / 90);
+    height: var(--H);
+    margin: clamp(0.5rem, 2vh, 2rem) auto 0;
+    padding: 0;
+    perspective: 1600px;
+  }
+  .sv-fan.is-wall .sv-item {
+    position: absolute;
+    margin: 0;
+    flex: none;
+    left: calc(var(--x) / 236 * 100%);
+    top: calc(var(--y) / 90 * 100%);
+    width: calc(var(--w2) / 236 * 100%);
+    height: calc(var(--h2) / 90 * 100%);
+    /* --wx/--wy: pushed aside by modals.js when a card it overlaps is hovered */
+    transform: translate3d(var(--wx, 0px), var(--wy, 0px), 0px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) rotate(var(--rz, 0deg)) scale(var(--ws, 1));
+    transform-style: preserve-3d;
+    transition: transform 850ms cubic-bezier(0.45, 0, 0.25, 1), z-index 0s;
+  }
+  /* positions (units of the 236 x 90 box; each card = the first wall's shape x1.25): bigger cards pinned partly over each other (later
+     ones on top), each with a tiny tilt and a lean toward the middle */
+  .sv-fan.is-wall .sv-item:nth-child(1) { --x: 0;   --y: 8;  --w2: 55; --h2: 75; z-index: 2; --rz: -1.6deg; --ry: 7deg;  --rx: 2deg; }   /* Social, portrait */
+  .sv-fan.is-wall .sv-item:nth-child(2) { --x: 44;  --y: 0;  --w2: 77; --h2: 52; z-index: 3; --rz: 1.2deg;  --ry: 4deg;  --rx: 3deg; }   /* Ads, landscape */
+  .sv-fan.is-wall .sv-item:nth-child(3) { --x: 55;  --y: 38; --w2: 72; --h2: 52; z-index: 1; --rz: -0.8deg; --ry: 3deg;  --rx: -3deg; }  /* Branding, landscape */
+  .sv-fan.is-wall .sv-item:nth-child(4) { --x: 113; --y: 4;  --w2: 57; --h2: 77; z-index: 4; --rz: 1.4deg;  --ry: -4deg; --rx: 1deg; }   /* Websites, portrait */
+  .sv-fan.is-wall .sv-item:nth-child(5) { --x: 163; --y: 24; --w2: 73; --h2: 54; z-index: 5; --rz: -1.2deg; --ry: -7deg; --rx: 2deg; }   /* SEO, landscape */
+
+  .sv-fan.is-wall .service-open.sv-card {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    transform: none;
+    padding: 7cqi 7.5cqi;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 4px 8px rgb(0 0 0 / 0.06),
+      0 14px 24px -6px rgb(0 0 0 / 0.16),
+      0 34px 50px -24px rgb(0 0 0 / 0.32);
+    transition: transform 850ms cubic-bezier(0.45, 0, 0.25, 1), box-shadow 850ms cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .sv-fan.is-wall .sv-art { top: 7%; right: 6%; width: 50%; }
+  .sv-fan.is-wall .sv-item:nth-child(2) .sv-art,
+  .sv-fan.is-wall .sv-item:nth-child(3) .sv-art,
+  .sv-fan.is-wall .sv-item:nth-child(5) .sv-art { top: 6%; width: 36%; }
+  .sv-fan.is-wall .sv-more { font-size: clamp(0.6rem, 4.2cqi, 0.9rem); }
+  .sv-fan.is-wall .sv-item:nth-child(2) .sv-more,
+  .sv-fan.is-wall .sv-item:nth-child(3) .sv-more,
+  .sv-fan.is-wall .sv-item:nth-child(5) .sv-more { font-size: clamp(0.6rem, 3.4cqi, 0.9rem); }
+  .sv-fan.is-wall .sv-title { max-width: 86%; font-size: 11cqi; }
+  .sv-fan.is-wall .sv-item:nth-child(2) .sv-title,
+  .sv-fan.is-wall .sv-item:nth-child(3) .sv-title,
+  .sv-fan.is-wall .sv-item:nth-child(5) .sv-title { max-width: 70%; font-size: 8.6cqi; }
+
+  /* hover: the card comes off the wall: faces you, lifts, deeper shadow */
+  /* hovered card: slowly turns to face you and comes forward while its neighbours glide aside;
+     it only moves to the top of the stack once they have mostly cleared it, so nothing pops */
+  /* while the cards in front are still moving away, the pointed-at card stays as it is */
+  .sv-fan.is-wall .sv-item.is-active .service-open.sv-card { transform: none; }
+  .sv-fan.is-wall .sv-item.is-active .sv-art { transform: none; }
+  /* .is-raised is set by modals.js only once nothing in front covers the card (z-index is set
+     inline by modals.js and stays: the wall keeps the new stacking order) */
+  .sv-fan.is-wall .sv-item.sv-item.is-raised {
+    transform: translate3d(0px, 0px, 0px) rotateY(0deg) rotateX(0deg) rotate(0deg) scale(1);
+  }
+  .sv-fan.is-wall .sv-item.is-raised .service-open.sv-card {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 2px 4px rgb(0 0 0 / 0.08),
+      0 10px 18px rgb(0 0 0 / 0.1),
+      0 30px 44px -10px rgb(0 0 0 / 0.26),
+      0 60px 80px -30px rgb(0 0 0 / 0.38);
+  }
+  .sv-fan.is-wall .sv-item.is-raised .sv-art { transform: translate(2px, -4px) rotate(3deg); }
+  .sv-fan.is-wall .sv-art { transition: transform 850ms cubic-bezier(0.45, 0, 0.25, 1); }
+
+  /* fold: every card gathers into one small stack in the middle of the wall */
+  .sv-fan.is-wall.is-folding .sv-item { transition: transform 560ms cubic-bezier(0.45, 0, 0.25, 1) var(--fd, 0ms), opacity 460ms ease var(--fd, 0ms); }
+  .sv-fan.is-wall.is-folded .sv-item { transform: translate(var(--fx, 0px), var(--fy, 0px)) rotate(calc((var(--i) - 2) * 4deg)) scale(0.9); }
+}
+@media (min-width: 1001px) and (prefers-reduced-motion: reduce) {
+  .sv-fan.is-wall .sv-item, .sv-fan.is-wall .service-open.sv-card { transition: none; }
+}
+
+/* ---------- Current section bold in the nav (Dec 11, Davis) ----------
+   script.js adds .is-current to the link of the section in view. Each link also carries an
+   invisible bold copy of its label (data-label, zero height), so its width is already the
+   bold width and nothing in the bar moves when the weight switches.
+   To revert: delete this block, or restore backups/nav-before-active-bold/. */
+.nav-list a[data-label] { display: inline-flex; flex-direction: column; align-items: center; }
+.nav-list a[data-label]::after {
+  content: attr(data-label);
+  font-weight: 700;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+/* Half the extra bold width of each label (measured, in em so it scales with the vw font
+   size) is taken back with negative side margins, so the text sits exactly where it did
+   before and the bold grows into the gaps. "Get in touch" takes it from its padding instead,
+   so the yellow box keeps its size and its right edge stays on the margin.
+   If a label's wording changes, re-measure its value. */
+.nav-list a[href="#top"]      { --bold-half: 0.0640em; }
+.nav-list a[href="#works"]    { --bold-half: 0.1085em; }
+.nav-list a[href="#services"] { --bold-half: 0.1556em; }
+.nav-list a[href="#clients"]  { --bold-half: 0.1276em; }
+.nav-list a[href="#team"]     { --bold-half: 0.0683em; }
+.nav-list a[href="#about"]    { --bold-half: 0.1050em; }
+.nav-list a[href="#contact"]  { --bold-half: 0.1810em; }
+.nav-list a[data-label]:not(.nav-contact) { margin-inline: calc(var(--bold-half, 0em) * -1); }
+.nav-list a.nav-contact[data-label] { padding-inline: calc(1.05em - var(--bold-half, 0em)); }
+.nav-list a.is-current { font-weight: 700; }
+.nav-list a.is-current:not(.nav-contact) { color: var(--fg); }
+@media (max-width: 720px) {
+  .js .nav-list a[data-label] { display: flex; align-items: flex-start; margin-inline: 0; }
+  .js .nav-list a.nav-contact[data-label] { padding-inline: 1.05em; }
+}
+
+
+/* Dec 11 (Davis): Our Team photos float gently in place. Transform only, so nothing in the
+   layout moves; each photo has its own speed and starting point so they never bob in sync.
+   Turned off for reduced motion. Revert: delete this block (backup backups/team-before-float). */
+@media (prefers-reduced-motion: no-preference) {
+  .team-wall .w-item {
+    --fy: 7px;    /* how far up/down */
+    --fr: 0.35deg; /* how much it tilts */
+    animation: team-float 7s ease-in-out infinite;
+    will-change: transform;
+  }
+  .team-wall .w-sarang { animation-duration: 6.4s; animation-delay: -1.2s; }
+  .team-wall .w-rubiya { animation-duration: 7.6s; animation-delay: -4.1s; --fr: -0.35deg; }
+  .team-wall .w-lead   { animation-duration: 8.4s; animation-delay: -2.6s; --fy: 6px; --fr: 0.2deg; }
+  .team-wall .w-anjal  { animation-duration: 6.9s; animation-delay: -5.3s; --fr: -0.3deg; }
+  @media (max-width: 700px) {
+    .team-wall .w-item { --fy: 2.5px; --fr: 0deg; } /* phone: photos sit closer, so a smaller float */
+  }
+}
+@keyframes team-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25%      { transform: translate3d(0, calc(var(--fy) * -1), 0) rotate(var(--fr)); }
+  75%      { transform: translate3d(0, var(--fy), 0) rotate(calc(var(--fr) * -1)); }
+}
+
+
+/* Dec 11 (Davis): "Our Team" heading reveal. script.js wraps each word in .tt-w and adds
+   .tt-armed (hidden), then .tt-in when the heading first scrolls into view. Each word rises out
+   of a mask (clip moves with it, so the text appears from its own baseline), 0.7s, staggered.
+   Fill "backwards" only: after the animation the words have no transform/clip, so the resting
+   heading is exactly as before. Revert: delete this block + the teamTitleReveal block in script.js. */
+.w-title .tt-w { display: inline-block; }
+.w-title.tt-armed:not(.tt-in) .tt-w { opacity: 0; }
+.w-title.tt-in .tt-w {
+  animation: tt-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+@keyframes tt-rise {
+  from { opacity: 0; transform: translateY(100%); clip-path: inset(-0.2em -0.2em 100% -0.2em); }
+  to   { opacity: 1; transform: translateY(0);    clip-path: inset(-0.2em -0.2em -0.2em -0.2em); }
+}
+
+/* ---------- Why Us poster (Dec 13, Davis: rebuilt from his "WHY US?" reference) ----------
+   Huge condensed WHY / US? (Anton, self-hosted, SIL OFL) with six tilted burgundy chips
+   around it and a two-line closing line. Everything inside .why-poster is sized in em of
+   the big letters, so the chips stay in place at every screen size. One screen tall.
+   Chips: white on #6f1422 = 12.6:1. Revert: restore backups/why-before-redo. */
+@font-face {
+  font-family: "Anton";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/anton-latin.woff2") format("woff2");
+}
+.why.why-us {
+  min-height: calc(100vh - var(--header-h, 84px));
+  min-height: calc(100svh - var(--header-h, 84px));
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 5vh, 3.5rem) max(16px, 5vw);
+  overflow: clip;
+}
+.why-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3rem, 10vh, 6rem);
+}
+.why-poster {
+  position: relative;
+  font-size: min(24svh, 27vw);
+}
+.why-big {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font: 400 1em/0.86 "Anton", "Impact", "Arial Narrow", sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #141414;
+}
+.why-w { transform: rotate(-5deg) translateX(-0.03em); }
+.why-u { transform: rotate(-1deg) translateX(0.06em); margin-top: 0.06em; }
+.why-chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.why-chips li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-size: clamp(0.82rem, 0.12em, 1.6rem);
+  line-height: 1;
+}
+.why-chips li:nth-child(2) { --reveal-delay: 80ms; }
+.why-chips li:nth-child(3) { --reveal-delay: 160ms; }
+.why-chips li:nth-child(4) { --reveal-delay: 120ms; }
+.why-chips li:nth-child(5) { --reveal-delay: 240ms; }
+.why-chips li:nth-child(6) { --reveal-delay: 200ms; }
+.why-chip {
+  display: inline-block;
+  padding: 0.32em 0.6em 0.36em;
+  border-radius: 0.3em;
+  background: #6f1422;
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: rotate(var(--r, 0deg));
+  box-shadow: 0 0.3em 0.8em -0.4em rgb(60 8 18 / 0.45);
+}
+.why-close {
+  margin: 0;
+  max-width: 36em;
+  text-align: center;
+  font-size: clamp(1rem, 1.5vw, 1.4rem);
+  line-height: 1.45;
+  color: #141414;
+}
+.why-close strong { font-weight: 700; }
+.why-close mark {
+  background: #6f1422;
+  color: #fff;
+  padding: 0.02em 0.3em 0.08em;
+  border-radius: 0.25em;
+}
+@media (max-width: 560px) {
+  .why-poster { font-size: min(22svh, 34vw); }
+  .why-close br { display: none; }
+  .why-chips li:nth-child(2) { --x: -30% !important; }
+  .why-chips li:nth-child(3) { --x: -26% !important; }
+  .why-chips li:nth-child(4) { --x: 68% !important; }
+}
+
+/* ---------- Why Us -> puzzle join (Dec 13, Davis) ----------
+   Default (no JS / reduced motion): poster screen, then the joined puzzle as its own screen.
+   With JS (.is-scrub from script.js): the section is taller and its content is pinned under
+   the nav; scrolling breaks up the poster and slides the two pieces together.
+   Text on pieces: white on #141414 / #6f1422, yellow "marketing" on burgundy (7.9:1). */
+.why.why-us { display: block; padding: 0; }
+.why-us .why-pin { width: 100%; }
+.why-pin > .why-stage,
+.why-join {
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--header-h, 84px));
+  min-height: calc(100svh - var(--header-h, 84px));
+  padding: clamp(1.5rem, 5vh, 3.5rem) max(16px, 5vw);
+  justify-content: center;
+}
+.why-join {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 3vh, 2rem);
+}
+.wj-svg {
+  display: block;
+  width: min(84vw, calc((100svh - var(--header-h, 84px)) * 0.62 * 1.35));
+  height: auto;
+  overflow: visible;
+}
+.wj-face-l { fill: #141414; }
+.wj-face-r { fill: #6f1422; }
+.wj-t {
+  fill: #fff;
+  font: 800 23px "Archivo", system-ui, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.wj-big { font-size: 46px; }
+.wj-hl { fill: #f7d247; }
+.wj-ring { fill: none; stroke: #f7d247; stroke-width: 6; opacity: 0; }
+.wj-cap {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1rem, 1.5vw, 1.4rem);
+  font-weight: 600;
+  color: #141414;
+}
+.wj-cap mark { background: #6f1422; color: #fff; padding: 0.02em 0.3em 0.08em; border-radius: 0.25em; }
+
+.why-us.is-scrub { height: calc(250vh); height: 250svh; }
+.why-us.is-scrub .why-pin {
+  position: sticky;
+  top: var(--header-h, 84px);
+  height: calc(100vh - var(--header-h, 84px));
+  height: calc(100svh - var(--header-h, 84px));
+  overflow: clip;
+}
+.why-us.is-scrub .why-pin > .why-stage,
+.why-us.is-scrub .why-join {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+.why-us.is-scrub .why-join { opacity: 0; pointer-events: none; }
+.why-us.is-scrub .why-chips li { will-change: translate, rotate, opacity; }
+
+/* ---------- Why Us chip colours (Dec 13, Davis: "each box a different colour, more contrast") ----------
+   Six bold colours, each with a black outline and a hard black offset shadow so they punch off
+   the off-white. Text contrast: ink on yellow 12.6:1, white on burgundy 12.6:1, white on blue
+   7.2:1, ink on coral 6.6:1, white on green 5.6:1, ink on pink 7.6:1. */
+.why-chip {
+  border: 2px solid #141414;
+  box-shadow: 0.14em 0.14em 0 #141414;
+  font-weight: 600;
+}
+.why-chips li:nth-child(1) .why-chip { background: #f7d247; color: #141414; }
+.why-chips li:nth-child(2) .why-chip { background: #2b3bd6; color: #fff; }
+.why-chips li:nth-child(3) .why-chip { background: #ff6a3d; color: #141414; }
+.why-chips li:nth-child(4) .why-chip { background: #6f1422; color: #fff; }
+.why-chips li:nth-child(5) .why-chip { background: #0d7a46; color: #fff; }
+.why-chips li:nth-child(6) .why-chip { background: #ff8fc8; color: #141414; }
+.why-big { color: #000; }
+.why-close mark,
+.wj-cap mark {
+  background: #f7d247;
+  color: #141414;
+  border: 2px solid #141414;
+  box-shadow: 0.1em 0.1em 0 #141414;
+}
+
+/* ---------- Why Us spread + morphing chips (Dec 13, Davis screenshot) ----------
+   First appearance = chips spread wide around WHY US? (his screenshot). Spots are % of the
+   letters block; under 900px wide the closer inline spots are used. "?" is electric blue.
+   Chips keep morphing between shapes, each on its own timing; off under reduced motion. */
+.why-q { color: #2b3bd6; }
+@media (min-width: 900px) {
+  .why-chips li:nth-child(1) { --x: -88% !important; --y: -24% !important; }
+  .why-chips li:nth-child(2) { --x: -112% !important; --y: 27% !important; }
+  .why-chips li:nth-child(3) { --x: -118% !important; --y: 76% !important; }
+  .why-chips li:nth-child(4) { --x: 146% !important; --y: 8% !important; }
+  .why-chips li:nth-child(5) { --x: -44% !important; --y: 95% !important; --r: 7deg !important; }
+  .why-chips li:nth-child(6) { --x: 140% !important; --y: 100% !important; --r: 18deg !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .why-chip {
+    animation: why-morph-a 6s ease-in-out infinite;
+  }
+  .why-chips li:nth-child(1) .why-chip { animation-duration: 5.2s; animation-delay: -1.1s; }
+  .why-chips li:nth-child(2) .why-chip { animation-name: why-morph-b; animation-duration: 6.7s; animation-delay: -3.4s; }
+  .why-chips li:nth-child(3) .why-chip { animation-duration: 7.4s; animation-delay: -5.2s; animation-direction: reverse; }
+  .why-chips li:nth-child(4) .why-chip { animation-name: why-morph-b; animation-duration: 5.9s; animation-delay: -0.6s; animation-direction: reverse; }
+  .why-chips li:nth-child(5) .why-chip { animation-duration: 6.3s; animation-delay: -2.7s; }
+  .why-chips li:nth-child(6) .why-chip { animation-name: why-morph-b; animation-duration: 7.9s; animation-delay: -4.4s; }
+}
+/* Shapes: card, pill, blob, leaf, ellipse, slanted ticket. Text stays centred and upright enough to read. */
+@keyframes why-morph-a {
+  0%, 100% { border-radius: 0.3em; padding: 0.32em 0.6em 0.36em; transform: rotate(var(--r, 0deg)); }
+  17% { border-radius: 2em; padding: 0.32em 0.9em 0.36em; transform: rotate(var(--r, 0deg)); }
+  34% { border-radius: 42% 58% 63% 37% / 55% 38% 62% 45%; padding: 0.55em 0.85em; transform: rotate(var(--r, 0deg)); }
+  51% { border-radius: 1.1em 0.15em 1.1em 0.15em; padding: 0.4em 0.75em; transform: rotate(var(--r, 0deg)); }
+  68% { border-radius: 50%; padding: 0.75em 1.05em; transform: rotate(var(--r, 0deg)); }
+  85% { border-radius: 0.15em; padding: 0.32em 0.7em 0.36em; transform: rotate(var(--r, 0deg)) skewX(-12deg); }
+}
+@keyframes why-morph-b {
+  0%, 100% { border-radius: 2em; padding: 0.32em 0.9em 0.36em; transform: rotate(var(--r, 0deg)); }
+  20% { border-radius: 50%; padding: 0.75em 1.05em; transform: rotate(var(--r, 0deg)); }
+  40% { border-radius: 0.15em; padding: 0.32em 0.7em 0.36em; transform: rotate(var(--r, 0deg)) skewX(10deg); }
+  60% { border-radius: 63% 37% 45% 55% / 40% 62% 38% 60%; padding: 0.55em 0.85em; transform: rotate(var(--r, 0deg)); }
+  80% { border-radius: 0.15em 1.1em 0.15em 1.1em; padding: 0.4em 0.75em; transform: rotate(var(--r, 0deg)); }
+}
+
+/* Creativity chip violet (Dec 13, Davis: "change the blue of creativity"; white text 6.9:1). */
+.why-chips li:nth-child(2) .why-chip { background: #7c2de0; }
+@media (min-width: 900px) { .why-chips li:nth-child(6) { --y: 90% !important; } } /* Results a bit higher so its drift clears the closing line */
+/* Narrow screens (Dec 13, Davis "never over WHY US?"): chips rest in the free bands above the
+   letters and below the closing line, and flow there (script.js whyChipsPaths). */
+@media (max-width: 899px) {
+  .why-chips li:nth-child(1) { --x: -30% !important; --y: -72% !important; }
+  .why-chips li:nth-child(4) { --x: 55% !important; --y: -60% !important; }
+  .why-chips li:nth-child(2) { --x: -10% !important; --y: -36% !important; }
+  .why-chips li:nth-child(3) { --x: -30% !important; --y: 166% !important; }
+  .why-chips li:nth-child(5) { --x: 72% !important; --y: 170% !important; }
+  .why-chips li:nth-child(6) { --x: 22% !important; --y: 192% !important; }
+}
+@media (max-width: 899px) {
+  .why-chips li:nth-child(1) { --y: -46% !important; }
+  .why-chips li:nth-child(4) { --y: -38% !important; }
+  .why-chips li:nth-child(2) { --y: -22% !important; }
+  .why-chips li:nth-child(3) { --y: 156% !important; }
+  .why-chips li:nth-child(5) { --y: 158% !important; }
+  .why-chips li:nth-child(6) { --y: 176% !important; }
+}
+@media (max-width: 560px) {
+  .why-chips li:nth-child(1) { --y: -72% !important; }
+  .why-chips li:nth-child(4) { --y: -60% !important; }
+  .why-chips li:nth-child(2) { --y: -36% !important; }
+  .why-chips li:nth-child(3) { --y: 180% !important; }
+  .why-chips li:nth-child(5) { --y: 183% !important; }
+  .why-chips li:nth-child(6) { --y: 205% !important; }
+}
+/* Chips keep one size while they morph (only the outline shape changes), so the moving chips can
+   keep a reliable gap and never touch (Dec 13). */
+.why-chips .why-chip { padding: 0.48em 0.85em 0.52em !important; }
+@media (min-width: 561px) and (max-width: 899px) { .why-chips li:nth-child(6) { --y: 166% !important; } }
+@media (min-width: 561px) and (max-width: 899px) { .why-chips li:nth-child(6) { --x: 42% !important; --y: 168% !important; } }
+@media (min-width: 561px) and (max-width: 899px) { .why-chips li:nth-child(4) { --y: -46% !important; } .why-chips li:nth-child(6) { --x: 76% !important; --y: -22% !important; } }
+@media (min-width: 561px) and (max-width: 899px) { .why-chips li:nth-child(2) { --y: -27% !important; } .why-chips li:nth-child(6) { --y: -29% !important; } }
+@media (min-width: 561px) and (max-width: 899px) { .why-chips li { font-size: clamp(0.82rem, 0.095em, 1.25rem); } }
+/* Phone ring (Dec 13): smaller words and two-line chips so the ring of chips fits around WHY US?
+   between the screen edges and above the closing line. */
+@media (max-width: 560px) {
+  .why-poster { font-size: min(19svh, 24vw); }
+  .why-chips li { font-size: 0.74rem; }
+  .why-chips .why-chip { white-space: normal; max-width: 6.4em; text-align: center; line-height: 1.1; }
+}
+@media (max-width: 899px) {
+  .why-chips .why-chip { white-space: normal; max-width: 6.4em; text-align: center; line-height: 1.1; }
+}
+@media (min-width: 561px) and (max-width: 899px) { .why-chips li { font-size: 0.9rem; } }
+@media (min-width: 900px) { .why-chips li:nth-child(5) { --x: -40% !important; --y: 90% !important; } }
+@media (min-width: 900px) { .why-chips li:nth-child(5) { --x: -70% !important; --y: 106% !important; } }
+@media (min-width: 900px) { .why-chips li:nth-child(5) { --x: -78% !important; } }
+/* Wiggle layout for narrow screens (Dec 13): chips spread around WHY US? in the open space,
+   clear of the letters and the closing line (they only wiggle in place now). */
+@media (min-width: 561px) and (max-width: 899px) {
+  .why-chips li:nth-child(1) { --x: -28% !important; --y: -43% !important; }
+  .why-chips li:nth-child(4) { --x: 75% !important; --y: -38% !important; }
+  .why-chips li:nth-child(2) { --x: -52% !important; --y: 24% !important; }
+  .why-chips li:nth-child(6) { --x: 117% !important; --y: 49% !important; }
+  .why-chips li:nth-child(3) { --x: -19% !important; --y: 152% !important; }
+  .why-chips li:nth-child(5) { --x: 78% !important; --y: 160% !important; }
+}
+@media (max-width: 560px) {
+  .why-chips li:nth-child(1) { --x: -58% !important; --y: -87% !important; }
+  .why-chips li:nth-child(4) { --x: 79% !important; --y: -72% !important; }
+  .why-chips li:nth-child(2) { --x: -69% !important; --y: 16% !important; }
+  .why-chips li:nth-child(6) { --x: 116% !important; --y: 52% !important; }
+  .why-chips li:nth-child(3) { --x: -52% !important; --y: 214% !important; }
+  .why-chips li:nth-child(5) { --x: 86% !important; --y: 223% !important; }
+}
+@media (max-width: 560px) { .why-chips li:nth-child(1) { --y: -80% !important; } .why-chips li:nth-child(2) { --x: -62% !important; } }
+@media (max-width: 560px) { .why-chips li:nth-child(2) { --x: -67% !important; } }
+
+
+/* Dec 14 (Davis): "Team" in "Our Team" sits in a blue box (same electric blue as the Why Us "?").
+   White on #2b3bd6 = 7.3:1. Vertical padding is cancelled by equal negative margin so the line
+   height and everything below stay exactly where they were. Revert: delete this block and the
+   .w-box span in index.html (+ the "boxed" line in teamTitleReveal, script.js). */
+.w-title .w-box {
+  display: inline-block;
+  background: #bc274a; /* Dec 14: crimson, same as "Us" in About Us (was pink #ff8fc8, blue #2b3bd6) */
+  color: #fff;         /* white on this crimson = 6.0:1 */
+  padding: 0.06em 0.14em 0.1em;
+  margin: -0.06em 0 -0.1em;
+}
+/* Desktop: "Team" is as wide as Sarang's photo, so the boxed word is a touch smaller to keep
+   the blue box inside the photo's width (it otherwise reached past it toward Rubiya). */
+@media (min-width: 701px) {
+  .w-col .w-title .w-box { font-size: 0.9em; padding: 0.06em 0.1em 0.1em; }
+}
+
+/* Puzzle piece colours (Dec 14, Davis): "your idea" = light blue gradient (#wj-blue in the SVG)
+   with ink text (about 13:1); "our strategy" = black with white text. */
+.wj-face-l { fill: url(#wj-blue); }
+.wj-face-r { fill: #141414; }
+.wj-l .wj-t { fill: #141414; }
+
+/* ---------- Contact (Dec 14, Davis's "Contact me" reference) ----------
+   Overrides the old .connect styles above. Revert: delete this block, and restore index.html,
+   styles.css and script.js from backups/contact-before-redo. */
+.connect { padding-block: clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 2.5vw, 2.5rem); }
+.ct-title {
+  margin: 0 0 clamp(1.5rem, 3.2vw, 3rem);
+  font-family: var(--font);
+  font-weight: 800;
+  font-stretch: 100%;
+  font-variation-settings: "wdth" 100;
+  /* Sized so "Contact us" runs margin to margin (content width = 100vw minus both gutters). */
+  font-size: calc((100vw - var(--gutter-l) - var(--gutter-r)) * var(--ct-fit, 0.2007));
+  margin-left: -0.045em; /* pulls the "C" ink onto the left margin (cancels its side bearing) */
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.ct-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.ct-info { display: grid; gap: 1.25rem; align-content: start; }
+.ct-info p { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink); }
+.ct-info a, .ct-foot p a { color: var(--ink); text-underline-offset: 3px; }
+
+.connect-form.ct-form {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  gap: 0.875rem;
+}
+.ct-name { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1rem, 3vw, 2.5rem); }
+.ct-name legend { padding: 0; margin-bottom: 0.75rem; font-size: 0.875rem; font-weight: 700; color: var(--ink); }
+.ct-form .field { gap: 0.25rem; }
+.ct-form .field label { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+.ct-form .field input,
+.ct-form .field select,
+.ct-form .field textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.375rem 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem; /* 16px+: no iPhone zoom */
+  resize: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ct-form .field textarea { min-height: 40px; field-sizing: content; max-height: 8rem; }
+.ct-select { position: relative; }
+.ct-select select { padding-right: 1.75rem; cursor: pointer; }
+.ct-select::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 16px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.ct-form .field input:focus-visible,
+.ct-form .field select:focus-visible,
+.ct-form .field textarea:focus-visible {
+  outline: none;
+  border-bottom-width: 2.5px;
+  border-color: var(--ink);
+  margin-bottom: -1px;
+}
+.ct-form .field [aria-invalid="true"] { border-color: #b03a2e; }
+.ct-send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.25rem; }
+.ct-submit {
+  min-height: 44px;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: #141414;
+  color: #f4f4f4;
+  font: 700 0.875rem/1 var(--font);
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.ct-submit:hover { background: #333; }
+.ct-submit:active { transform: translateY(1px); }
+.ct-submit:focus-visible { outline: 2px solid #141414; outline-offset: 3px; }
+.ct-send .form-note:empty { display: none; }
+
+.ct-big {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.ct-big a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2.6vw, 2.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.ct-big a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+.ct-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  font-size: 0.875rem;
+}
+.ct-foot p { margin: 0; color: var(--ink); }
+.ct-foot .socials { margin: 0; gap: 0.25rem; }
+.ct-foot .socials a { background: none; width: 44px; height: 44px; }
+.ct-foot .socials a:hover { background: color-mix(in srgb, var(--ink) 8%, var(--paper)); color: var(--ink); }
+
+/* Touch screens: fields stay 44px tall for fingers. */
+@media (pointer: coarse) {
+  .ct-form .field input, .ct-form .field select, .ct-form .field textarea { min-height: 44px; }
+}
+@media (max-width: 700px) {
+  .ct-grid { grid-template-columns: 1fr; }
+  .ct-info { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .ct-info p:last-child { grid-column: 1 / -1; }
+  .ct-big { flex-direction: column; }
+  .ct-big a { font-size: clamp(1rem, 5.4vw, 2rem); overflow-wrap: normal; }
+}
+
+/* Dec 14 (Davis): "us" in "Contact us" = same crimson as "Us" in "About Us". */
+.ct-title .ct-us { color: #bc274a; }
+
+/* No yellow in Why Us (Dec 14, Davis): the "Strategy" chip and the "progress." boxes use the same
+   light-blue gradient as the "your idea" puzzle piece, ink text (about 13:1). Outline + hard shadow kept. */
+.why-chips li:nth-child(1) .why-chip { background: linear-gradient(135deg, #d4ecff, #7cc4fa); color: #141414; }
+.why-close mark,
+.wj-cap mark { background: linear-gradient(135deg, #d4ecff, #7cc4fa); color: #141414; }
+
+/* Puzzle text in sync (Dec 14, Davis): "your idea" and "our strategy" use the same size, weight
+   and line positions, each centred in its own piece (the pieces' bodies are the same size). */
+.wj-svg .wj-t, .wj-svg .wj-big { font-size: 34px; }   /* same size in both pieces; "strategy" sits clear of the (smaller) blue knob */
+
+/* Perf (Dec 14, Davis "very laggy"): looping decorations pause while their section is well off
+   screen (script.js adds .is-away; one screen of margin, so they are always running when seen).
+   The chip morph animates padding/border-radius, which re-lays out the page every frame. */
+.is-away .why-chip,
+.is-away .why-cat img,
+.is-away .marquee-track,
+.is-away .w-item,
+.is-away [class^="al-"] {
+  animation-play-state: paused;
+}
+
+/* Dec 16 (Davis): Clients is about HALF a screen tall, not a full one (exception to the
+   one-screen-per-section rule). Delete this block to go back to full screen. */
+.clients {
+  min-height: 50vh;
+  min-height: 50svh;
+  padding-block: clamp(1.25rem, 3vh, 2rem);
+}
+.clients-head { margin-bottom: clamp(1.25rem, 3.5vh, 2rem); }
+
+/* Clear gap between Clients and Why Us (Dec 16, Davis: "don't put Our Clients so close to Why Us").
+   Extra off-white space under the logo rows; Why Us's off-white to black fade starts after it. */
+.clients { padding-bottom: clamp(96px, 18vh, 170px); }
+
+/* ---------- Why Us -> logo (Dec 16, Davis: replaces the puzzle join) ----------
+   cam + lens O + vra lock into the Camovra logo (same drawing as the nav logo).
+   Colours come from the --logo-* variables, so on the black tail the letters are light
+   like the dark nav logo. Layout of .why-join (one screen, centred) is unchanged. */
+.wl-svg {
+  display: block;
+  width: min(86vw, 60rem, calc((100svh - var(--header-h, 84px)) * 0.55 * 4.87));
+  height: auto;
+  overflow: visible;
+}
+.wl-ring { fill: none; stroke: var(--logo-yellow, #f7d247); stroke-width: 10; opacity: 0; }
+
+/* ---------- Why Us: Them vs Us (Dec 19, Davis) ----------
+   The moving chips are gone (removed from index.html). WHY US? sits on the left, a two-column
+   "Them / Us" comparison on the right, no boxes, just one line down the middle. Closing line
+   underneath. Phone and tablet: stacked. Revert: restore backups/why-before-compare. */
+.why-vs {
+  border-collapse: collapse;
+  width: min(100%, 44rem);
+  font-size: clamp(0.82rem, 1.12vw, 1.12rem);
+  line-height: 1.3;
+  color: var(--fg, #141414);
+}
+.why-vs th,
+.why-vs td {
+  width: 50%;
+  padding: 0.62em 1.4em;
+  text-align: center;
+  vertical-align: middle;
+}
+.why-vs th {
+  padding-bottom: 0.5em;
+  font: 400 clamp(1.6rem, 2.8vw, 2.6rem)/1 "Anton", "Impact", "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.why-vs td:first-child { color: var(--muted, #4c4c4f); }
+.why-vs td:last-child { font-weight: 600; }
+.why-vs th:first-child { color: var(--muted, #4c4c4f); }
+.why-vs th:last-child { color: #2b3bd6; }   /* same electric blue as the "?" (logo yellow was too faint on off-white) */
+/* the one line down the middle */
+.why-vs th:last-child,
+.why-vs td:last-child { border-left: 2px solid color-mix(in srgb, var(--fg, #141414) 45%, transparent); }
+@media (min-width: 900px) {
+  .why-us .why-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 44rem);
+    grid-template-areas: "big vs" "close close";
+    align-items: center;
+    justify-content: center;
+    column-gap: clamp(5rem, 9vw, 10rem);
+    row-gap: clamp(2rem, 7vh, 4.5rem);
+  }
+  .why-us .why-poster { grid-area: big; font-size: min(22svh, 15vw); }
+  .why-us .why-vs { grid-area: vs; }
+  .why-us .why-close { grid-area: close; justify-self: center; }
+}
+@media (max-width: 899px) {
+  .why-us .why-stage { gap: clamp(1.4rem, 4vh, 2.6rem); }
+  .why-us .why-poster { font-size: min(13svh, 22vw); }
+  .why-vs th, .why-vs td { padding: 0.55em 0.9em; }
+}
+@media (max-width: 899px) and (max-height: 720px) {
+  .why-us .why-poster { font-size: min(10.5svh, 22vw); }
+  .why-us .why-stage { gap: 1.1rem; }
+}
+
+/* Dec 21 (Davis): "Don't just exist" in burgundy (the hero ink colour) and "NOTICE" in the dark pink
+   of the Works PREV/NEXT boxes. Delete this block to make them black again. */
+.hero .hero-overline { color: #55544a; font-weight: 800; }   /* Dec 22 (Davis "more bold"): 700 -> 800, the heaviest the font file has. Dec 21 (Davis): his swatch, dark olive grey (was dark pink #b0164e, burgundy #7a1424) */
+.hero .hero-lede-poster .lede-notice { color: #b0164e; margin: 0; }
+
+/* Dec 21 (Davis: "dont give a full page to the clients page"): Clients is only as tall as its
+   heading and logo rows, with modest space above and below. Delete this block for the half-screen version. */
+.clients {
+  min-height: 0;
+  padding-top: clamp(56px, 9vh, 96px);
+  padding-bottom: clamp(56px, 9vh, 96px);
+}
+
+/* Dec 22 (Davis): "Home" in the menu on every page except the hero. script.js puts .past-hero on
+   <html> when the next page takes over the screen. On desktop the hidden link keeps its place, so
+   nothing in the bar moves when it fades in; in the phone menu it is left out completely. */
+.nav-home { transition: opacity 380ms ease, visibility 380ms; }
+.js:not(.past-hero) .nav-home { opacity: 0; visibility: hidden; }
+@media (max-width: 720px) { .js:not(.past-hero) .nav-home { display: none; } }
+@media (prefers-reduced-motion: reduce) { .nav-home { transition: none; } }

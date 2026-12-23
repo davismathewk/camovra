@@ -1,0 +1,211 @@
+/* Services: "What we offer" poster (Dec 18, Davis, from his "behind the scene" reference).
+   Everything is black on the site's off-white except the heading, which is violet.
+   The grid is two columns: the photo's width on the left, the rest on the right.
+   Sizes come from --H (the screen height under the nav) so the whole page fits one screen. */
+.offer {
+  --H: calc(100svh - var(--header-h, 84px));
+  --of-ink: #111;
+  --violet: #6f2fd8;
+  --photo-w: min(21.7vw, calc(var(--H) * 0.3125));   /* photo keeps its own 2:3 shape */
+  --title: min(calc(var(--H) * 0.138), 9.9vw);   /* sized so the heading sits under the photo, not over it */
+  color: var(--of-ink);
+}
+/* The old Services rules make the section one centred screen (and works.css colours it black);
+   here it holds two screens, black on off-white. */
+#services.offer { display: block; min-height: 0; padding: 0; background: #f4f4f4; color: var(--of-ink); }
+.offer-page,
+.offer-deck {
+  box-sizing: border-box;
+  min-height: var(--H);
+  padding: clamp(18px, 5vh, 56px) var(--gutter-r) clamp(16px, 4vh, 44px) var(--gutter-l);
+}
+.offer-grid {
+  display: grid;
+  grid-template-columns: var(--photo-w) minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "photo .     brand"
+    "blurb title title"
+    "mail  phone phone";
+  column-gap: 0;
+  row-gap: 0;
+  width: 100%;
+  min-height: calc(var(--H) - clamp(18px, 5vh, 56px) - clamp(16px, 4vh, 44px));
+}
+
+/* Photo: full colour picture, sharp corners, top left. */
+.offer-photo {
+  grid-area: photo;
+  margin: 0;
+  width: var(--photo-w);
+  aspect-ratio: 2 / 3;
+  border-radius: 0;   /* sharp corners (Davis) */
+  overflow: hidden;
+  background: #ddd;
+}
+.offer-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;   /* full colour (Dec 19, Davis) */
+}
+
+/* Small uppercase text: brand, blurb, list, contact (same voice as the reference). */
+.offer-brand,
+.offer-blurb,
+.offer-mail,
+.offer-phone {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: clamp(13px, 1.05vw, 17px);
+  line-height: 1.2;
+  margin: 0;
+}
+.offer-brand { grid-area: brand; justify-self: end; align-self: start; padding-top: 0.6em; }
+
+/* The heading: huge, bold, lowercase, violet, three stacked words. It sits just below the
+   photo, pulled left under its corner by --pull. */
+#services .offer-title {
+  --pull: calc(var(--photo-w) * 0.17);
+  grid-area: title;
+  align-self: end;
+  justify-self: start;
+  position: relative;
+  z-index: 1;
+  margin: clamp(12px, 2.4vh, 24px) 0 0 calc(var(--pull) * -1);   /* clear gap under the photo (Davis: no overlap) */
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: var(--title);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  text-transform: lowercase;
+  color: var(--violet);
+}
+.offer-title .ow { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.offer-title .ow > span { display: inline-block; }
+
+.offer-blurb {
+  grid-area: blurb;
+  align-self: end;
+  max-width: 21ch;
+  margin-bottom: calc(var(--title) * 0.12);
+}
+
+/* Contact line at the bottom: phone under the blurb, email under the heading's left edge.
+   (.offer-mail = left slot, .offer-phone = right slot.) */
+.offer-mail { grid-area: mail; padding-top: clamp(10px, 2vh, 24px); }
+.offer-phone {
+  grid-area: phone;
+  padding-top: clamp(10px, 2vh, 24px);
+  margin-left: calc(var(--photo-w) * -0.17);
+}
+.offer-mail a,
+.offer-phone a { color: inherit; text-decoration: none; }
+.offer-mail a:hover,
+.offer-phone a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Entrance: when the page comes into view the three words rise in one after another.
+   offer.js adds .is-ready (start hidden) then .is-in. Without JS nothing is hidden. */
+.offer-page.is-ready .offer-title .ow > span { transform: translateY(105%); }
+.offer-page.is-ready .offer-photo { opacity: 0; transform: translateY(18px); }
+.offer-page.is-ready .offer-brand,
+.offer-page.is-ready .offer-blurb,
+.offer-page.is-ready .offer-mail,
+.offer-page.is-ready .offer-phone { opacity: 0; }
+.offer-page.is-in .offer-title .ow > span {
+  transform: none;
+  transition: transform 0.9s cubic-bezier(.2,.75,.2,1);
+}
+.offer-page.is-in .offer-title .ow:nth-child(2) > span { transition-delay: 0.09s; }
+.offer-page.is-in .offer-title .ow:nth-child(3) > span { transition-delay: 0.18s; }
+.offer-page.is-in .offer-photo { opacity: 1; transform: none; transition: opacity 0.7s ease, transform 0.9s cubic-bezier(.2,.75,.2,1); }
+.offer-page.is-in .offer-brand,
+.offer-page.is-in .offer-blurb,
+.offer-page.is-in .offer-mail,
+.offer-page.is-in .offer-phone { opacity: 1; transition: opacity 0.6s ease 0.35s; }
+@media (prefers-reduced-motion: reduce) {
+  .offer-page.is-ready * { transform: none !important; opacity: 1 !important; transition: none !important; }
+}
+
+/* Phones and narrow windows: one column. Photo, brand, heading, blurb, list, contact. */
+@media (max-width: 760px) {
+  .offer {
+    --photo-w: min(46.7vw, calc(var(--H) * 0.25));
+    --title: min(21vw, calc(var(--H) * 0.12));
+  }
+  .offer-grid {
+    grid-template-columns: var(--photo-w) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "photo brand"
+      "title title"
+      "blurb blurb"
+      "mail  phone";
+    row-gap: clamp(10px, 2.2vh, 20px);
+    align-content: center;
+  }
+  .offer-brand { justify-self: end; writing-mode: vertical-rl; transform: rotate(180deg); padding: 0; align-self: end; }
+  #services .offer-title { align-self: start; margin: clamp(14px, 3vh, 28px) 0 0 calc(var(--photo-w) * 0.45); }
+  .offer-blurb { max-width: 28ch; margin: 0; }
+  .offer-mail, .offer-phone { padding-top: 0; font-size: 12px; }
+  .offer-phone { margin-left: 0; justify-self: end; }
+}
+
+/* Older #services rules colour paragraphs; keep all of this page's text pure black. */
+#services.offer p:not(.offer-title),
+#services.offer .offer-mail a,
+#services.offer .offer-phone a { color: var(--of-ink); }
+
+/* ---------- Wall on the right (Dec 19, Davis: "make it like the previous one: random order, when
+   hovered the others move away and this one comes on top") ----------
+   The Dec 11 scattered wall (ul.sv-fan.is-wall: styles.css "Services WALL try-out", hover
+   "physics" + fold in modals.js) now sits on the right of this page, from just after the heading
+   (--deck-left, set by offer.js) to the right margin; its hover text (.sv-detail) sits under it.
+   Only placement and sizes are set here. Tablets/phones: the old swipe row, under the content. */
+.offer-page { position: relative; }
+#services.offer .sv-head-stack > .sv-head { color: #111 !important; }
+#services.offer .sv-head-stack > .sv-detail-text,
+#services.offer .sv-detail.is-on .sv-head-stack > .sv-detail-text { color: #111; }
+@media (min-width: 1001px) {
+  .offer-page .offer-wall {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: var(--deck-left, 50%);
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 5vh, 56px) var(--gutter-r) clamp(16px, 4vh, 44px) 0;
+  }
+  .offer-wall .sv-fan.is-wall {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  /* card spots in % of the wall (Social and Websites portrait, the rest landscape); later cards
+     sit on top, and no card covers another's title */
+  .offer-wall .sv-fan.is-wall .sv-item:nth-child(1) { left: 0;   top: 4%;  width: 30%; height: 60%; }   /* Social */
+  .offer-wall .sv-fan.is-wall .sv-item:nth-child(2) { left: 21%; top: 0;   width: 42%; height: 44%; }   /* Ads */
+  .offer-wall .sv-fan.is-wall .sv-item:nth-child(3) { left: 29%; top: 50%; width: 40%; height: 44%; }   /* Branding */
+  .offer-wall .sv-fan.is-wall .sv-item:nth-child(4) { left: 57%; top: 0;   width: 30%; height: 56%; }   /* Websites */
+  .offer-wall .sv-fan.is-wall .sv-item:nth-child(5) { left: 60%; top: 58%; width: 40%; height: 42%; }   /* SEO */
+
+  .offer-wall .sv-detail { flex: none; margin: clamp(12px, 3vh, 28px) 0 0; padding-top: 0; }
+  .offer-wall .sv-head { font-size: min(calc(var(--H) * 0.068), 3.3vw); line-height: 0.95; }
+  .offer-wall .sv-head-stack > .sv-detail-text { font-size: clamp(12px, 0.9vw, 15px); }
+
+  /* the brand line moves beside the photo's top, the right side is the cards now */
+  #services.offer p.offer-brand { grid-area: 1 / 2 / 2 / 3; justify-self: start; margin-left: clamp(14px, 1.6vw, 26px); padding-top: 0; }
+}
+@media (max-width: 1000px) {
+  .offer-page .offer-wall { padding-top: clamp(20px, 4vh, 36px); }
+}

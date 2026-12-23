@@ -1,0 +1,537 @@
+/* Camovra: Works page as two rows of playing videos (Dec 20, Davis's reference). Logic in
+   works-strip.js; switched on by STRIP = true in works.js (adds html.works-strip).
+   Remove the works-strip.css/js tags (or set STRIP = false) to go back. */
+
+/* the ball, and the middle player until a video is opened */
+html.works-strip .ws-scene { display: none; }
+html.works-strip .works:not(.is-open) .ws-main,
+html.works-strip .works:not(.is-open) .ws-nav,
+html.works-strip .works:not(.is-open) .ws-info { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+html.works-strip .works .ws-main,
+html.works-strip .works .ws-nav,
+html.works-strip .works .ws-info { z-index: 7; transition: opacity 300ms ease, visibility 0s linear 0s; }
+
+.wst { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.wst-row {
+  position: absolute;
+  left: 0; right: 0;
+  height: var(--wst-row, 300px);
+  overflow: hidden;
+  pointer-events: auto;
+  transition: transform 1000ms cubic-bezier(.2, .8, .2, 1), opacity 600ms ease;
+}
+.wst-row--top { top: var(--header-h, 84px); }
+.wst-row--bot { bottom: 0; }
+.wst-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: wst-left 90s linear infinite;
+  animation-play-state: paused;
+}
+.wst-row--top .wst-track { align-items: flex-start; }
+.wst-row--bot .wst-track { align-items: flex-end; animation-name: wst-right; }
+.works.wst-live .wst-track { animation-play-state: running; }
+.wst-row:hover .wst-track,
+.works.is-open .wst-track { animation-play-state: paused; }
+@keyframes wst-left  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+@keyframes wst-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+.wst-tile {
+  flex: none;
+  width: var(--wst-tw, 144px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1c1d20;
+  text-align: left;
+  cursor: pointer;
+}
+.wst-tile canvas { display: block; width: 100%; background: #ddd; transition: filter 250ms ease; }
+.wst-tile:hover canvas, .wst-tile:focus-visible canvas { filter: brightness(1.08) contrast(1.05); }
+.wst-tile:focus-visible { outline: 2px solid #1c1d20; outline-offset: -2px; }
+.wst-cap {
+  display: block;
+  height: 34px;
+  padding: 4px 8px 0;
+  font: 500 11px/1.3 "Archivo", system-ui, sans-serif;
+  overflow: hidden;
+}
+.wst-row--top .wst-cap { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 8px 5px; }
+.wst-cap b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wst-cap i { display: block; font-style: normal; color: rgb(28 29 32 / 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.wst-mid {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--header-h, 84px) + var(--H) / 2);
+  translate: 0 -50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  color: #1c1d20;
+  transition: opacity 600ms ease 300ms;
+}
+.wst-title { font: 800 clamp(16px, 1.5vw, 24px)/1 "Archivo", system-ui, sans-serif; letter-spacing: 0.28em; text-transform: uppercase; }
+.wst-side { font: 500 11px/1 "Archivo", system-ui, sans-serif; letter-spacing: 0.04em; color: rgb(28 29 32 / 0.55); }
+
+/* rows slide in from the edges after the orb bursts */
+.works.is-waiting .wst-row--top { transform: translateY(-110%); opacity: 0; }
+.works.is-waiting .wst-row--bot { transform: translateY(110%); opacity: 0; }
+.works.is-waiting .wst-mid { opacity: 0; transition-delay: 0s; }
+
+/* opened video: soft off-white veil over the rows, player + name + arrows on top */
+.wst-shade {
+  position: absolute; inset: 0; z-index: 6;
+  background: rgb(246 246 246 / 0.88);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden;
+  transition: opacity 300ms ease, visibility 0s linear 300ms;
+}
+.works.is-open .wst-shade { opacity: 1; visibility: visible; transition-delay: 0s; }
+.wst-close {
+  position: absolute; z-index: 8;
+  top: calc(var(--header-h, 84px) + 14px);
+  right: var(--gutter-r, 5vw);
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 1px solid rgb(28 29 32 / 0.3); border-radius: 50%;
+  background: #f6f6f6; color: #1c1d20; cursor: pointer;
+  opacity: 0; visibility: hidden;
+  transition: opacity 300ms ease, visibility 0s linear 300ms;
+}
+.wst-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.wst-close:hover { background: #1c1d20; color: #f6f6f6; }
+.works.is-open .wst-close { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+@media (max-width: 700px) {
+  .wst-side { display: none; }
+  .wst-cap { font-size: 10px; padding-left: 6px; padding-right: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wst-track { animation: none; }
+  .wst-row, .wst-mid { transition: none; }
+}
+
+/* Dec 20 (Davis: "for the second page only, lose the navigation bar; keep a lot of space in the
+   center, space to play one video; a default video must be playing"):
+   - the nav slides away while Works sits on screen (html.nav-over-works, set by works.js),
+     and comes back as soon as you scroll on
+   - the page is laid out on the full screen (no nav gap): short video rows at the top and
+     bottom, and the middle band shows the playing video (the first work) with its name on
+     the right, the title on the left and the arrows under it
+   - clicking a tile plays that video in the middle with sound; the overlay is no longer used */
+html.works-strip.nav-over-works .site-header {
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 450ms ease, opacity 300ms ease;
+}
+html.works-strip .works {
+  --header-h: 0px;
+  --H: 100svh;
+  --cy: 0.5;
+  --vh: calc(var(--H) * 0.46 - 70px);   /* video fits the middle band (rows take 27% each) with room for the arrows (was 0.52 with 24% rows) */
+}
+html.works-strip .works:not(.is-open) .ws-main,
+html.works-strip .works:not(.is-open) .ws-nav,
+html.works-strip .works:not(.is-open) .ws-info { opacity: 1 !important; visibility: visible; pointer-events: auto; }
+html.works-strip .works.is-waiting .ws-main,
+html.works-strip .works.is-waiting .ws-nav,
+html.works-strip .works.is-waiting .ws-info { opacity: 0 !important; }
+html.works-strip .ws-main {
+  top: calc(var(--H) * 0.5 - var(--vh) / 2 - 26px);
+  border-radius: 10px;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+html.works-strip .ws-nav { bottom: auto; top: calc(var(--H) * 0.5 + var(--vh) / 2 - 14px); }
+html.works-strip .ws-nav button { width: 34px; height: 34px; }
+html.works-strip .ws-info { top: calc(var(--H) * 0.5 - 26px); }
+html.works-strip .ws-info-co { font-size: clamp(1.3rem, 1.9vw, 2rem); }
+.wst-shade, .wst-close { display: none !important; }
+/* title on the left of the middle band, small hint under it */
+.wst-mid {
+  top: calc(var(--H) * 0.5 - 26px);
+  left: var(--gutter-l, 5vw);
+  right: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.wst-mid .wst-side:last-child { display: none; }
+.wst-mid .wst-title { order: -1; }
+@media (max-width: 700px) {
+  html.works-strip .works { --vh: calc(var(--H) * 0.6 - 90px); }
+  html.works-strip .ws-info { display: none; }
+  .wst-mid { display: none; }
+}
+
+/* Dec 20 (Davis: "remove this from top and bottom"): the name / kind captions on the video tiles
+   are hidden (the tiles still have them for screen readers via aria-label). */
+.wst-row .wst-cap { display: none; }   /* beats the top-row caption rule above */
+
+/* Dec 20 (Davis "make the size larger in the sides and narrow it in the middle"): LENS rows.
+   works-strip.js places and sizes every tile itself (wide + tall at the edges, narrow + short in
+   the middle), so the CSS drift is off. LENS = false in works-strip.js brings back the even rows. */
+.wst-lens .wst-track { animation: none; position: relative; width: 100%; }
+.wst-lens .wst-tile { position: absolute; left: 0; top: 0; }
+.wst-lens .wst-row--bot .wst-tile { top: auto; bottom: 0; justify-content: flex-end; }
+
+/* Dec 20 (Davis "more arc ... make the video in the center larger"): the middle tiles are now short,
+   so the middle video grows into the space (was H*0.46-70px, phone H*0.6-90px). */
+html.works-strip .works { --vh: calc(var(--H) * 0.66 - 70px); }
+@media (max-width: 700px) { html.works-strip .works { --vh: calc(var(--H) * 0.68 - 90px); } }
+
+/* Dec 21 (Davis "paint those shapes with contrasting colours and place client logos inside"):
+   LOGOS tiles in works-strip.js. Flat colour shape, the logo sits on a white rounded label in the
+   middle (the logos are full colour, so they stay readable on every fill). */
+.wst-tile--logo { position: absolute; cursor: default; }
+.wst-tile--logo .wst-logo {
+  position: absolute;
+  inset: 16% 14%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: clamp(6px, 0.8vw, 12px);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
+}
+.wst-tile--logo img { position: absolute; left: 11%; top: 13%; width: 78%; height: 74%; object-fit: contain; }   /* fits the label whatever the logo's shape */
+
+/* Dec 21 (Davis "instead of this white, bring something else that looks good with the whole page"):
+   the label behind each logo is a pale tint of its own tile colour mixed into the page's off-white,
+   flat (no shadow), so it reads as part of the tile. Delete this block for the white label. */
+.wst-tile--logo { background: var(--c); }
+.wst-tile--logo .wst-logo {
+  background: color-mix(in srgb, var(--c) 20%, #f6f6f6);
+  box-shadow: none;
+}
+
+/* Dec 21 (Davis "use some luxurious colours"): deep jewel tones (COLOURS in works-strip.js) with a soft
+   satin sheen, and an ivory label with a thin champagne-gold edge. Delete this block for flat tiles. */
+.wst-tile--logo {
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.16), transparent 60%),
+    linear-gradient(160deg, transparent 40%, rgb(0 0 0 / 0.22)),
+    var(--c);
+}
+.wst-tile--logo .wst-logo {
+  background: color-mix(in srgb, var(--c) 10%, #f7f1e6);
+  border: 1px solid rgb(201 169 106 / 0.75);
+}
+
+/* Dec 21 (Davis "remove that box inside, I just need the logo, make it visible"): no label, just the
+   logo in white (assets/clients/mono/, made from the colour logos) straight on the jewel colour,
+   with a soft shadow so it also reads on the gold tiles. Delete this block for the ivory label. */
+.wst-tile--logo .wst-logo { background: none; border: 0; box-shadow: none; inset: 14% 16%; }
+.wst-tile--logo img { left: 0; top: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.35)); }
+
+/* Dec 21 (Davis "keep the logos as they are, don't whiten them"): original colour logos, no shadow, no label. */
+.wst-tile--logo img { filter: none; }
+
+/* Dec 21 (Davis "avoid the shapes in the top, only bottom is enough"): top row hidden.
+   Delete this line to bring it back. */
+.wst-row--top { display: none; }
+
+/* Dec 21 (Davis "use these images instead"): POSTERS row (works-strip.js), his 9 posters whole. */
+.wst-tile--poster { position: absolute; cursor: default; overflow: hidden; background: #e8e8e8; }
+.wst-tile--poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Dec 21 (Davis: posters as a big fanned stack attached to the LEFT edge, like his reference):
+   .wsp built by works-strip.js (FAN). Desktop only: the bottom row and the small "Our Works" title
+   are hidden there; phones keep the bottom poster row. Card size: --fan-h. */
+.wsp { display: none; }
+@media (min-width: 701px) {
+  .works.has-fan .wst-row--bot, .works.has-fan .wst-mid { display: none; }
+  .works.has-fan .wsp {
+    --fan-h: min(46svh, 420px);
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .wsp-card {
+    position: absolute;
+    left: 0;
+    top: calc(var(--fan-top, 0px) + (var(--H, 100svh) - var(--fan-top, 0px)) * var(--y));
+    height: var(--fan-h);
+    aspect-ratio: 4 / 5;
+    translate: calc(var(--fan-h) * 0.8 * (var(--x) - 1)) -50%;
+    rotate: var(--r);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #e8e8e8;
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45);
+    pointer-events: auto;
+    transition: translate 450ms cubic-bezier(.2, .8, .2, 1), rotate 450ms cubic-bezier(.2, .8, .2, 1), opacity 500ms ease;
+    transition-delay: var(--d), var(--d), var(--d);
+  }
+  .wsp-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .wsp-card:hover { z-index: 5; translate: calc(var(--fan-h) * 0.8 * (var(--x) - 0.88)) -52%; rotate: 0deg; transition-delay: 0s; }
+  .works.is-waiting .wsp-card { translate: calc(var(--fan-h) * -1) -50%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .wsp-card { transition: none; } }
+
+/* Dec 21: Davis brought the nav back on Works, then said "remove the menu bar" again, so the
+   override was taken out (nav hides over Works, comes back on the next section). */
+
+/* Dec 21: posters were straightened (Davis "horizontal itself"), then he asked for a messy, randomly
+   tilted pile like his reference, so the straightening rule was removed. Tilts: FAN_CARDS r. */
+.wsp-card:hover { z-index: 20 !important; }
+
+/* Dec 21 (Davis "don't let it touch the top and bottom, keep some space"): smaller posters (40svh,
+   was 46svh) and the pile pulled in toward the middle (--fan-spread), so it keeps about 8% of the
+   screen free above and below. */
+@media (min-width: 701px) {
+  .works.has-fan .wsp { --fan-h: min(40svh, 380px); --fan-spread: 0.83; }
+  .wsp-card { top: calc(var(--H, 100svh) * (0.5 + (var(--y) - 0.5) * var(--fan-spread, 1))); }
+}
+
+/* Dec 21 (Davis "use just 4 images"): 4 bigger posters, no spread squeeze (layout in FAN_CARDS). */
+@media (min-width: 701px) {
+  .works.has-fan .wsp { --fan-h: min(42svh, 400px); --fan-spread: 1; }
+}
+
+/* Dec 21 (Davis "the bottom of the posters must touch the left side, make it horizontal like that"):
+   every poster is turned 90 degrees clockwise so its bottom edge sits against (and is cut by) the left
+   edge of the screen, fanning out to the right like his reference fans up from the bottom.
+   Centre x = poster length * (x - 0.5): x = share of the length that shows. */
+@media (min-width: 701px) {
+  .works.has-fan .wsp { --fan-h: min(42svh, 400px); }
+  .wsp-card {
+    translate: calc(var(--fan-h) * (var(--x) - 0.5) - var(--fan-h) * 0.4) -50%;
+    rotate: calc(90deg + var(--r));
+  }
+  .wsp-card:hover { translate: calc(var(--fan-h) * (var(--x) - 0.42) - var(--fan-h) * 0.4) -50%; rotate: 90deg; }
+  .works.is-waiting .wsp-card { translate: calc(var(--fan-h) * -1) -50%; }
+}
+
+/* Dec 21 (Davis "form it in a good semicircle"): the 4 posters fan out like a hand of cards. Every
+   poster's bottom edge meets at one pivot just left of the screen (vertical middle), and they spread
+   over a half circle (angles in FAN_CARDS r). Hover lifts a poster a little. --fan-pivot = how far
+   past the left edge the shared bottom point sits. */
+@media (min-width: 701px) {
+  .works.has-fan .wsp { --fan-h: min(36svh, 340px); --fan-pivot: calc(var(--fan-h) * -0.22); }
+  .wsp-card {
+    left: calc(var(--fan-pivot) - var(--fan-h) * 0.4);
+    top: calc(var(--H, 100svh) * 0.5 - var(--fan-h));
+    translate: 0 0;
+    transform-origin: 50% 100%;
+    rotate: calc(90deg + var(--r));
+    scale: 1;
+    transition: rotate 700ms cubic-bezier(.2, .8, .2, 1), scale 300ms ease, opacity 500ms ease;
+    transition-delay: var(--d), 0s, var(--d);
+  }
+  .wsp-card:hover { translate: 0 0; rotate: calc(90deg + var(--r)); scale: 1.06; }
+  .works.is-waiting .wsp-card { translate: 0 0; rotate: 90deg; opacity: 0; }
+}
+
+/* Dec 21: semicircle fan tuned so more of each poster shows (bigger, pivot nearer the edge, angles
+   -60/-20/20/60). */
+@media (min-width: 701px) {
+  .works.has-fan .wsp { --fan-h: min(38svh, 360px); --fan-pivot: calc(var(--fan-h) * -0.06); }
+}
+
+/* Dec 21 (Davis "bring the navigation menu in the top center, no need for the Camovra logo and
+   branding"): over the Works page the nav shows again, links only, centred at the top. Elsewhere the
+   nav is unchanged. Delete this block to hide the nav on Works again. */
+html.works-strip.nav-over-works .site-header { transform: none; opacity: 1; pointer-events: auto; }
+html.works-strip.nav-over-works .site-header .brand { display: none; }
+html.works-strip.nav-over-works .site-header .header-row { justify-content: center; }
+
+/* Dec 21 (Davis "not a perfect semicircle, just the feel, disordered" + "5 cards"): each poster gets
+   its own pivot nudge (--x sideways, --y up/down), size (--s) and uneven angle (FAN_CARDS). */
+@media (min-width: 701px) {
+  .wsp-card {
+    left: calc(var(--fan-pivot) + var(--fan-h) * var(--x) - var(--fan-h) * 0.4);
+    top: calc(var(--H, 100svh) * (0.5 + var(--y)) - var(--fan-h));
+    scale: var(--s, 1);
+  }
+  .wsp-card:hover { scale: calc(var(--s, 1) * 1.06); }
+}
+
+/* Dec 21 (Davis "like this but sideways, 6 cards, forget the semicircle"): replaces the semicircle.
+   Each poster lies sideways (turned 90 degrees, small tilt), its bottom cut by the left edge, centred
+   at its own height --y; --x = share of its length that shows. */
+@media (min-width: 701px) {
+  .works.has-fan .wsp { --fan-h: min(32svh, 300px); }
+  .wsp-card {
+    left: 0;
+    top: calc(var(--H, 100svh) * var(--y));
+    translate: calc(var(--fan-h) * (var(--x) - 0.5) - var(--fan-h) * 0.4) -50%;
+    transform-origin: 50% 50%;
+    rotate: calc(90deg + var(--r));
+    transition: translate 600ms cubic-bezier(.2, .8, .2, 1), rotate 600ms cubic-bezier(.2, .8, .2, 1), scale 300ms ease, opacity 500ms ease;
+    transition-delay: var(--d), var(--d), 0s, var(--d);
+  }
+  .wsp-card:hover { translate: calc(var(--fan-h) * (var(--x) - 0.38) - var(--fan-h) * 0.4) -50%; rotate: calc(90deg + var(--r)); scale: 1.04; }
+  .works.is-waiting .wsp-card { translate: calc(var(--fan-h) * -1.2) -50%; rotate: calc(90deg + var(--r)); opacity: 0; }
+}
+
+/* Dec 21 (Davis "remove this and write 'Works.' in big font size, dark pink full stop"): the client
+   name / place block (.ws-info) is hidden and a big "Works." sits on the right, centred on the video.
+   Delete this block to bring the client name back. */
+html.works-strip .works .ws-info { display: none !important; }
+.wst-word {
+  position: absolute;
+  z-index: 3;
+  right: var(--gutter-r, 5vw);
+  top: calc(var(--H, 100svh) * 0.5 - 26px);
+  translate: 0 -50%;
+  margin: 0;
+  font: 800 clamp(4rem, 9.5vw, 9.5rem)/0.9 "Archivo", system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  color: #1c1d20;
+  pointer-events: none;
+  transition: opacity 600ms ease 300ms;
+}
+.wst-word-dot { color: #b0164e; }
+.works.is-waiting .wst-word { opacity: 0; transition-delay: 0s; }
+@media (max-width: 700px) { .wst-word { display: none; } }
+
+/* Dec 21 (Davis "give it black background instead of yellow for this page"): the "Get in touch" nav
+   button is black with off-white text while the nav sits over Works; yellow everywhere else. */
+html.works-strip.nav-over-works .site-header .nav-contact,
+html.works-strip.nav-over-works .site-header .nav-contact:hover { background: #1c1d20 !important; color: #f6f6f6 !important; border-color: #1c1d20 !important; }
+
+/* Dec 21 (Davis "remove this completely"): no posters on Works at all (FAN = false in works-strip.js),
+   and the bottom poster row and small "Our Works" title stay hidden on every screen. */
+.works .wst-row--bot, .works .wst-mid { display: none !important; }
+
+/* Dec 21 (Davis "a semicircle with the videos, 2 faded on the left, 2 on the right, turns
+   anticlockwise on next"): ARC in works-strip.js. Each faded copy is placed (transform) from the middle
+   video's spot; the arc tiles sit behind the player, "Works." stays on top. */
+.wsa { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.wsa-tile {
+  position: absolute;
+  left: calc(50% - var(--mw) / 2);
+  top: calc(var(--H, 100svh) * 0.5 - var(--mh) / 2 - 26px);
+  width: var(--mw);
+  height: var(--mh);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ddd;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  transition: transform 700ms cubic-bezier(.16, 1, .3, 1), opacity 500ms ease;
+}
+.wsa-tile canvas { display: block; width: 100%; height: 100%; }
+.wsa-tile:hover { filter: brightness(1.05); }
+.wsa-tile:focus-visible { outline: 2px solid #1c1d20; outline-offset: 3px; }
+.works.is-waiting .wsa { opacity: 0; }
+.wsa { transition: opacity 600ms ease 200ms; }
+.wst-word { z-index: 6; }
+@media (prefers-reduced-motion: reduce) { .wsa-tile { transition: none; } }
+
+/* Dec 21 (Davis: "Works." comes in the empty left side): on the left gutter, up in the space above the
+   arc's left videos. */
+.wst-word { right: auto; left: var(--gutter-l, 5vw); top: calc(var(--H, 100svh) * 0.215); font-size: clamp(4rem, 8.5vw, 8.5rem); }
+
+/* Dec 21 (Davis "push it down: the centre video at the vertical bottom, 'Works.' in the vertical
+   centre"): the middle video (and the arc around it) sits low, its arrows just above the bottom edge;
+   the arc's sides run off the bottom. "Works." is centred vertically on the left. */
+html.works-strip .works { --main-top: calc(var(--H, 100svh) - var(--vh) - 74px); }
+html.works-strip .ws-main { top: var(--main-top); }
+html.works-strip .ws-nav { top: calc(var(--H, 100svh) - 62px); }
+.wsa-tile { top: var(--main-top); }
+.wst-word { top: calc(var(--H, 100svh) * 0.5); translate: 0 -50%; }
+
+/* Dec 21 (Davis "bring NEXT and PREVIOUS buttons to the left and right"): text buttons on the
+   page margins, level with the arrows under the video. Delete this block to remove them. */
+html.works-strip .wst-step {
+  position: absolute; z-index: 7;
+  top: calc(var(--H, 100svh) - 62px); height: 34px;
+  padding: 0 2px; border: 0; background: none; cursor: pointer;
+  font: 700 clamp(.78rem, .95vw, 1rem)/34px "Archivo", system-ui, sans-serif;
+  letter-spacing: .16em; text-transform: uppercase; color: #1c1d20;
+  display: flex; align-items: center; gap: .7em;
+  transition: color .2s, gap .25s, opacity .5s;
+}
+html.works-strip .wst-step--prev { left: var(--gutter-l); }
+html.works-strip .wst-step--next { right: var(--gutter-r); }
+html.works-strip .wst-step::before, html.works-strip .wst-step::after {
+  content: ""; width: 2.4em; height: 1.5px; background: currentColor;
+}
+html.works-strip .wst-step--prev::after, html.works-strip .wst-step--next::before { display: none; }
+html.works-strip .wst-step:hover { color: #b0164e; gap: 1em; }
+html.works-strip .wst-step:focus-visible { outline: 2px solid #b0164e; outline-offset: 4px; border-radius: 2px; }
+.works.is-waiting .wst-step { opacity: 0; }
+@media (max-width: 700px) {
+  html.works-strip .wst-step { font-size: .7rem; letter-spacing: .1em; gap: .45em; }
+  html.works-strip .wst-step::before, html.works-strip .wst-step::after { width: 1.2em; }
+}
+
+/* Dec 21 (Davis "NEXT and PREVIOUS more visible, in dark pink boxes, close to the video"):
+   solid dark pink boxes right beside the middle video, at its middle height. Overrides the edge text
+   buttons above; delete this block to send them back to the page edges. */
+html.works-strip .wst-step {
+  top: calc(var(--main-top) + var(--mh, 400px) / 2); translate: 0 -50%;
+  height: auto; padding: .85em 1.3em; border-radius: 6px;
+  background: #b0164e; color: #fff; line-height: 1;
+  box-shadow: 0 10px 24px -12px rgba(120, 10, 50, .55);
+}
+html.works-strip .wst-step::before, html.works-strip .wst-step::after { display: none; }
+html.works-strip .wst-step--prev { left: auto; right: calc(50% + var(--mw, 260px) / 2 + 18px); }
+html.works-strip .wst-step--next { right: auto; left: calc(50% + var(--mw, 260px) / 2 + 18px); }
+html.works-strip .wst-step:hover { background: #8e0f3e; color: #fff; }
+@media (max-width: 700px) {
+  /* phone: the video fills the width, so the boxes sit in the arrow row under it */
+  html.works-strip .wst-step { top: calc(var(--H, 100svh) - 62px + 17px); padding: .75em .9em; }
+  html.works-strip .wst-step--prev { right: auto; left: var(--gutter-l); }
+  html.works-strip .wst-step--next { left: auto; right: var(--gutter-r); }
+}
+
+/* Dec 21 (Davis): violet pen frame round the middle video (.wsf, drawn in works-strip.js).
+   Delete this block (and the JS) to remove it. */
+html.works-strip .wsf {
+  position: absolute; z-index: 6; pointer-events: none; overflow: visible;
+  left: calc(50% - var(--mw, 260px) / 2 - 26px);
+  top: calc(var(--main-top) - 26px);
+  fill: none; stroke: #6a4fe0; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity .5s;
+}
+.works.is-waiting .wsf { opacity: 0; }
+
+/* Dec 21: room for the pen frame. Boxes sit just outside the frame line; the arrow row moves 10px
+   down so it clears the frame's bottom line. */
+html.works-strip .wst-step--prev { right: calc(50% + var(--mw, 260px) / 2 + 34px); }
+html.works-strip .wst-step--next { left: calc(50% + var(--mw, 260px) / 2 + 34px); }
+html.works-strip .ws-nav { top: calc(var(--H, 100svh) - 52px); }
+@media (max-width: 700px) {
+  html.works-strip .wst-step { top: calc(var(--H, 100svh) - 52px + 17px); }
+  html.works-strip .wst-step--prev { right: auto; }
+  html.works-strip .wst-step--next { left: auto; }
+}
+@media (max-width: 700px) { html.works-strip .wsf .wsf-bl { display: none; } }   /* would touch PREVIOUS on phones */
+
+/* Dec 21 (Davis "remove that violet border around the video, no need"): pen frame off (the JS still
+   builds it; delete this rule to bring it back). Arrow row goes back to where it was. */
+html.works-strip .wsf { display: none; }
+html.works-strip .ws-nav { top: calc(var(--H, 100svh) - 62px); }
+@media (max-width: 700px) { html.works-strip .wst-step { top: calc(var(--H, 100svh) - 62px + 17px); } }
+
+/* Dec 21 (Davis "bring Works. a little higher, don't make it overlap with the videos"): centred in the
+   clear space between the nav and the "click for sound" note, above the faded videos. */
+html.works-strip .wst-word { top: calc(var(--main-top) / 2 + 24px); font-size: clamp(3.5rem, 7vw, 7rem); }
+
+/* Dec 21 (Davis "click for sound on the right, push Works. down without overlapping"): just above the
+   left faded video's top edge. */
+html.works-strip .wst-word { top: calc(var(--main-top) + 30px); }
+
+/* Dec 21 (Davis "remove this button and the violet writing, no longer needed"): the round arrows +
+   01/09 counter and the "swipe or use the arrows" / "swipe for more" pen note are gone. The arrows
+   stay in the page (hidden) because the PREVIOUS/NEXT boxes press them. Delete to bring them back. */
+html.works-strip .ws-nav { display: none !important; }
+html.works-strip .pen-note--swipe { display: none !important; }
+
+/* Dec 21 (Davis): the page after Works (poster wall) gets the same nav as Works: links centred at the
+   top, no logo, black "Get in touch". html.nav-centred is set by the last block of works-strip.js. */
+html.nav-centred .site-header .brand { display: none; }
+html.nav-centred .site-header .header-row { justify-content: center; }
+html.nav-centred .site-header .nav-contact,
+html.nav-centred .site-header .nav-contact:hover { background: #1c1d20 !important; color: #f6f6f6 !important; border-color: #1c1d20 !important; }

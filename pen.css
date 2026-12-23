@@ -1,0 +1,124 @@
+/* Violet pen notes (Dec 19, Davis). Script and the list of notes: pen.js.
+   Font: Caveat 500 (SIL Open Font License, assets/fonts/caveat-OFL.txt), self-hosted. */
+@font-face {
+  font-family: "Caveat Pen";
+  src: url("assets/fonts/caveat-latin-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --pen: #6a4fe0;              /* violet ink, a little bluer than the "what we offer" violet, like the reference */
+  --pen-w: 2.4px;              /* stroke width */
+  --pen-size: clamp(22px, 2.05vw, 34px);
+}
+
+/* ---- circles and underlines around existing words ---- */
+.pen-mark { position: relative; }
+.pen-mark.pen-split > .pen-shape { display: none; }
+.pen-shape {
+  position: absolute;
+  pointer-events: none;
+  max-width: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: var(--pen-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pen-mark--circle > .pen-shape { left: -0.5em; top: -0.3em; width: calc(100% + 1em); height: calc(100% + 0.62em); }
+.ct-us.pen-mark > .pen-shape { top: 92%; height: 0.16em; }
+.ct-us.pen-mark > .pen-shape path { stroke-width: calc(var(--pen-w) * 1.8); }
+.pen-mark--under > .pen-shape { left: -0.08em; width: calc(100% + 0.2em); top: calc(100% - 0.02em); height: 0.42em; }
+
+/* ---- nav: circle round the link of the page you are on (Dec 20, Davis) ---- */
+.pen-navring { left: -0.55em; top: -0.42em; width: calc(100% + 1.1em); height: calc(100% + 0.84em); z-index: 1; }
+.nav-contact > .pen-navring { left: -0.4em; top: -0.35em; width: calc(100% + 0.8em); height: calc(100% + 0.7em); }
+.pen-navring path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.2s ease; }
+.is-current > .pen-navring path,
+.pen-nav-works .nav-list a[href="#works"] > .pen-navring path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.6s cubic-bezier(.5,.05,.3,1) 0.05s; }
+.pen-still .pen-navring path { transition: none; }
+
+/* ---- handwritten notes with an arrow ---- */
+.pen-note {
+  position: absolute;
+  z-index: 8;                  /* above the section's art, below the sticky nav (z 60) */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  transform: translate(var(--ax, 0%), var(--ay, 0%));
+  font-family: "Caveat Pen", "Segoe Print", "Bradley Hand", cursive;
+  font-weight: 500;
+  font-size: var(--pen-size);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--pen);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.35s ease;
+}
+.pen-note[hidden] { display: none; }
+/* a soft off-white halo keeps the ink readable over the blurred Works cards */
+.works .pen-note { text-shadow: 0 0 5px rgba(244,244,244,.95), 0 0 12px rgba(244,244,244,.9); }
+.pen-note.is-gated { opacity: 0; }
+.pen-text { display: inline-block; transform: rotate(-3deg); padding: 0.05em 0.1em; }
+.pen-touch { display: none; }
+.pen-touch-ui .pen-mouse { display: none; }
+.pen-touch-ui .pen-touch { display: inline; }
+.pen-touch-ui .pen-mouse-only { display: none; }
+
+.pen-arrow {
+  flex: none;
+  max-width: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: var(--pen-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* arrow sizes and where they sit next to the words */
+.pen-arrow--squiggle .pen-arrow { width: 0.9em; height: 1.75em; margin-top: 0.5em; }
+.pen-arrow--curve .pen-arrow { width: 2.6em; height: 1.4em; margin-top: -0.9em; }
+.pen-arrow--back { flex-direction: row-reverse; }
+.pen-arrow--back .pen-arrow { width: 2.3em; height: 0.9em; margin-top: 0.1em; }
+.pen-arrow--right .pen-arrow { width: 2.6em; height: 0.85em; margin-top: 0.35em; }
+.pen-arrow--down .pen-arrow { width: 1.5em; height: 1.4em; margin-bottom: -0.9em; align-self: flex-end; }
+.pen-arrow--both { flex-direction: column; gap: 0.05em; }
+.pen-arrow--both .pen-arrow { width: 3.2em; height: 0.7em; }
+
+/* ---- writing in ---- */
+.pen-shape path, .pen-arrow path {
+  stroke-dasharray: var(--len, 1);   /* --len: set by pen.js on marks stretched wider than they were drawn */
+  stroke-dashoffset: var(--len, 1);
+}
+.pen-text { clip-path: inset(-20% 100% -20% -5%); }
+.is-drawn .pen-text {
+  clip-path: inset(-20% -5% -20% -5%);
+  transition: clip-path 0.75s cubic-bezier(.45, .05, .35, 1);
+}
+.is-drawn > .pen-shape path,
+.is-drawn > .pen-arrow path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s cubic-bezier(.5, .05, .3, 1);
+  transition-delay: calc(0.25s + var(--d, 0) * 0.32s);
+}
+.is-drawn > .pen-arrow path { transition-delay: calc(0.6s + var(--d, 0) * 0.22s); transition-duration: 0.5s; }
+.pen-arrow--back.is-drawn > .pen-arrow path,
+.pen-arrow--both.is-drawn > .pen-arrow path { transition-delay: calc(0.55s + var(--d, 0) * 0.2s); }
+
+/* reduced motion: the ink is simply there */
+.pen-still .pen-text { clip-path: none; transition: none; }
+.pen-still .pen-shape path, .pen-still .pen-arrow path { stroke-dashoffset: 0; transition: none; }
+
+@media (max-width: 700px) {
+  :root { --pen-size: 23px; --pen-w: 2.1px; }
+}
+
+/* Dec 21 (Davis "point it towards the video"): arrow that arcs over and dives down into the video. */
+.pen-arrow--dive .pen-arrow { width: 2.6em; height: 1.4em; align-self: flex-start; margin-top: 0.15em; margin-bottom: -1.2em; }
+.pen-arrow--divel { flex-direction: row-reverse; }
+.pen-arrow--divel .pen-arrow { width: 2.6em; height: 1.4em; align-self: flex-start; margin-top: 0.15em; margin-bottom: -1.2em; }

@@ -1,0 +1,109 @@
+/* Tagline page between the hero and Works (Dec 17, Davis). Black, text dead centre.
+   The animation is in tagline.js; tagline.js removes this layer when Works bursts in.
+   Colours: line text off-white, "advertisements" red sampled from Davis's screenshot. */
+.ws-tag {
+  position: absolute;
+  inset: 0;
+  z-index: 4;              /* over the Works page; the orb (also z 4, added later) sits on top */
+  display: grid;
+  place-items: center;
+  padding: 0 var(--gutter-r, 5vw) 0 var(--gutter-l, 5vw);
+  background: #000;
+  color: #f4f4f4;
+  text-align: center;
+  pointer-events: none;
+}
+.ws-tag-text {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: clamp(26px, 3.45vw, 72px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.ws-tag-l1, .ws-tag-l2 { display: block; text-wrap: balance; }
+.ws-tag-red { color: #c8434c; position: relative; white-space: nowrap; }
+.ws-tag-dot { color: #f4f4f4; }
+.ws-tag-word, .ws-tag-ch { display: inline-block; }
+.ws-tag-ch { position: relative; white-space: pre; }
+
+/* before it plays: line 1 waits, line 2's letters are hidden (their space is kept, so
+   line 1 never moves while line 2 is typed) */
+.ws-tag.is-ready .ws-tag-l1 .ws-tag-word { opacity: 0; }
+.ws-tag.is-ready .ws-tag-l2 .ws-tag-ch:not(.is-on) { visibility: hidden; }
+
+/* red stroke that sweeps under "advertisements" */
+.ws-tag-stroke {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.02em;
+  height: 0.09em;
+  border-radius: 0.05em;
+  background: #c8434c;
+  transform: scaleX(0);
+}
+
+/* three small sparks off the full stop */
+.ws-tag-sparks {
+  position: absolute;
+  left: 60%;
+  top: 72%;
+  width: 0;
+  height: 0;
+}
+.ws-tag-sparks i {
+  position: absolute;
+  left: 0;
+  top: -0.03em;
+  width: 0.32em;
+  height: 0.06em;
+  border-radius: 0.03em;
+  background: #f7d247;
+  opacity: 0;
+}
+.ws-tag-sparks i { transform-origin: -0.15em 50%; }
+
+/* typing caret */
+.ws-tag-caret {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.9em;
+  margin-left: 0.04em;
+  vertical-align: -0.1em;
+  background: #f7d247;
+  animation: ws-tag-blink 0.9s steps(1) infinite;
+}
+.ws-tag-caret.is-done { animation-duration: 0.5s; }
+@keyframes ws-tag-blink { 50% { opacity: 0; } }
+
+/* nav over the black page: light logo and links on a clear bar */
+html.tagline-on .site-header {
+  --paper: #000;
+  --bg: #000;
+  --fg: #f4f4f4;
+  --ink: #f4f4f4;
+  --muted: #b9b9b9;
+  --logo-ink: #f4f4f4;
+  color: #f4f4f4;
+  background: rgb(0 0 0 / 0) !important;
+}
+html.tagline-on .site-header::before { opacity: 0 !important; }
+
+@media (max-width: 720px) {
+  .ws-tag-text { font-size: 6.3vw; line-height: 1.18; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-tag { display: none; }
+}
+
+/* Dec 20 (Davis: "remove this scroll bar in the loading page for the second page"): while the
+   black tagline page is on screen (html.tagline-on, set by tagline.js) the browser scrollbar is
+   painted black on black, so it disappears. It is coloured instead of switched off so the page
+   doesn't jump sideways when it comes back. Backup: backups/tagline-before-no-scrollbar. */
+html.tagline-on {
+  color-scheme: dark;
+  scrollbar-color: #000 #000;
+  background: #000;
+}

@@ -1,0 +1,46 @@
+/* Black from "Why Us" to the end of the page (Dec 16, Davis). Colours come from tail-dark.js
+   (--tail-bg / --tail-fg / --tail-ink / --tail-muted fade with the scroll). Off-white above Why Us.
+   To remove: delete tail-dark.css + tail-dark.js and their two tags in index.html.
+   Backup of index.html before: backups/before-black-from-why. */
+#why, #clients, #team, #about, #statement, #contact, .site-footer, .bulb-fly {
+  --paper: var(--tail-bg, #f4f4f4);
+  --bg: var(--tail-bg, #f4f4f4);
+  --fg: var(--tail-fg, #1c1d20);
+  --ink: var(--tail-fg, #1c1d20);
+  --muted: var(--tail-muted, #4c4c4f);
+  --logo-ink: var(--tail-fg, #221f1e);
+}
+#why, #clients, #team, #about, #statement, #contact, .site-footer {
+  background: var(--tail-bg, #f4f4f4);
+  color: var(--tail-fg, #1c1d20);
+}
+html.tail-on body { background: var(--tail-bg, #f4f4f4); }
+
+/* Why Us: the big black words, chip borders/shadows and the dark puzzle piece turn light */
+#why .why-big, #why .why-close { color: var(--tail-ink, #141414); }
+#why .why-chip { border-color: var(--tail-ink, #141414); box-shadow: 0.14em 0.14em 0 var(--tail-ink, #141414); }
+#why .wj-face-r { fill: var(--tail-ink, #141414); }
+#why .wj-r .wj-t { fill: var(--tail-bg, #fff); }
+#why .wj-cap { color: var(--tail-fg, #1c1d20); }
+
+/* Contact: black Submit button flips to light */
+#contact .ct-submit { background: var(--tail-ink, #141414); color: var(--tail-bg, #f4f4f4); }
+#contact .ct-submit:hover { background: color-mix(in srgb, var(--tail-ink, #141414) 80%, var(--tail-bg, #f4f4f4)); }
+
+/* Footer tagline: deep gold on off-white, logo yellow on black */
+.site-footer .footer-tagline { color: color-mix(in srgb, #f7d247 calc(var(--tail-dark, 0) * 100%), #7a5f00); }
+
+/* Nav goes black once Why Us reaches it (same look as the old black nav), fading in. */
+/* Colours follow the scroll fade, so going into Contact the nav fades back to off-white too. */
+html.tail-nav .site-header {
+  --paper: var(--tail-bg, #000);
+  --bg: var(--tail-bg, #000);
+  --fg: var(--tail-fg, #f4f4f4);
+  --ink: var(--tail-fg, #f4f4f4);
+  --muted: var(--tail-muted, #b9b9b9);
+  --logo-ink: var(--tail-fg, #f4f4f4);
+  background-color: var(--tail-bg, #000);
+  color: var(--tail-fg, #f4f4f4);
+}
+html.tail-nav .site-header::after { background: linear-gradient(to bottom, var(--tail-bg, #000), transparent); }
+html.tail-nav { scrollbar-color: #3a3a3a var(--tail-bg, #000); background: var(--tail-bg, #000); }

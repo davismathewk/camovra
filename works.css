@@ -1,634 +1,838 @@
-/* Camovra: Works section
-   A 3D ring of vertical video cards (drag, swipe, arrows) and a full-screen player.
-   Uses the palette tokens from styles.css. Per-frame motion only writes
-   transform and opacity, set by works.js. */
+/* Camovra: Works section, "showcase" (Dec 16, Davis)
+   Black page, one video playing in the middle, all works on a turning 3D sphere around it, huge orange
+   two-line heading bottom left. Logic in works.js. Old ring: backups/works-before-showcase/ */
 
 .works {
+  /* --H = the screen under the sticky nav. Everything is sized from it so the section
+     always fits one screen. --cy = where the video's centre sits (share of --H). */
+  --H: calc(100svh - var(--header-h, 84px));
+  --cy: 0.5;
+  --vh: min(calc(var(--H) * 0.7), 640px);   /* video height (9:16) */
+  --orange: #ff6b2c;
   position: relative;
-  padding-block: clamp(4rem, 9vw, 7.5rem);
+  z-index: 2;
+  height: 100vh;
+  height: 100svh;
+  overflow-x: clip;     /* sideways: cut at the screen edge */
+  overflow-y: visible;  /* downwards: the bottom of the sphere hangs into the black space below */
+  background: #000;
+  color: #f4f4f4;
+  isolation: isolate;
 }
 
-.works-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  grid-template-areas:
-    "eyebrow eyebrow"
-    "title   intro";
-  align-items: end;
-  gap: 1rem clamp(2rem, 5vw, 5rem);
-  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.works-intro {
-  grid-area: intro;
-  margin: 0;
-  max-width: 38ch;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-  line-height: 1.55;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-
-.works-intro p {
-  margin: 0;
-}
-
-/* "Drag to spin · click to watch": plain text, no pill (Davis, 2026-12-04). */
-.works-intro .works-hint {
-  display: inline-block;
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-/* ---------- Ring ---------- */
-
-.works-stage {
-  --card-w: clamp(168px, 20vw, 264px);
-  position: relative;
-  height: calc(var(--card-w) * 16 / 9 + 3rem);
-  perspective: 1400px;
-  perspective-origin: 50% 45%;
-  touch-action: pan-y; /* vertical swipes keep scrolling the page */
-  overscroll-behavior-x: contain; /* a sideways swipe here never means "go back a page" */
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: grab;
-}
-
-.works-stage.is-dragging {
-  cursor: grabbing;
-}
-
-.works-track {
+/* ---------- 3D sphere of cards (positions written by works.js every frame) ---------- */
+.ws-scene {
   position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  transform-style: preserve-3d;
-  pointer-events: none; /* cards set further back in 3D sit "behind" this layer; let clicks through to them */
+  top: 0;   /* runs up behind the see-through nav (Dec 16, Davis) */
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--gap-h, 42svh));   /* reaches into the black space below */
+  perspective: 1400px;   /* works.js sets it from the sphere size */
+  perspective-origin: 50% calc(var(--header-h, 84px) + var(--H) * var(--cy));
+  /* Soft edges (Dec 16, Davis: no hard cut): the sphere fades out at the very top of the
+     screen (behind the nav) and toward the bottom of the page instead of being sliced off. */
+  /* only the very top fades (behind the nav); the bottom of the ball is now on screen */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 96%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
-.works-card {
+.ws-world {
   position: absolute;
-  top: 1.5rem;
   left: 50%;
-  width: var(--card-w);
-  aspect-ratio: 9 / 16;
-  margin-left: calc(var(--card-w) / -2);
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--cloud) 22%, transparent);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--cloud) 6%, var(--graphite));
-  color: var(--fg);
-  font: inherit;
-  text-align: left;
-  overflow: hidden;
-  cursor: inherit;
-  backface-visibility: hidden;
-  pointer-events: auto;
-  will-change: transform, opacity;
-  -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+  top: calc(var(--header-h, 84px) + var(--H) * var(--cy));
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
 }
 
-/* Before JS places them, stack cards so nothing flashes in a pile. */
-.works:not(.is-ready) .works-card:not(:first-child) {
-  opacity: 0;
-}
-
-.works-card:focus-visible {
-  outline: 3px solid var(--brand);
-  outline-offset: 4px;
-}
-
-.works-card-media,
-.works-card-ph,
-.works-card-img,
-.works-card-video {
+.ws-float {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: var(--card, 80px);
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1a1a1a;
+  cursor: pointer;
+  will-change: transform, filter, opacity;
+}
+
+.ws-float canvas {
+  display: block;
   width: 100%;
   height: 100%;
-}
-
-/* Placeholder: graphite with a yellow quarter-circle tab and a big number. */
-.works-card-ph {
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at 100% 0, var(--brand) 0 22%, transparent 22.5%),
-    linear-gradient(160deg, color-mix(in srgb, var(--cloud) 10%, var(--graphite)), var(--graphite) 70%);
-}
-
-.works-card-num {
-  font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
-  font-weight: 800;
-  font-stretch: 115%;
-  font-variation-settings: "wdth" 115;
-  letter-spacing: -0.03em;
-  color: color-mix(in srgb, var(--cloud) 18%, transparent);
-}
-
-.works-card-img,
-.works-card-video {
   object-fit: cover;
   pointer-events: none;
 }
 
-.works-card-video {
-  opacity: 0;
-  transition: opacity 400ms ease;
+.ws-float:hover {
+  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline-offset: 2px;
 }
 
-.works-card-video.is-on {
-  opacity: 1;
+/* the card of the video that is playing gets a thin orange edge */
+.ws-float.is-current {
+  box-shadow: inset 0 0 0 2px var(--orange);
 }
 
-/* Caption: category + title, bottom-left, over a soft shade for legibility. */
-.works-card-cap {
+/* ---------- The video in the middle (only the video, 9:16) ---------- */
+.ws-main {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  gap: 0.125rem;
-  padding: 3.5rem 1rem 1rem;
-  background: linear-gradient(to top, rgb(20 21 23 / 0.92), rgb(20 21 23 / 0));
-}
-
-.works-card-cat {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-.works-card-cat:empty {
-  display: none;
-}
-
-.works-card-title {
-  font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.0625rem);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--cloud);
-}
-
-/* Play badge: only on the front card. */
-.works-card-play {
-  position: absolute;
-  top: 0.875rem;
-  left: 0.875rem;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--brand);
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-
-.works-card-play svg {
-  width: 18px;
-  height: 18px;
-  fill: var(--on-brand);
-}
-
-.works-card.is-front .works-card-play {
-  opacity: 1;
-  transform: none;
-}
-
-/* ---------- Controls under the ring ---------- */
-
-.works-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  margin-top: 1rem;
-}
-
-.works-arrow,
-.player-arrow,
-.player-close {
-  display: inline-grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--cloud) 35%, transparent);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--fg);
+  z-index: 2;
+  top: calc(var(--header-h, 84px) + var(--H) * var(--cy) - var(--vh) / 2);
+  left: calc(50% - var(--vh) * 9 / 32);
+  width: calc(var(--vh) * 9 / 16);
+  height: var(--vh);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #111;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  box-shadow: 0 40px 100px -20px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
-.works-arrow svg,
-.player-arrow svg,
-.player-close svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-@media (hover: hover) {
-  .works-arrow:hover,
-  .player-arrow:hover,
-  .player-close:hover {
-    background: var(--brand);
-    border-color: var(--brand);
-    color: var(--on-brand);
-  }
-}
-
-.works-count,
-.player-count {
-  min-width: 5.5ch;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  color: var(--muted);
-}
-
-.works.is-single .works-controls,
-.works.is-single .works-hint {
-  display: none;
-}
-
-.works-empty {
-  display: none;
-  margin: 0;
-  color: var(--muted);
-}
-
-.works.is-empty .works-empty {
+.ws-main video {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.works.is-empty .works-stage,
-.works.is-empty .works-controls,
-.works.is-empty .works-hint {
-  display: none;
-}
+/* No play button (Dec 16, Davis): click the video for sound. Keyboard focus ring only. */
+.ws-main:focus-visible { outline: 2px solid #f4f4f4; outline-offset: 4px; }
 
-/* ---------- Pop-out player ----------
-   No overlay or new window: the clicked card lifts out of the ring into
-   .works-pop, which sits over the ring on the page itself. works.js animates
-   the lift (transform only); the ring and its words fade back while it plays. */
-
-.works-play {
-  position: relative;
-}
-
-.works-stage,
-.works-controls,
-.works-head {
-  transition: opacity 450ms ease;
-}
-
-/* Light touch: the ring and words stay readable on both sides of the video. */
-.works.is-popped .works-stage {
-  opacity: 0.55;
-}
-
-.works.is-popped .works-head {
-  opacity: 0.75;
-}
-
-.works.is-popped .works-controls {
-  opacity: 0;
-}
-
-.works.is-popped .works-stage,
-.works.is-popped .works-controls {
+/* ---------- Heading: huge, orange, two lines, bottom left ---------- */
+.ws-title {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter-l, 4.8vw);
+  bottom: calc(var(--H) * 0.03);
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-size: min(24vw, calc(var(--H) * 0.19));
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  color: var(--orange);
   pointer-events: none;
 }
 
-/* The card that flew out leaves an empty slot in the ring until it returns. */
-.works-card.is-lifted {
+.ws-title span { display: block; }
+
+/* ---------- Prev / count / next, bottom right ---------- */
+.ws-nav {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--H) * 0.05);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: rgb(244 244 244 / 0.75);
+}
+
+.ws-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(244 244 244 / 0.35);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);   /* stays readable over the cards behind */
+  color: #f4f4f4;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.ws-nav button:hover { background: #f4f4f4; color: #000; }
+.ws-nav button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.ws-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Phone ---------- */
+@media (max-width: 700px) {
+  .works {
+    --cy: 0.38;
+    --vh: min(calc(var(--H) * 0.44), calc(56vw * 16 / 9));
+  }
+  .ws-title { bottom: calc(var(--H) * 0.13); }
+  .ws-nav { bottom: calc(var(--H) * 0.03); }
+}
+
+
+/* ---------- Hero stays still while the black Works sheet slides up over it ----------
+   (kept from the Dec 11 Works). works.js hides the hero once the sheet covers it. */
+main > .hero.hero {
+  position: sticky;
+  top: var(--header-h, 0px);
+  z-index: 0;
+}
+
+@media (min-width: 861px) {
+  main > .hero.hero {
+    top: min(0px, calc(100svh - 54.1vw));
+  }
+}
+
+html.hero-covered .hero {
   visibility: hidden;
 }
 
-.works-pop {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;      /* a pop-out taller than the ring spills evenly above and below */
-  justify-content: center;
-  pointer-events: none;     /* clicks around the player reach the section, which closes it */
-}
-
-.works-pop[hidden] {
+/* Old animated line backdrop stays hidden (Dec 11, "remove all the art"). */
+.site-art {
   display: none;
 }
 
-/* Video centred on the page; a slim caption bar sits under it. */
-.works-pop-inner {
-  --vid-h: min(66vh, 600px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  pointer-events: auto;
+/* Nav turns black over the Works page so it blends in (Dec 16, Davis); works.js adds
+   html.nav-dark only while the nav sits over this section. Colours come from the
+   palette variables, so the logo, links, menu button and phone menu all follow. */
+html.nav-dark .site-header {
+  --paper: #000;
+  --bg: #000;
+  --fg: #f4f4f4;
+  --ink: #f4f4f4;
+  --muted: #b9b9b9;
+  --logo-ink: #f4f4f4;
+  background: #000;
+  color: #f4f4f4;
 }
 
-.player-media {
+/* Dec 16 (Davis): no light edges around the black page.
+   1. Jumping to #works (nav link) lands with the section's top at the very top of the screen
+      (the page-wide scroll-padding would otherwise leave Services peeking in at the bottom).
+   2. While on this page the browser scrollbar turns dark, so no light strip on the right. */
+#works {
+  scroll-margin-top: calc(-1 * var(--header-h, 84px));
+}
+
+html.nav-dark {
+  color-scheme: dark;
+  scrollbar-color: #3a3a3a #000;
+  background: #000;
+}
+
+/* Services ("What we offer", the third page) is black too (Dec 16, Davis), so it carries on
+   from Works with no seam. Only colours change: background, and the big words + the one-line
+   description under the cards turn light. Lives here, next to the Works black. */
+#services {
+  --paper: #000;
+  --bg: #000;
+  --fg: #f4f4f4;
+  --ink: #f4f4f4;
+  --muted: #b9b9b9;
+  background: #000;
+  color: #f4f4f4;
+}
+
+#services .sv-head-stack > .sv-head { color: #f4f4f4 !important; }
+#services .sv-head-stack > .sv-detail-text,
+#services .sv-detail.is-on .sv-head-stack > .sv-detail-text { color: #cfcfcf; }
+
+/* Black breathing space between Works and Services (Dec 16, Davis): Works scrolls about
+   half way up before the Services cards come in. Height = the gap. */
+.works-gap {
   position: relative;
-  flex: none;
-  height: var(--vid-h);
-  aspect-ratio: var(--ratio, 9 / 16);
-  max-width: calc(100vw - 32px);
-  border-radius: 18px;
-  overflow: hidden;
-  background: #000;
-  box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.85);
-  transform-origin: 0 0;
-  will-change: transform;
-}
-
-/* The whole video is a "tap to put it back" surface. */
-.player-media {
-  cursor: pointer;
-}
-
-.player-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  z-index: 1;   /* under Works, so the bottom of the sphere shows over it */
+  height: 42vh;
+  height: 42svh;   /* 60svh was too much, 30svh too little (Davis, Dec 16) */
   background: #000;
 }
 
-.player-missing {
+/* Over Works the nav is see-through (Dec 16, Davis): the sphere continues up behind the
+   logo and links; a soft dark wash at the top keeps the links readable. */
+html.nav-over-works .site-header {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0));
+}
+
+/* Spotlight background (Dec 16, Davis's reference image), rebuilt in CSS so it fits any
+   screen: a bright light streak just under the nav, a soft grey cone of light falling from
+   it, a faint glow on the "floor", fading to pure black at the bottom (so the black space
+   and Services below join with no seam). To go back to plain black: delete this block. */
+.works {
+  --spot-y: calc(var(--header-h, 84px) + 6px);
+  background:
+    /* light streak removed (Dec 16, Davis); the cone of light stays */
+    radial-gradient(ellipse 60% 85% at 50% var(--spot-y), rgb(125 125 125 / 0.75) 0%, rgb(80 80 80 / 0.5) 28%, rgb(40 40 40 / 0.3) 55%, rgb(0 0 0 / 0) 85%),
+    radial-gradient(ellipse 42% 7% at 50% 90%, rgb(90 90 90 / 0.45) 0%, rgb(0 0 0 / 0) 100%),
+    #000;
+}
+
+/* the nav's dark wash is lighter here so it doesn't hide the light streak */
+html.nav-over-works .site-header {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0));
+}
+
+/* Burst intro (Dec 16): before it starts only the background shows; the heading and the
+   arrows come in just after the cards burst out (works.js adds/removes .is-waiting). */
+.works.is-waiting .ws-main { opacity: 0; }
+.ws-title, .ws-nav { transition: opacity 700ms ease 900ms, transform 900ms cubic-bezier(.2,.8,.2,1) 900ms; }
+.works.is-waiting .ws-title { opacity: 0; transform: translateY(40px); }
+.works.is-waiting .ws-nav { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ws-title, .ws-nav { transition: none; }
+}
+
+/* Moving smoke (Dec 16, Davis's reference): two seamless smoke textures
+   (assets/smoke-a.webp, smoke-b.webp, 1024px tiles made for this) drift slowly in opposite
+   directions and lighten the background a little (screen blend). Each layer moves exactly
+   one tile per loop, so the loop has no jump. Fades out toward the bottom so the black
+   space and Services below still join with no seam. Paused off screen. */
+.ws-smoke {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  background-color: color-mix(in srgb, var(--cloud) 6%, var(--graphite));
-  background-size: cover;
-  background-position: center;
-  text-align: center;
-}
-
-.player-missing[hidden] {
-  display: none;
-}
-
-.player-missing p {
-  margin: 0;
-  padding: 0.75rem 1.125rem;
-  border-radius: 999px;
-  background: rgb(20 21 23 / 0.85);
-  font-weight: 700;
-  color: var(--cloud);
-}
-
-
-/* Caption bar fades up under the video once it has landed. */
-.player-info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem 0.875rem;
-  max-width: min(48rem, calc(100vw - 32px));
-  padding: 0.5rem 0.5rem 0.5rem 1.125rem;
-  border-radius: 999px;
-  background: rgb(20 21 23 / 0.88);
-  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.7);
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: opacity 240ms ease, transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.works-pop.is-open .player-info {
-  opacity: 1;
-  transform: none;
-  transition-delay: 300ms;
-}
-
-.player-info-text {
-  display: grid;
-  gap: 0.125rem;
-  min-width: 0;
-  text-align: left;
-}
-
-.player-cat {
-  margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-.player-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--fg);
-}
-
-/* Tagline and description are kept in the markup for screen readers and later use,
-   but the slim bar shows only the essentials. */
-.player-tagline,
-.player-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
 }
 
-.player-tagline[hidden],
-.player-text[hidden],
-.player-cat[hidden] {
-  display: none;
+.ws-smoke i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% + var(--tile));
+  height: calc(100% + var(--tile));
+  background: var(--img) 0 0 / var(--tile) var(--tile) repeat;
+  mix-blend-mode: screen;
+  filter: blur(5px);   /* softens the texture into smoke (rasterised once, then only moved) */
+  will-change: transform;
+  animation-play-state: paused;
 }
 
-.player-cta.btn {
-  min-height: 40px;
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  font-size: 0.9375rem;
+.ws-smoke i:first-child {
+  --tile: 1400px;
+  --img: url("assets/smoke-a.webp");
+  opacity: 0.2;
+  animation: ws-smoke-a 160s linear infinite;
 }
 
-.player-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
+.ws-smoke i:last-child {
+  --tile: 900px;
+  --img: url("assets/smoke-b.webp");
+  opacity: 0.12;
+  transform: translate3d(-900px, 0, 0);
+  animation: ws-smoke-b 110s linear infinite, ws-smoke-breathe 13s ease-in-out infinite alternate;
 }
 
-.player-nav .player-arrow {
-  width: 40px;
-  height: 40px;
+.works.is-live .ws-smoke i { animation-play-state: running; }
+
+@keyframes ws-smoke-a {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-1400px, -1400px, 0); }
 }
 
-/* A thin rule between the arrows and the close button, so close reads as its own action. */
-.player-sep {
-  width: 1px;
-  height: 24px;
-  margin-inline: 0.25rem;
-  background: color-mix(in srgb, var(--cloud) 25%, transparent);
+@keyframes ws-smoke-b {
+  from { transform: translate3d(-900px, 0, 0); }
+  to   { transform: translate3d(0, -900px, 0); }
 }
 
-.player-nav .player-count {
-  min-width: 4.5ch;
-  font-size: 0.75rem;
-}
-
-.works.is-single .player-prev,
-.works.is-single .player-next,
-.works.is-single .player-count,
-.works.is-single .player-sep {
-  display: none;
-}
-
-.player-arrow:focus-visible,
-.player-close:focus-visible,
-.works-arrow:focus-visible {
-  outline: 3px solid var(--brand);
-  outline-offset: 3px;
-}
-
-/* Landscape videos: words go under the video. */
-.works-pop-inner.is-landscape {
-  --vid-h: auto;
-  flex-direction: column;
-}
-
-.works-pop-inner.is-landscape .player-media {
-  width: min(92vw, 960px);
-  height: auto;
-}
-
-/* ---------- Responsive ---------- */
-
-@media (max-width: 860px) {
-  .works-head {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "eyebrow"
-      "title"
-      "intro";
-  }
-}
-
-@media (max-width: 560px) {
-  .works-stage {
-    --card-w: min(58vw, 220px);
-  }
-
-  .works-pop-inner {
-    --vid-h: min(58vh, 480px);
-  }
-
-  .player-info {
-    border-radius: 18px;
-    padding: 0.625rem 0.75rem;
-  }
+@keyframes ws-smoke-breathe {
+  from { opacity: 0.07; }
+  to   { opacity: 0.17; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .works-card-play,
-  .works-card-video,
-  .works-stage,
-  .works-controls,
-  .works-head,
-  .player-info,
-  .works-arrow,
-  .player-arrow,
-  .player-close {
-    transition: none;
-  }
-
-  .player-info {
-    transform: none;
-  }
+  .ws-smoke i { animation: none; }
 }
 
-/* ---------- Tap the video to pause / play ----------
-   A round icon in the middle of the video: it flashes on each tap, and a faint
-   play arrow stays while the video is paused. */
-.player-media .player-flash {
+/* The small Camovra sphere the cards burst out of (Dec 16, Davis). Built from gradients:
+   a dark glossy ball with a soft top-left highlight, a dark lower rim and a faint glow, so it
+   reads as 3D. The logo turns slowly on its face like it sits on a spinning ball. */
+.ws-orb {
   position: absolute;
-  top: 50%;
+  z-index: 4;
   left: 50%;
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
+  top: calc(var(--header-h, 84px) + var(--H) * var(--cy));
+  width: calc(var(--vh) * 0.42);
+  aspect-ratio: 1;
+  margin: calc(var(--vh) * -0.21) 0 0 calc(var(--vh) * -0.21);
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: rgb(20 21 23 / 0.6);
-  color: var(--cloud);
-  opacity: 0;
-  transform: scale(0.85);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.12) 16%, rgb(255 255 255 / 0) 34%),
+    radial-gradient(circle at 50% 120%, rgb(247 210 71 / 0.28) 0%, rgb(247 210 71 / 0) 45%),
+    radial-gradient(circle at 45% 40%, #3a3a3a 0%, #161616 48%, #050505 78%);
+  box-shadow:
+    inset -14px -22px 46px rgb(0 0 0 / 0.85),
+    inset 10px 12px 30px rgb(255 255 255 / 0.1),
+    0 0 70px rgb(255 255 255 / 0.12),
+    0 40px 90px -20px rgb(0 0 0 / 0.95);
+  perspective: 600px;
   pointer-events: none;
 }
 
-.player-flash svg {
-  grid-area: 1 / 1;
-  width: 28px;
-  height: 28px;
+.ws-orb-logo {
+  width: 78%;
+  --logo-ink: #f4f4f4;
+  --logo-lens: #fff;
+  animation: ws-orb-turn 1.6s cubic-bezier(.45,0,.55,1) infinite alternate;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
 }
 
-.player-flash .icon-pause,
-.player-flash.shows-pause .icon-play {
-  display: none;
+.ws-orb-logo svg { display: block; width: 100%; height: auto; }
+
+/* a slow shine sweeping across the ball */
+.ws-orb-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0) 35%, rgb(255 255 255 / 0.18) 48%, rgb(255 255 255 / 0) 60%);
+  background-size: 250% 100%;
+  animation: ws-orb-shine 1.4s ease-in-out infinite;
 }
 
-.player-flash.shows-pause .icon-pause {
-  display: block;
+@keyframes ws-orb-turn {
+  from { transform: rotateY(-28deg) rotateX(6deg); }
+  to   { transform: rotateY(28deg) rotateX(-4deg); }
 }
 
-.player-flash.is-flashing {
-  animation: player-flash 650ms ease-out;
+@keyframes ws-orb-shine {
+  from { background-position: 120% 0; }
+  to   { background-position: -20% 0; }
 }
 
-/* Paused: after the pause flash, a quiet play arrow waits in the middle. */
-.player-media.is-paused .player-flash:not(.is-flashing) {
-  opacity: 0.85;
-  transform: none;
-  transition: opacity 200ms ease;
+/* Sticker cutouts behind "What we offer" (Dec 16, Davis): camera, clapperboard and laptop,
+   tilted like stickers in the empty corners, never over the cards or the words. They float
+   very gently. Files: assets/stickers/ (background removed from his images). */
+#services {
+  position: relative;
+  overflow-x: clip;
 }
 
-.player-media.is-paused .player-flash:not(.is-flashing) .icon-pause {
-  display: none;
+#services > .container {
+  position: relative;
+  z-index: 1;
 }
 
-.player-media.is-paused .player-flash:not(.is-flashing) .icon-play {
-  display: block;
+.sv-stickers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-@keyframes player-flash {
-  0% { opacity: 0; transform: scale(0.85); }
-  25% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.15); }
+.sv-sticker {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.55));
+  animation: sv-sticker-float 9s ease-in-out infinite alternate;
+}
+
+.sv-sticker--camera  { width: clamp(150px, 15vw, 260px); left: 3.5vw;  bottom: 4%;  --r: -11deg; }
+.sv-sticker--clapper { width: clamp(120px, 11vw, 190px); right: 1.5vw; top: 5%;  --r: 12deg; animation-delay: -3s; }
+.sv-sticker--laptop  { width: clamp(150px, 14vw, 240px); right: 4vw;  bottom: 5%;  --r: 7deg;  animation-delay: -6s; }
+.sv-sticker--bulb    { width: clamp(70px, 6.5vw, 115px); left: 2vw;  top: 6%;  --r: -9deg; animation-delay: -2s; }
+.sv-sticker--megaphone { width: clamp(100px, 8.8vw, 160px); right: 0.6vw; top: 42%; --r: -8deg; animation-delay: -4.5s; }
+
+@keyframes sv-sticker-float {
+  from { transform: translateY(-6px) rotate(var(--r)); }
+  to   { transform: translateY(6px) rotate(calc(var(--r) + 2deg)); }
+}
+
+@media (max-width: 700px) {
+  .sv-sticker--camera  { width: 30vw; left: -2vw; bottom: 3%; }
+  .sv-sticker--clapper { width: 22vw; right: 1vw; top: 4%; }
+  .sv-sticker--laptop  { display: none; }
+  .sv-sticker--bulb    { width: 13vw; left: 3vw; top: 4%; }
+  .sv-sticker--megaphone { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .player-flash.is-flashing {
-    animation: none;
-  }
+  .sv-sticker { animation: none; transform: rotate(var(--r)); }
 }
+
+
+/* ===== Services cards as STICKERS (Dec 16, Davis: "make these cards like stickers, this looks kind of AI").
+   Flat printed colour, off-white cut border, halftone dots + paper grain, hard short shadow, and
+   black-and-white halftone sticker art (assets/services/halftone/, made from the old 3D renders).
+   Delete this block and point the <img class="sv-art"> back to assets/services/*.webp to revert.
+   Backup: backups/services-before-sticker-cards ===== */
+#services .sv-c1 { --sv-bg: #e99a3a; --sv-fg: #141210; --sv-soft: #4a2805; }
+#services .sv-c2 { --sv-bg: #2a45dc; --sv-fg: #f6f3ea; --sv-soft: #d9defc; }
+#services .sv-c3 { --sv-bg: #1c1b1d; --sv-fg: #f6f3ea; --sv-soft: #b4b2ad; }
+#services .sv-c4 { --sv-bg: #b4eb85; --sv-fg: #141210; --sv-soft: #34501c; }
+#services .sv-c5 { --sv-bg: #b91c40; --sv-fg: #f6f3ea; --sv-soft: #ffd3dc; }
+#services .sv-fan .service-open.sv-card {
+  --sv-edge: clamp(4px, 0.42vw, 7px);
+  background: var(--sv-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid transparent;   /* same box as before, so titles wrap as they did */
+  border-radius: clamp(8px, 0.7vw, 12px);
+  box-shadow:
+    0 0 0 var(--sv-edge) #f3f0e7,
+    3px 5px 0 var(--sv-edge) rgb(0 0 0 / 0.35),
+    0 22px 34px -14px rgb(0 0 0 / 0.6);
+}
+#services .sv-fan .sv-item.is-raised .service-open.sv-card {
+  box-shadow:
+    0 0 0 var(--sv-edge) #f3f0e7,
+    5px 9px 0 var(--sv-edge) rgb(0 0 0 / 0.3),
+    0 36px 50px -16px rgb(0 0 0 / 0.65);
+}
+/* print texture: fine halftone dots + paper grain, multiplied into the flat colour */
+#services .sv-fan .service-open.sv-card::before {
+  background:
+    radial-gradient(circle, rgb(0 0 0 / 0.16) 0.9px, transparent 1.3px) 0 0 / 5px 5px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px,
+    radial-gradient(120% 90% at 30% 20%, rgb(255 255 255 / 0.10), rgb(0 0 0 / 0.14));
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+#services .sv-art,
+#services .sv-c1 .sv-art { filter: drop-shadow(2px 4px 0 rgb(0 0 0 / 0.28)); }
+#services .sv-fan .sv-title b { letter-spacing: -0.01em; }
+/* phones: sideways finger swipes belong to the video switcher, up/down still scrolls */
+.works { touch-action: pan-y; }
+
+/* ===== Buttery nav changes (Dec 16, Davis: "small bugs while changing the texture of the nav
+   bar, make everything buttery smooth"). Every nav change now FADES (0.38s) instead of
+   snapping: background colour, the see-through wash over Works (now a fading layer instead of
+   a gradient swap), link colours and the logo ink. Over the hero the nav stays clear (no
+   off-white bar while the black page slides up under it). ===== */
+.site-header { transition: background-color 380ms ease, color 380ms ease; }
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0));
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+html.nav-over-works .site-header { background: rgb(0 0 0 / 0); }
+html.nav-over-works .site-header::before { opacity: 1; }
+html:not(.hero-covered) .site-header.is-scrolled { background-color: transparent; }
+.site-header .nav-list a:not(.nav-contact),
+.site-header .nav-toggle { transition: color 380ms ease, background-color 380ms ease, border-color 380ms ease; }
+.site-header .brand-mark path,
+.site-header .brand-mark rect { transition: fill 380ms ease, stroke 380ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .site-header::before, .site-header .nav-list a, .site-header .nav-toggle,
+  .site-header .brand-mark path, .site-header .brand-mark rect { transition: none; }
+}
+
+/* Smoke, lighter to draw (Dec 16, "buttery smooth"): the blur and the screen blend are baked into
+   the tiles (white smoke with soft alpha; looks the same), so the browser only slides two
+   images instead of re-blurring and re-blending a full-screen layer every frame. */
+.ws-smoke i { mix-blend-mode: normal; filter: none; }
+.ws-smoke i:first-child { --img: url("assets/smoke-a-soft.webp"); }
+.ws-smoke i:last-child  { --img: url("assets/smoke-b-soft.webp"); }
+
+/* Dec 16 (Davis: "remove the white background of the cards"): no off-white cut border around
+   the Services cards; the coloured faces, texture and shadow stay. Delete this rule to bring it back. */
+#services .sv-fan .service-open.sv-card { --sv-edge: 0px; }
+
+/* ===== Black to off-white ON SCROLL (Dec 16, Davis): instead of Clients starting already
+   off-white under the black Services page, the background of Services + Clients (and the
+   black nav) slides from black to off-white as Clients scrolls up into view. works.js sets
+   --scroll-bg / --scroll-fg / --scroll-muted on <html> every scroll frame. Text flips from light
+   to dark around the middle of the change, so it stays readable the whole way.
+   Delete this block (and the "black to off-white" lines in works.js) to go back. ===== */
+#services,
+#clients {
+  background: var(--scroll-bg, #000);
+}
+#clients { background: var(--scroll-bg, #f4f4f4); }
+#services .sv-head-stack > .sv-head { color: var(--scroll-fg, #f4f4f4) !important; }
+#services .sv-head-stack > .sv-detail-text,
+#services .sv-detail.is-on .sv-head-stack > .sv-detail-text { color: var(--scroll-muted, #cfcfcf); }
+#clients {
+  --fg: var(--scroll-fg, #1c1d20);
+  --ink: var(--scroll-fg, #1c1d20);
+  --muted: var(--scroll-muted, #4c4c4f);
+}
+html.nav-dark .site-header {
+  --paper: var(--scroll-bg, #000);
+  --bg: var(--scroll-bg, #000);
+  --fg: var(--scroll-fg, #f4f4f4);
+  --ink: var(--scroll-fg, #f4f4f4);
+  --logo-ink: var(--scroll-fg, #f4f4f4);
+  --muted: var(--scroll-muted, #b9b9b9);
+  background-color: var(--scroll-bg, #000);
+  color: var(--scroll-fg, #f4f4f4);
+}
+html.nav-dark.nav-over-works .site-header { background-color: rgb(0 0 0 / 0); }
+
+/* Dec 16 (Davis): Our Team is BLACK too (names light, crimson "Team" box kept); the black to
+   off-white change happens going into Clients, which now comes after Team and ends off-white with
+   dark text. To put Team back to off-white: restore backups/before-team-black. */
+#clients { background: var(--scroll-bg, #000); }
+#team.team-wall-wrap { background: var(--scroll-bg, #f4f4f4); color: var(--scroll-ink, #000); }
+#team .tt-w:not(.w-box),
+#team .w-name { color: var(--scroll-ink, #000); }
+#team .w-role { color: var(--scroll-role, #444); }
+
+/* ===== Our Team backdrop v2 (Dec 16, Davis: v1 charcoal/grain/lines "not satisfying") =====
+   Idea 3 from Davis's list: a giant outlined CAMOVRA watermark behind the photos (they overlap
+   it), plus the same soft grey spotlight cone as the Works page falling from the top, so the
+   section feels lit like a studio. Base stays pure black (no seam with Services). Everything
+   fades out with the black as Clients comes up.
+   To remove: delete this block and the "Our Team backdrop" block at the end of works.js. */
+#team.team-wall-wrap { isolation: isolate; }
+#team > .team-wall { position: relative; z-index: 1; }
+.tm-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--scroll-dark, 1);
+}
+.tm-deco::before {                                   /* studio light from above, like Works */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 70% at 50% 0%, rgb(120 120 120 / 0.32) 0%, rgb(70 70 70 / 0.16) 40%, rgb(0 0 0 / 0) 80%),
+    radial-gradient(ellipse 42% 9% at 50% var(--floor-y, 88%), rgb(110 110 110 / 0.26) 0%, rgb(0 0 0 / 0) 100%);   /* floor light, softer again, centred on the word (Davis) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+}
+.tm-word {
+  position: absolute;
+  left: 50%;
+  top: 80%;                                         /* works.js sets the exact top + size */
+  transform: translateX(-50%);
+  font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900;
+  font-size: 19vw;                                  /* CAMOVRA spans the screen, edge to edge */
+  line-height: 0.8;
+  height: 0.8em;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.2);   /* white letters, kept soft so names and roles stay readable over them (Davis) */
+  -webkit-text-stroke: 0;
+  user-select: none;
+}
+@media (max-width: 700px) {
+  .tm-word { display: none; }   /* phone: the photos fill the width, the word would only sit under captions */
+}
+
+/* Soft nav edge (Dec 16, Davis: "make the colour transition with the navigation bar smooth"):
+   while the nav is solid (black over Services/Team, then fading to off-white), a short fade of
+   the same colour hangs below it, so lighter content (the Team spotlight, cards) never meets the
+   nav in a hard line. Off over Works, where the nav is see-through. Delete to go back. */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: clamp(36px, 6vh, 64px);
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--scroll-bg, #000), transparent);
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+html.nav-dark:not(.nav-over-works) .site-header::after { opacity: 1; }
+
+/* Film-grain noise on the black backgrounds (Dec 16, Davis: "add noise to the pitch black areas").
+   One static tile (assets/noise.png, white specks) over Services, the black gap above it and Our
+   Team, so the whole black run has the same texture. It fades out with the black as Clients comes
+   up (--scroll-dark). Delete this block to remove it. */
+#services::before,
+.works-gap::before,
+#clients::before,
+.tm-deco::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("assets/noise.png") 0 0 / 256px 256px repeat;
+  opacity: calc(0.07 * var(--scroll-dark, 1));
+}
+#services > *, #clients > * { position: relative; z-index: 1; }
+#clients { position: relative; }   /* grain carries on into Clients while it is still dark, so Team's bottom edge doesn't show */
+.tm-deco::after { opacity: 0.07; }   /* the Team layer already fades with --scroll-dark */
+
+/* ALL OFF-WHITE (Dec 16, Davis): switched on by ALL_LIGHT in works.js (adds html.all-light).
+   Works and the space under it go off-white, smoke and spotlight hidden, controls go dark.
+   Services, Our Team and Clients follow the scroll colours, which works.js holds at off-white.
+   To go back to black: set ALL_LIGHT = false in works.js (this block then does nothing). */
+html.all-light .works,
+html.all-light .works-gap { background: #f4f4f4; color: #1c1d20; }
+html.all-light .ws-smoke { display: none; }
+html.all-light .ws-nav { color: rgb(28 29 32 / 0.7); }
+html.all-light .ws-nav button { background: rgb(244 244 244 / 0.85); border-color: rgb(28 29 32 / 0.3); color: #1c1d20; }
+html.all-light .ws-nav button:hover { background: #1c1d20; color: #f4f4f4; }
+/* Sphere reaches the nav (Dec 16, Davis "let the sphere extend to the navigation bar"): over Works
+   the nav is see-through again, as in the black version, with a soft off-white wash behind the links
+   so nothing is sliced. Once you scroll on, the nav is plain solid off-white. */
+html.all-light .site-header::before { background: linear-gradient(to bottom, rgb(244 244 244 / 0.85), rgb(244 244 244 / 0)); }
+/* (the off-white fade under the solid nav was removed: Davis, "no need this kind of smoke") */
+
+/* "Our Works" heading easier to see (Dec 16, Davis): logo yellow + bold, soft dark halo so it
+   stands off the warm video cards and smoke behind it. Delete this block to go back to orange 500.
+   KEEP THIS BLOCK LAST if you rewrite works.css. */
+.ws-title {
+  color: var(--yellow, #f7d247);
+  font-weight: 800;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .55), 0 0 2px rgba(0, 0, 0, .35);
+}
+
+/* Camera-lens "O"s from the logo in "Our Works": yellow inside, white rings, no square box (Dec 16, Davis).
+   The svgs are in index.html (.ws-o). Sized to Archivo 800 cap / x height. Revert: backups/works-before-logo-o. */
+.ws-title .ws-o {
+  display: inline-block;
+  width: auto;
+  color: inherit;
+  overflow: visible;
+  filter: drop-shadow(0 2px 18px rgba(0, 0, 0, .45));
+}
+.ws-title .ws-o--cap { height: 0.72em; vertical-align: -0.02em; margin: 0 0.02em 0 0.01em; }
+.ws-title .ws-o--low { height: 0.56em; vertical-align: -0.02em; margin: 0 0.015em; }
+
+/* All off-white (see ALL_LIGHT in works.js): "Our Works" in dark ink, no dark halo. Must stay after the heading blocks above. */
+html.all-light .ws-title { color: #1c1d20; text-shadow: none; }
+html.all-light .ws-title .ws-o { filter: none; }
+
+/* Off-white mode (Dec 16, Davis): lens O's stay yellow inside like the logo, white rings,
+   no outline (Davis: "avoid the black outline"). */
+html.all-light .ws-title .ws-o path:first-child { fill: #f7d247; }   /* no dark outline (Davis) */
+
+/* "Our Works" heading REMOVED from view (Dec 17, Davis: "remove the title Our Works from second page").
+   Kept only for screen readers (section is labelled by it). Delete this block to bring it back. */
+#works .ws-title {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  margin: -1px !important; padding: 0 !important; overflow: hidden !important;
+  clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important;
+}
+
+/* Client info panel (Dec 17, Davis: company name + location on the right while each video plays).
+   Built by works.js (.ws-info). Frosted glass card, vertically centred on the video, on the right
+   margin; on phones it sits under the video. Delete this block (and the .ws-info lines in works.js) to remove. */
+.ws-info {
+  position: absolute;
+  z-index: 3;
+  right: max(16px, 5.1vw);
+  top: calc(var(--header-h, 84px) + var(--H) * var(--cy));
+  translate: 0 -50%;
+  width: clamp(230px, 21vw, 340px);
+  padding: clamp(18px, 1.6vw, 26px) clamp(20px, 1.8vw, 28px);
+  border-radius: 20px;
+  background: rgb(10 10 12 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color: #f4f4f4;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+  transition: opacity 360ms ease, transform 520ms cubic-bezier(.16,1,.3,1);
+}
+html.all-light .ws-info {
+  background: rgb(250 250 250 / 0.72);
+  border-color: rgb(28 29 32 / 0.08);
+  color: #1c1d20;
+  box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.28);
+}
+.ws-info.is-out { opacity: 0; transform: translateX(18px); transition-duration: 220ms, 220ms; }
+.works.is-waiting .ws-info { opacity: 0; transform: translateX(24px); }
+.ws-info-k {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin: 0 0 0.7em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.ws-info-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow, #f7d247); box-shadow: 0 0 0 3px rgb(247 210 71 / 0.25); opacity: 1; }
+.ws-info-co {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.45rem, 2.1vw, 2.3rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ws-info-loc {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 1em 0 0;
+  padding-top: 0.9em;
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.ws-info-loc svg { flex: none; width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.ws-info.is-noplace .ws-info-loc span { opacity: 0.45; font-style: italic; }
+@media (max-width: 700px) {
+  .ws-info {
+    right: auto;
+    left: 50%;
+    top: calc(var(--header-h, 84px) + var(--H) * var(--cy) + var(--vh) / 2 + 16px);
+    translate: -50% 0;
+    width: min(86vw, 340px);
+    padding: 14px 18px;
+    border-radius: 16px;
+    text-align: center;
+  }
+  .ws-info-k, .ws-info-loc { justify-content: center; }
+  .ws-info-k { margin-bottom: 0.45em; }
+  .ws-info-co { font-size: 1.35rem; }
+  .ws-info-loc { margin-top: 0.6em; padding-top: 0.6em; font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ws-info { transition: none; } }
+
+/* Client info WITHOUT the box (Dec 17, Davis: "remove the box design"): plain text on the right,
+   no card, border, shadow, blur or divider. A soft halo in the page colour keeps it readable over
+   the blurred cards behind. Delete this block to get the frosted card back. */
+.ws-info,
+html.all-light .ws-info {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: 0 0 22px rgb(0 0 0 / 0.7), 0 0 4px rgb(0 0 0 / 0.5);
+}
+html.all-light .ws-info { text-shadow: 0 0 22px rgb(244 244 244 / 0.95), 0 0 6px rgb(244 244 244 / 0.9), 0 0 2px rgb(244 244 244 / 0.9); }
+.ws-info-co { font-size: clamp(1.7rem, 2.5vw, 2.7rem); }
+.ws-info-loc { margin-top: 0.55em; padding-top: 0; border-top: 0; }
+@media (max-width: 700px) {
+  .ws-info { padding: 0; }
+  .ws-info-co { font-size: 1.45rem; }
+  .ws-info-loc { margin-top: 0.4em; }
+}
+
+/* Concrete wall background (Dec 19, Davis: "give this background to the second page instead of pure
+   off white"). His texture photo (assets/works-concrete.webp) covers the Works page without stretching;
+   the bottom 12% fades into the off-white #f4f4f4 so the seam into the next section is invisible.
+   Everything else sits in front of it. Delete this block for plain off-white
+   (backup: backups/works-before-concrete). */
+html.all-light .works {
+  background:
+    /* Dec 19 Davis "try this background": his image is one flat light grey, #c6c6c6 (rgb 198), so it is
+       set as a plain colour instead of a picture. Before: works-greywall.webp center / cover
+       (backup works-before-flat-grey), works-hall.webp, works-silver.webp, works-concrete.webp.
+       Then Davis "try this." (very light grey screenshot, rgb 246): #f6f6f6 (was #c6c6c6, backup works-before-f6). */
+    #f6f6f6;
+}
+
+/* No white fades on Works (Dec 19, Davis: "don't need this fading in the top and bottom, don't bring
+   that white, stick with that main color"): the bottom fade and the off-white veil were removed from
+   the block above, and the off-white wash behind the see-through nav is switched off here so the wall
+   runs edge to edge. Backup: backups/works-before-no-fades. */
+html.all-light.nav-over-works .site-header::before { opacity: 0; }
+html.all-light .ws-info { text-shadow: none; }   /* no off-white glow around the client name on the grey wall */
