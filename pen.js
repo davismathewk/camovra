@@ -227,7 +227,8 @@
     const r = wall.getBoundingClientRect();
     html.classList.toggle("pen-nav-works", r.top <= probe && r.bottom > probe);
   }
-  addEventListener("scroll", () => requestAnimationFrame(wallSpy), { passive: true });
+  let spyQ = false;   // Dec 24: one check per frame (it queued one per scroll event)
+  addEventListener("scroll", () => { if (!spyQ) { spyQ = true; requestAnimationFrame(() => { spyQ = false; wallSpy(); }); } }, { passive: true });
   addEventListener("resize", wallSpy);
   wallSpy();
 

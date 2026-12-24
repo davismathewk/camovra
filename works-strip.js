@@ -232,9 +232,12 @@
     };
     sources.forEach((s, i) => s.img.addEventListener("load", () => tiles.forEach((t) => { if (t.i === i) draw(t); })));
 
-    let inView = false, raf = null, lastT = 0, scrolling = 0, lastL = 0;
+    let inView = false, raf = null, lastT = 0, scrolling = 0, lastL = 0, lastSync = 0;
+    const held = new Set();   // Dec 24: videos paused here because their arc copy is off screen
     const loop = (now) => {
-      if (lens) {   // drift the rows (paused on hover, while waiting for the burst, and with reduced motion)
+      // Dec 24: rows hidden (display: none, as now on every screen) = no per-frame size writes (they forced a style pass every frame)
+      if (lens && lens.shown === undefined) lens.shown = lens.rows.length > 0 && lens.rows[0].el.getClientRects().length > 0;
+      if (lens && lens.shown) {   // drift the rows (paused on hover, while waiting for the burst, and with reduced motion)
         const dt = Math.min(0.05, lastL ? (now - lastL) / 1000 : 0);
         lastL = now;
         const v = 10 * lens.tv / DRIFT;   // same speed as the old CSS drift
@@ -242,7 +245,24 @@
           lens.rows.forEach((lr) => { if (!lr.el.matches(":hover")) lr.off += lr.dir * v * dt; });
         layoutLens();
       }
-      if (now - lastT > 40 && now > scrolling) { lastT = now; tiles.forEach(draw); (section._arc || []).forEach(draw); }   // ~24 fps, skipped mid-scroll
+      // Dec 24 (Davis "phone scrolling stutters"): only the videos of arc copies that are on screen keep
+      // playing (phones showed 2 of the 9, yet all 9 decoded). Checked while scrolling too. Skipped when
+      // video row tiles exist (POSTERS/LOGOS false), since those copy from every video.
+      // Only videos this loop paused are restarted (works.js still starts and stops them all with the page).
+      if (now - lastSync > 100 && !tiles.length) {
+        lastSync = now;
+        (section._arc || []).forEach((t) => {
+          const v = sources[t.i] && sources[t.i].v;
+          if (!v) return;
+          if (t.vis === false) { if (!v.paused) { v.pause(); held.add(v); } }
+          else if (held.has(v)) { held.delete(v); if (v.paused && inView && !reduce) v.play().catch(() => {}); }
+        });
+      }
+      if (now - lastT > 40 && now > scrolling) {   // ~24 fps, skipped mid-scroll
+        lastT = now;
+        tiles.forEach(draw);
+        (section._arc || []).forEach((t) => { if (t.vis !== false) draw(t); });   // Dec 24: off-screen copies are not redrawn
+      }
       raf = inView ? requestAnimationFrame(loop) : null;
     };
     new IntersectionObserver(([e]) => {
@@ -369,6 +389,7 @@
         const mw = mainEl.offsetWidth || 240, mh = mainEl.offsetHeight || 420;
         const RX = mw * ARC_R, RY = RX;
         const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+        const mainTop = mainEl.getBoundingClientRect().top - section.getBoundingClientRect().top, secH = section.clientHeight || window.innerHeight;
         section.style.setProperty("--mw", mw + "px");
         section.style.setProperty("--mh", mh + "px");
         arcTiles.forEach((t) => {
@@ -393,7 +414,11 @@
           // Dec 21 (Davis "fade out, arc rotates, next video fades in"): the video turning into the
           // middle stays fully visible as it arrives, so the arc hands it to the player, which then
           // fades in on top of it; hidden again once the player is back (arriveT).
-          t.b.style.opacity = (k === 0 && t.i === arriving) ? 1 : ARC_FADE[k];
+          const op = (k === 0 && t.i === arriving) ? 1 : ARC_FADE[k];
+          t.b.style.opacity = op;
+          // Dec 24: on screen where it is heading? (else the frame loop skips it and pauses its video)
+          const half = mw * ARC_SCALE[k] * 0.6;
+          t.vis = op > 0 && Math.abs(RX * Math.sin(th)) - half < window.innerWidth / 2 && mainTop + RY * (1 - Math.cos(th)) < secH;
           t.b.style.pointerEvents = k ? "auto" : "none";
           t.b.tabIndex = k ? 0 : -1;
         });
