@@ -343,8 +343,9 @@
       // top, sides curving down and off the bottom), with the videos closer together so the curve
       // reads as one unbroken semicircle (3 or so a side on screen). The bowl version: backup
       // works-before-dome-more.
-      const ARC_STEP = 22;          // degrees between neighbours
-      const ARC_R = 2.2;            // circle radius, in middle-video widths
+      const onPhone = window.innerWidth <= 700;   // Dec 23: phones get a flatter arc, the side videos lean less
+      const ARC_STEP = onPhone ? 11 : 22;          // degrees between neighbours
+      const ARC_R = onPhone ? 4.8 : 2.2;            // circle radius, in middle-video widths
       const ARC_SCALE = [1, 0.8, 0.66, 0.56, 0.48];
       const ARC_FADE = [0, 0.55, 0.4, 0.28, 0.18];
       const arc = document.createElement("div");

@@ -57,7 +57,7 @@
     ASPECT: 0.8,   // 4:5
     RADIUS: 0.012, // corner rounding
     FIT_H: 1.9,    // U is never more than this x the screen height under the nav (cards stay on screen)
-    PHONE_U: 3.6,  // phones: U = this x screen width (three posters + two cut ones)
+    PHONE_U: 5.4,  // phones: U = this x screen width (one big poster + the edges of its neighbours; was 3.6)
     FADE_TO: 146,  // degrees: posters further round than this are hidden
   };
   const DRAG = { FRICTION: 0.92, SNAP: 0.14, RUBBER: 0.35 };
@@ -129,7 +129,7 @@
     const vw = html.clientWidth;
     headH = view.offsetTop || 84;
     const avail = vh - headH;
-    U = vw < 700 ? Math.min(vw * GEO.PHONE_U, avail * 1.8) : Math.min(vw, avail * GEO.FIT_H);
+    U = vw < 700 ? Math.min(vw * GEO.PHONE_U, avail * 2.7) : Math.min(vw, avail * GEO.FIT_H);
     Rpx = GEO.R * U;
     const h = GEO.H * U;
     const s = GEO.STEP * Math.PI / 180;

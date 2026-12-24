@@ -6,6 +6,7 @@
    EDIT
    - MARKS circle or underline words that are already on the page. "find" is the exact text
      (one line of text, as written in index.html); leave it out to mark the whole element.
+     "phone" (Dec 23): false hides the mark on phones, "under"/"circle" draws that shape there instead.
    - NOTES are the handwritten tips with an arrow. "at" is the element the note sits next to,
      "pt" the point on it (tl, t, tr, l, c, r, bl, b, br), "dx"/"dy" a nudge in design pixels
      (1440px wide screen on desktop, 390px on phones), "ax"/"ay" how the note hangs off that point
@@ -26,18 +27,18 @@
     { in: ".why-vs thead th:last-child", find: "Us", shape: "circle" },
     { in: "#clients .services-intro", find: "trust us", shape: "under" },
     { in: ".about-lead", find: "CAMOVRA ADVERTISING", shape: "under" },   // Dec 21 (Davis): only this in the two opening lines
-    { in: ".ct-info", find: "one working day", shape: "circle" },
+    { in: ".ct-info", find: "one working day", shape: "circle", phone: "under" },
     // Dec 20 (Davis: "bring more writings with the violet pen")
     // Dec 21: "tied to a goal" underline removed with its row (Davis kept 4 rows in Them vs Us)
-    { in: ".about-copy p:last-of-type", find: "professional excellence", shape: "under" },
+    { in: ".about-copy p:last-of-type", find: "professional excellence", shape: "under", phone: false },
     // About Us, more (Dec 20, Davis: "underline and circle important words and points in the about us page")
-    { in: ".about-copy p:nth-of-type(2)", find: "Branding", shape: "circle" },
-    { in: ".about-copy p:nth-of-type(2)", find: "Social Media Promotions", shape: "under" },
+    { in: ".about-copy p:nth-of-type(2)", find: "Branding", shape: "circle", phone: false },
+    { in: ".about-copy p:nth-of-type(2)", find: "Social Media Promotions", shape: "under", phone: false },
     { in: ".about-copy p:nth-of-type(2)", find: "capture attention", shape: "under" },
-    { in: ".about-copy p:nth-of-type(2)", find: "stand out", shape: "circle" },
+    { in: ".about-copy p:nth-of-type(2)", find: "stand out", shape: "circle", phone: false },
     { in: ".about-copy p:last-of-type", find: "cinematic visuals", shape: "under" },
-    { in: ".about-copy p:last-of-type", find: "creativity", shape: "circle" },
-    { in: ".about-copy p:last-of-type", find: "innovation", shape: "circle" },
+    { in: ".about-copy p:last-of-type", find: "creativity", shape: "circle", phone: false },
+    { in: ".about-copy p:last-of-type", find: "innovation", shape: "circle", phone: false },
     { in: ".ct-title .ct-us", shape: "under" },
   ];
 
@@ -45,17 +46,17 @@
   const NOTES = [
     { id: "sound", at: ".ws-main", pt: "tr", dx: 22, dy: -10, ax: 0, ay: -1,   // Dec 21 Davis: right side (was tl, dx -22, ax -1)   // Dec 21 Davis: above, on the plain background (was bl, dy -150, ay 0)
       mouse: "click for sound", touch: "tap for sound", arrow: "divel",
-      gate: () => worksReady(), phone: false },
+      gate: () => worksReady(), phone: { pt: "tr", dx: 14, dy: -12, ax: -1, ay: -1 } },
     { id: "swipe", at: ".ws-nav", pt: "r", dx: 18, dy: 0, ax: 0, ay: -0.5,
       mouse: "swipe or use the arrows", touch: "swipe for more", arrow: "back",
       gate: () => worksReady(), phone: { pt: "t", dx: 0, dy: -10, ax: -0.5, ay: -1 } },
     { id: "drag", at: ".ps-word--bottom", pt: "l", dx: -34, dy: 4, ax: -1, ay: -0.5,
-      mouse: "drag the wall", touch: "swipe the wall", arrow: "both",
+      mouse: "drag the wall", touch: "swipe, or tap one", arrow: "both",
       gate: () => posters && posters.classList.contains("is-ready") && !$(".ps-hint.is-used"),
       phone: { pt: "t", dx: 0, dy: -14, ax: -0.5, ay: -1 } },
     { id: "cards", at: ".offer-wall .sv-fan", pt: "tl", dx: -8, dy: 175, ax: -1, ay: 0,
       mouse: "hover a card", touch: "tap a card", arrow: "curve",
-      phone: { pt: "tl", dx: 14, dy: 34, ax: 0, ay: -1, arrow: "down" } },
+      phone: { pt: "tl", dx: 19, dy: 52, ax: 0, ay: -1, arrow: "down" } },
     { id: "founder", at: ".w-lead img", pt: "t", dx: -40, dy: -10, ax: -0.5, ay: -1,
       mouse: "our founder", arrow: "down",
       phone: false },   // phones show "Founder and CEO" right under his photo, and the title fills the row above it
@@ -136,9 +137,11 @@
     if (!el) return;
     const host = m.find ? wrapText(el, m.find) : el;
     if (!host) return;
-    host.classList.add("pen-mark", "pen-mark--" + m.shape);
+    const shape = m.phone && phoneMq.matches ? m.phone : m.shape;
+    host.classList.add("pen-mark", "pen-mark--" + shape);
+    if (m.phone === false) host.classList.add("pen-off-phone");   // styled in phone.css
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
-    const s = svg(m.shape === "under" ? "0 0 200 16" : "0 0 200 60", SHAPES[m.shape], "pen-shape");
+    const s = svg(shape === "under" ? "0 0 200 16" : "0 0 200 60", SHAPES[shape], "pen-shape");
     s.setAttribute("preserveAspectRatio", "none");
     s.querySelectorAll("path").forEach((p) => p.setAttribute("vector-effect", "non-scaling-stroke"));
     host.appendChild(s);

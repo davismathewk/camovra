@@ -1,0 +1,154 @@
+/* PHONES (Dec 23, Davis: "make it look good on a phone"). Loaded last, everything sits inside one
+   max-width: 700px query, so desktop and tablets never see it.
+   Each page fills exactly one phone screen under the nav (--screen).
+   Remove: delete this file's <link> in index.html. Backup: backups/before-mobile-pass/. */
+@media (max-width: 700px) {
+  :root { --screen: calc(100svh - var(--header-h, 64px)); }
+
+  /* ---- nav: the logo stays on Works and the poster wall (a lone centred Menu button looked lost) ---- */
+  html.nav-centred .site-header .brand,
+  html.works-strip.nav-over-works .site-header .brand { display: block; }
+  html.nav-centred .site-header .header-row,
+  html.works-strip.nav-over-works .site-header .header-row { justify-content: space-between; }
+
+  /* ---- hero: BE THE and BRAND both run margin to margin ---- */
+  .hero { min-height: var(--screen); }
+  .hero-grid { --S: min(27.4cqw, 16svh); --B: min(27.4cqw, 12rem); }
+  .hero-grid .hero-title--poster > span:first-child { margin-left: -0.06em; }
+
+  /* ---- Works: big "Works." in the space above the video; the side videos lean less (works-strip.js) ---- */
+  html.works-strip .works { --vh: min(calc(var(--H) * 0.7 - 90px), 128vw); --main-top: calc(var(--H, 100svh) - var(--vh) - 80px); }
+  html.works-strip .wst-word {
+    display: block;
+    left: var(--gutter-l);
+    top: calc(64px + (var(--main-top) - 64px) * 0.4);
+    font-size: min(20vw, 11svh);
+  }
+  html.works-strip .wst-step {
+    top: calc(var(--H, 100svh) - 40px);
+    min-height: 44px;
+    padding: 0 1.2em;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* ---- poster wall: bigger posters (PHONE_U in posters.js), words closer to them ---- */
+  .ps-word--top { top: calc(var(--header-h, 64px) + var(--ps-gap, 200px) * 0.56); }
+  .ps-word--bottom { bottom: calc(var(--ps-gap, 200px) * 0.36); }
+  .ps-hint { display: none; }          /* the pen note says it */
+  .works-gap { height: 8svh; min-height: 0; }
+
+  /* ---- Services: one screen for the poster, one for the cards ---- */
+  .offer { --title: min(23.5vw, calc(var(--H) * 0.145)); --photo-w: min(48vw, calc(var(--H) * 0.25)); }
+  .offer-page { padding-block: 20px 0; }
+  .offer-grid { min-height: calc(var(--H) - 44px); align-content: stretch; grid-template-rows: auto 1fr auto auto auto; }
+  #services .offer-title { align-self: center; }
+  .offer-page .offer-wall {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--screen);
+    margin-top: 24px;
+    padding-block: 20px 28px;
+    scroll-margin-top: 0;
+  }
+  .offer-wall .sv-detail { order: -1; margin: 0; align-items: flex-start; text-align: left; }
+  .offer-wall .sv-head-stack { justify-items: start; }
+  .offer-wall .sv-head { font-size: min(9vw, 3rem); text-align: left; }
+  .offer-wall .sv-fan { --tilt: -3deg; padding-block: 5.5rem 2.25rem; padding-left: calc(var(--gutter-l) + 8px); gap: 1.25rem; }
+  .offer-wall .sv-item { --w: 74vw; flex: 0 0 74vw; }
+  .offer-wall .service-open.sv-card { aspect-ratio: auto; height: min(98vw, calc(var(--screen) - 300px)); }
+  .offer-wall .sv-art { width: 82%; top: -9%; right: -5%; }
+  .offer-wall .sv-title { max-width: 90%; font-size: clamp(1.5rem, 11cqi, 2.4rem); }
+
+  .offer-grid { grid-template-areas: "photo brand" "title title" "blurb blurb" "mail mail" "phone phone"; row-gap: 10px; }
+  .offer-mail, .offer-phone { font-size: 13px; justify-self: start; }
+  .offer-phone { margin-top: -4px; }
+
+  @media (max-height: 700px) {   /* small phones: everything still on one screen */
+    .offer { --title: calc(var(--H) * 0.125); --photo-w: calc(var(--H) * 0.23); }
+    .offer-grid { row-gap: 6px; }
+    #services .offer-title { margin-top: 6px; }
+  }
+
+  /* ---- Why: real visible height (100vh hides the bottom under the browser bar) ---- */
+  .why-us.is-scrub .why-pin { height: var(--screen); }
+  .why.why-us { min-height: var(--screen); }
+  .why-join .wl-svg { width: 78vw; }   /* the word stays clear of the screen edges while it joins */
+  .why-vs { font-size: 0.9rem; }
+  .why-vs td, .why-close { text-wrap: balance; }
+
+  /* ---- Clients: a full screen of bigger logos ---- */
+  .clients { --tile: clamp(60px, 9.5svh, 84px); min-height: var(--screen); }
+  .clients-head { margin-bottom: clamp(2rem, 6svh, 3.5rem); }
+  .clients-marquee { gap: clamp(1.75rem, 5svh, 3rem); }
+  .client-pill { gap: 0.875rem; }
+  .client-pill-name { font-size: 1.1875rem; }
+  #clients .section-title { font-size: 2.75rem; }
+
+  /* ---- Team: stays inside the page margins ---- */
+  .team { min-height: var(--screen); }
+  .team-wall {
+    --page: calc(100vw - var(--gutter-l) - var(--gutter-r));
+    --row: calc((var(--page) - 2 * var(--gap)) / 2.03);
+    --lead: min(var(--page), calc(100svh - 2.5rem - 3rem - var(--row) - 2 * 5rem - 3 * var(--gap)));
+  }
+
+  .team .w-title { margin-bottom: 10px; }
+
+  /* ---- About: left-aligned like Team and Contact; long centred text is hard to read on a phone ---- */
+  .about { min-height: var(--screen); padding-block: 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+  .about .about-head, .about .about-copy { text-align: left; justify-items: start; margin-inline: 0; }
+  .about-copy p { font-size: clamp(14px, 2svh, 17px); line-height: 1.55; }
+  .about-copy .about-lead { font-size: clamp(15.5px, 2.15svh, 18px); line-height: 1.45; }
+
+  /* ---- Contact: one screen ---- */
+  .connect { min-height: var(--screen); box-sizing: border-box; padding-block: 1rem 0.5rem; }
+  .ct-title { margin-bottom: min(1.375rem, 2svh); }
+  .ct-grid { gap: min(1.375rem, 1.9svh); }
+  .ct-big { margin-top: min(1.5rem, 1.9svh); }
+
+  /* ---- violet pen: fewer marks, none crossing other words ---- */
+  .pen-off-phone > .pen-shape { display: none; }
+  .ct-us.pen-mark > .pen-shape { left: 0; width: 100%; }
+}
+
+/* ---- phone menu: a full page of big links; the pen circles only the page you are on.
+   720px = where the Menu button takes over from the link row (styles.css). ---- */
+@media (max-width: 720px) {
+  .site-header .site-nav.is-open {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    height: calc(100svh - 64px);
+    padding: 12px var(--gutter-r) 28px var(--gutter-l);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: none;                 /* a swipe on the menu does not scroll the page behind it */
+    border: 0;
+    background: #f4f4f4;
+  }
+  .site-nav.is-open .nav-list { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: min(1.6svh, 14px); min-height: 100%; margin: 0; padding: 0; border: 0; }
+  .site-nav.is-open .nav-list li { width: auto; }
+  .site-nav.is-open .nav-list a:not(.nav-contact) {
+    display: inline-block;
+    width: auto;
+    padding: 0.12em 0;
+    border: 0;
+    font: 800 min(12vw, 6.4svh)/1.1 "Archivo", system-ui, sans-serif;
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+    color: #1c1d20 !important;
+  }
+  .site-nav.is-open .nav-list .nav-contact[data-label] { display: inline-flex; align-items: center; width: auto; margin-top: 14px; padding: 0.9em 1.5em; font-size: 1.0625rem; }
+  .site-nav.is-open .nav-list a[data-label]::after { display: none; }   /* the hidden bold copy doubled the link width */
+  .nav-list .pen-navring { display: none; }
+  .nav-list .is-current:not(.nav-contact) > .pen-navring { display: block; left: -0.22em; top: -0.02em; width: calc(100% + 0.44em); height: calc(100% + 0.04em); }
+  .nav-list .is-current > .pen-navring path { stroke-dasharray: none; }
+}
+
+/* poster opened large: keep the page behind it still (hiding the body's overflow un-pins the wall) */
+@media (max-width: 700px) { html.ps-box-open body { overflow: visible; } }
