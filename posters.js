@@ -20,13 +20,16 @@
     { src: "poster-03.webp", alt: "Milano Ceramica Independence Day poster" },
     { src: "poster-21.webp", alt: "Able Village World Tourism Day poster" },
     { src: "poster-04.webp", alt: "CJ Buildware poster: Soak in Style bath mixer" },
+    { src: "poster-27.webp", alt: "White Dental Care Merry Christmas poster" },
     { src: "poster-23.webp", alt: "Milano Ceramica Onam poster" },
     { src: "poster-05.webp", alt: "CJ Buildware poster: Simplicity is the new luxury" },
+    { src: "poster-31.webp", alt: "Vland Merry Christmas poster" },
     { src: "poster-26.webp", alt: "Launching soon poster" },
     { src: "poster-06.webp", alt: "CJ Buildware poster: FlowKraft wall-hung toilet" },
     { src: "poster-20.webp", alt: "Camovra poster: We are hiring" },
     { src: "poster-07.webp", alt: "CJ Buildware Independence Day poster" },
     { src: "poster-08.webp", alt: "CJ Buildware poster: Outlook wash basin" },
+    { src: "poster-28.webp", alt: "Denz Dine Out Merry Christmas poster" },
     { src: "poster-25.webp", alt: "CJ Buildware Happy Fathers Day poster" },
     { src: "poster-09.webp", alt: "HNC Institute of Paramedical Science admission poster" },
     { src: "poster-10.webp", alt: "CJ Buildware poster: shower heads" },
@@ -35,12 +38,14 @@
     { src: "poster-12.webp", alt: "HNC Healthcare Independence Day poster" },
     { src: "poster-13.webp", alt: "CJ Buildware poster: rain shower" },
     { src: "poster-24.webp", alt: "BEC Gandhi Jayanti poster" },
+    { src: "poster-29.webp", alt: "C.P. Ayurveda Hospital Merry Christmas poster" },
     { src: "poster-14.webp", alt: "CJ Buildware poster: Designed for pure excellence" },
     { src: "poster-15.webp", alt: "CJ Buildware poster: Feel the Art" },
     { src: "poster-22.webp", alt: "CJ Buildware Happy Onam poster" },
     { src: "poster-16.webp", alt: "CJ Buildware poster: Trim rim collection" },
+    { src: "poster-30.webp", alt: "CJ Buildware Merry Christmas poster" },
   ];
-  const START = 7;   // the poster in the middle when the wall first opens (0 = first)
+  const START = 8;   // the poster in the middle when the wall first opens (0 = first)
 
   // Scroll lengths, in screen heights: the burst, then how long the wall stays pinned to play with
   const LEN = { BURST: 0.6, HOLD: 1.0 };
