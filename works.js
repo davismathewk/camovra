@@ -612,19 +612,20 @@ const SPHERE = { CARDS: 30, SPIN: 70, BAND: 0.94, SIZE: 0.88 };   // SIZE: whole
   };
   const GLIDE_MS = 1000;   // Dec 21 (Davis): 650 too fast, 800 still a bit fast
   const worksY = () => section.getBoundingClientRect().top + window.scrollY;
-  const inHero = () => section.getBoundingClientRect().top > 2;
+  // Dec 26: within 6px of Works counts as Works, the stop posters.js owns: at 4px both scripts used to glide at once
+  const inHero = () => section.getBoundingClientRect().top > 6;
   const glide = () => {
-    if (gliding) return;
+    if (gliding || window.camovraGliding) return;   // Dec 26: one glide at a time on the whole page (posters.js glides too)
     const from = window.scrollY, to = worksY();
     if (reduce) { window.scrollTo({ top: to, behavior: "instant" }); onScrollWorks(); return; }
-    gliding = true;
+    gliding = true; window.camovraGliding = true;
     const t0 = performance.now();
     const ease = (x) => -(Math.cos(Math.PI * x) - 1) / 2;   // Dec 21: soft sine in-out (old cubic in-out started too slow, ease-out felt too quick)
     const step = (now) => {
       const k = Math.min(1, (now - t0) / GLIDE_MS);
       window.scrollTo({ top: from + (to - from) * ease(k), behavior: "instant" });
       if (k < 1) return requestAnimationFrame(step);
-      gliding = false;
+      gliding = false; window.camovraGliding = false;
       coolDown();
       onScrollWorks();
     };
@@ -656,17 +657,30 @@ const SPHERE = { CARDS: 30, SPIN: 70, BAND: 0.94, SIZE: 0.88 };   // SIZE: whole
     e.preventDefault();
     glide();
   };
-  let touchY = null;
-  window.addEventListener("touchstart", (e) => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  /* Dec 26 (Davis: the page position changed rapidly when starting to scroll on his phone): a phone
+     starts scrolling the page itself within the first few px of a swipe. The page used to be held only
+     after 10px, so the phone's own scroll had often begun and the glide then fought it. Now the page
+     is held from the very first move, a glide never starts once the phone is already scrolling
+     (settle() finishes that move when it stops), and the swipe that started a glide stays held until
+     the finger lifts, so its leftover movement can't nudge the page off Works. */
+  let touchY = null, touchHeld = false;
+  window.addEventListener("touchstart", (e) => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; touchHeld = false; }, { passive: true });
+  const touchOff = () => { if (touchHeld) { touchHeld = false; syncBlockers(); } };
+  window.addEventListener("touchend", touchOff, { passive: true });
+  window.addEventListener("touchcancel", touchOff, { passive: true });
   const onTouchMove = (e) => {
-    if (gliding) { if (e.cancelable) e.preventDefault(); return; }
+    if (gliding || touchHeld) { if (e.cancelable) e.preventDefault(); return; }
     if (touchY === null || !inHero() || html.classList.contains("intro-play")) return;
-    if (touchY - e.touches[0].clientY > 10) { if (e.cancelable) e.preventDefault(); touchY = null; glide(); }
+    const dy = touchY - e.touches[0].clientY;
+    if (dy < 0) return;                                // finger going down (scrolling up, pull to refresh): the phone's own
+    if (!e.cancelable) { touchY = null; return; }      // the phone is already scrolling: no glide on top of it
+    e.preventDefault();
+    if (dy > 10) { touchY = null; touchHeld = true; glide(); }
   };
   // These listeners can block scrolling, so they are only attached while in the hero.
   let blockersOn = false;
   const syncBlockers = () => {
-    const want = gliding || cool || !covered;
+    const want = gliding || cool || touchHeld || !covered;
     if (want === blockersOn) return;
     blockersOn = want;
     const fn = want ? "addEventListener" : "removeEventListener";

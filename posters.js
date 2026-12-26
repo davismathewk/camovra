@@ -411,18 +411,18 @@
   let gliding = false;
   const easeSine = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
   const glide = (to, ms) => {
-    if (gliding) return;
+    if (gliding || window.camovraGliding) return;   // Dec 26: one glide at a time on the whole page (works.js glides too)
     const from = window.scrollY;
     if (Math.abs(to - from) < 2) return;
     if (reduce) { window.scrollTo({ top: to, behavior: "instant" }); render(); return; }
-    gliding = true;
+    gliding = true; window.camovraGliding = true;
     const t0 = performance.now();
     const step = (now) => {
       const k = Math.min(1, (now - t0) / ms);
       window.scrollTo({ top: from + (to - from) * easeSine(k), behavior: "instant" });
       render();
       if (k < 1) return requestAnimationFrame(step);
-      gliding = false;
+      gliding = false; window.camovraGliding = false;
       coolDown();
     };
     requestAnimationFrame(step);
@@ -479,12 +479,15 @@
     if (e.deltaY > 0 && canDown()) { e.preventDefault(); go(true); }
     else if (e.deltaY < 0 && canUp()) { e.preventDefault(); go(false); }
   };
-  let tY = null, tX = 0, tSide = false;
-  const onTouchStart = (e) => { tSide = false; tY = e.touches.length === 1 ? e.touches[0].clientY : null; tX = tY === null ? 0 : e.touches[0].clientX; };
+  // Dec 26: tHeld = this swipe started a move, so it stays held until the finger lifts (its leftover
+  // movement used to nudge the page off the stop, and the next swipe then fought the phone's own scroll)
+  let tY = null, tX = 0, tSide = false, tHeld = false;
+  const onTouchStart = (e) => { tSide = false; tHeld = false; tY = e.touches.length === 1 ? e.touches[0].clientY : null; tX = tY === null ? 0 : e.touches[0].clientX; };
+  const onTouchEnd = () => { tHeld = false; };
   // Dec 18: while the wall is up, a sideways touch moves only the posters (the page must not pan up/down with it)
   const wallUp = () => burstDone && secTop() > -(LEN.BURST + LEN.HOLD) * vh;
   const onTouchMove = (e) => {
-    if (gliding) { if (e.cancelable) e.preventDefault(); return; }
+    if (gliding || tHeld) { if (e.cancelable) e.preventDefault(); return; }
     if (tSide) { if (e.cancelable) e.preventDefault(); return; }
     if (tY === null || html.classList.contains("ps-box-open") || e.defaultPrevented) return;
     const dy = tY - e.touches[0].clientY, dx = tX - e.touches[0].clientX;
@@ -498,8 +501,12 @@
       return;
     }
     if (worksBusy()) { if (dy > 0 && atWorks() && e.cancelable) e.preventDefault(); return; }
-    if (dy > 0 && canDown()) { if (e.cancelable) e.preventDefault(); tY = null; go(true); }
-    else if (dy < 0 && canUp()) { if (e.cancelable) e.preventDefault(); tY = null; go(false); }
+    const down = dy > 0 && canDown();
+    if (!down && !(dy < 0 && canUp())) return;
+    // Dec 26: if the phone already scrolls the page itself, never glide on top of it (they fought:
+    // the page jumped back and forth); settle() finishes the move once that scroll stops
+    if (!e.cancelable) { tY = null; return; }
+    e.preventDefault(); tY = null; tHeld = true; go(down);
   };
   const onKey = (e) => {
     if (html.classList.contains("ps-box-open") || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -537,7 +544,10 @@
     window[fn]("wheel", onWheel, { passive: false });
     window[fn]("touchstart", onTouchStart, { passive: true });
     window[fn]("touchmove", onTouchMove, { passive: false });
+    window[fn]("touchend", onTouchEnd, { passive: true });
+    window[fn]("touchcancel", onTouchEnd, { passive: true });
     window[fn]("keydown", onKey);
+    tHeld = false;
   };
   let listening = false;
   new IntersectionObserver((entries) => {
