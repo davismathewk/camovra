@@ -30,15 +30,9 @@
     { in: ".ct-info", find: "one working day", shape: "circle", phone: "under" },
     // Dec 20 (Davis: "bring more writings with the violet pen")
     // Dec 21: "tied to a goal" underline removed with its row (Davis kept 4 rows in Them vs Us)
-    { in: ".about-copy p:last-of-type", find: "professional excellence", shape: "under", phone: false },
-    // About Us, more (Dec 20, Davis: "underline and circle important words and points in the about us page")
-    { in: ".about-copy p:nth-of-type(2)", find: "Branding", shape: "circle", phone: false },
-    { in: ".about-copy p:nth-of-type(2)", find: "Social Media Promotions", shape: "under", phone: false },
-    { in: ".about-copy p:nth-of-type(2)", find: "capture attention", shape: "under" },
+    // About Us (Dec 26, Davis "reduce the violet markings"): only CAMOVRA ADVERTISING, "stand out" and "cinematic visuals" kept
     { in: ".about-copy p:nth-of-type(2)", find: "stand out", shape: "circle", phone: false },
     { in: ".about-copy p:last-of-type", find: "cinematic visuals", shape: "under" },
-    { in: ".about-copy p:last-of-type", find: "creativity", shape: "circle", phone: false },
-    { in: ".about-copy p:last-of-type", find: "innovation", shape: "circle", phone: false },
     { in: ".ct-title .ct-us", shape: "under" },
   ];
 
