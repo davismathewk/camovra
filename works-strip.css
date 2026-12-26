@@ -394,8 +394,8 @@ html.works-strip .works .ws-info { display: none !important; }
 
 /* Dec 21 (Davis "give it black background instead of yellow for this page"): the "Get in touch" nav
    button is black with off-white text while the nav sits over Works; yellow everywhere else. */
-html.works-strip.nav-over-works .site-header .nav-contact,
-html.works-strip.nav-over-works .site-header .nav-contact:hover { background: #1c1d20 !important; color: #f6f6f6 !important; border-color: #1c1d20 !important; }
+html.works-strip.nav-over-works .site-header .nav-contact { background: #b0164e !important; color: #fff !important; border-color: #b0164e !important; }
+html.works-strip.nav-over-works .site-header .nav-contact:hover { background: #8f1240 !important; color: #fff !important; border-color: #8f1240 !important; }
 
 /* Dec 21 (Davis "remove this completely"): no posters on Works at all (FAN = false in works-strip.js),
    and the bottom poster row and small "Our Works" title stay hidden on every screen. */
@@ -533,5 +533,5 @@ html.works-strip .pen-note--swipe { display: none !important; }
    top, no logo, black "Get in touch". html.nav-centred is set by the last block of works-strip.js. */
 html.nav-centred .site-header .brand { display: none; }
 html.nav-centred .site-header .header-row { justify-content: center; }
-html.nav-centred .site-header .nav-contact,
-html.nav-centred .site-header .nav-contact:hover { background: #1c1d20 !important; color: #f6f6f6 !important; border-color: #1c1d20 !important; }
+html.nav-centred .site-header .nav-contact { background: #b0164e !important; color: #fff !important; border-color: #b0164e !important; }
+html.nav-centred .site-header .nav-contact:hover { background: #8f1240 !important; color: #fff !important; border-color: #8f1240 !important; }

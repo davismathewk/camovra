@@ -1,0 +1,58 @@
+/* Slowly changing pastel backgrounds after the hero (Dec 26, Davis). Colours and timing: pastel.js.
+   One colour layer sits still behind the whole page, and every section after the hero is
+   see-through on top of it, so all sections share one colour and no seam can show.
+   The hero stays off-white and the tagline page stays black.
+   To remove: delete pastel.css + pastel.js and their two tags in index.html.
+   Backup of index.html before: backups/before-pastel. */
+.pastel-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.pastel-bg i { position: absolute; inset: 0; }
+.pastel-bg i + i { opacity: 0; }        /* the next colour: pastel.js fades it in, then it becomes the base */
+.pastel-bg--page {
+  position: fixed;
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;                       /* also covers the strip behind a phone's sliding address bar */
+}
+
+html.pastel .works,
+html.pastel .works-gap,
+html.pastel .posters,
+html.pastel #services.offer,
+html.pastel #why,
+html.pastel #clients,
+html.pastel #team,
+html.pastel #about,
+html.pastel #contact,
+html.pastel .site-footer { background: transparent; }
+
+/* Nav: its own copy of the colour, so page content scrolling under it stays hidden.
+   Clear over the hero, the tagline page and Works, as before. */
+html.pastel.hero-covered .site-header { background-color: transparent; }
+.site-header > .pastel-bg { opacity: 0; transition: opacity 380ms ease; }
+html.hero-covered:not(.nav-over-works):not(.tagline-on) .site-header > .pastel-bg { opacity: 1; }
+
+/* Phone menu page: the nav's colour layer stretches down behind the open menu. */
+@media (max-width: 720px) {
+  html.pastel.hero-covered:not(.tagline-on) .site-header:has(.site-nav.is-open) > .pastel-bg {
+    bottom: calc(64px - 100svh);
+    opacity: 1;
+    transition: none;
+  }
+  html.pastel.hero-covered:not(.tagline-on) .site-header:has(.site-nav.is-open) .site-nav.is-open { background: transparent; }
+}
+
+/* Veil behind an opened Works video: the page colour instead of off-white. */
+html.pastel .wst-shade { background: transparent; }
+.wst-shade > .pastel-bg { opacity: 0.88; }
+
+/* The off-white halo around the pen notes on Works would show as a pale smudge on a colour. */
+html.pastel .works .pen-note { text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header > .pastel-bg { transition: none; }
+}

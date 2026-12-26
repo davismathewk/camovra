@@ -2994,12 +2994,12 @@ html .works-intro .works-hint { color: #7a5f00; }  /* yellow hint was 1.4:1 on w
   padding: 0.55em 1.05em;
   margin-block: -0.55em;  /* the box doesn't make the bar taller */
   border-radius: var(--radius);
-  background: var(--yellow);
-  color: #221f1e;
+  background: #b0164e;   /* Dec 26 (Davis): dark pink on every section, same as NOTICE and PREV/NEXT (was yellow, black after the hero) */
+  color: #fff;
   text-decoration: none;
   transition: background-color 150ms ease;
 }
-.nav-list .nav-contact:hover { background: color-mix(in srgb, var(--yellow) 85%, #000); color: #221f1e; }
+.nav-list .nav-contact:hover { background: #8f1240; color: #fff; }
 /* Hero artboard on the margins (desktop). Positions were measured from rendered ink, so the
    letters themselves (not their boxes) sit on 4.8vw and end at 100% - 5.1vw. */
 @media (min-width: 861px) {
