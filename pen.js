@@ -33,6 +33,7 @@
     // About Us (Dec 26, Davis "reduce the violet markings"): only CAMOVRA ADVERTISING, "stand out" and "cinematic visuals" kept
     { in: ".about-copy p:nth-of-type(2)", find: "stand out", shape: "circle", phone: false },
     { in: ".about-copy p:last-of-type", find: "cinematic visuals", shape: "under" },
+    { in: ".about-copy p:last-of-type", find: "creativity", shape: "circle", phone: false }, // Dec 26 Davis "add one more circle"
     { in: ".ct-title .ct-us", shape: "under" },
   ];
 
