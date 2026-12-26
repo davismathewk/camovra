@@ -4458,3 +4458,9 @@ html { scroll-padding-top: var(--header-h, 64px); }
 .js:not(.past-hero) .nav-home { opacity: 0; visibility: hidden; }
 @media (max-width: 720px) { .js:not(.past-hero) .nav-home { display: none; } }
 @media (prefers-reduced-motion: reduce) { .nav-home { transition: none; } }
+
+/* Dec 26 (Davis: bring "They notice." down, aligned): its baseline sits on the bottom of THE and
+   its left edge on the straight edge of the D in BRAND. Desktop only. */
+@media (min-width: 861px) {
+  .hero .hero-grid .hero-lede-poster { left: 78.62vw; top: 33.53vw; }
+}
