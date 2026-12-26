@@ -688,7 +688,7 @@ const SPHERE = { CARDS: 30, SPIN: 70, BAND: 0.94, SIZE: 0.88 };   // SIZE: whole
   let settleT = null;
   const settle = () => {
     if (gliding) return;
-    const t = section.getBoundingClientRect().top, vh = window.innerHeight;
+    const t = section.getBoundingClientRect().top, vh = window.camovraVH ? window.camovraVH() : window.innerHeight;   // Dec 25: the CSS screen height (index.html)
     if (t <= 2 || t >= vh - 1) return;
     if (html.classList.contains("intro-play")) { settleT = setTimeout(settle, 300); return; }
     // Scrolling back UP is never taken over (Dec 16, Davis: "make that scroll smooth, it should not

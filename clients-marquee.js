@@ -69,9 +69,10 @@
 
   build();
   window.addEventListener('load', timing);
-  let t;
+  let t, lastW = document.documentElement.clientWidth;
   window.addEventListener('resize', () => {
     clearTimeout(t);
-    t = setTimeout(() => { build(); timing(); }, 150);
+    // Dec 25: only when the width changes (a phone's browser bar sliding in/out restarted the rows mid-scroll)
+    t = setTimeout(() => { const w = document.documentElement.clientWidth; if (w === lastW) return; lastW = w; build(); timing(); }, 150);
   });
 })();

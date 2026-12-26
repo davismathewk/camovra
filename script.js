@@ -975,7 +975,7 @@
     queued = false;
     const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 84;
     const r = sec.getBoundingClientRect();
-    const run = r.height - (window.innerHeight - hh);
+    const run = r.height - ((window.camovraVH ? window.camovraVH() : window.innerHeight) - hh);   // Dec 25: the pin is 100svh tall, so use the CSS screen height
     const p = run > 0 ? clamp((hh - r.top) / run) : 1;
     // Perf (Dec 14): nothing changes while Why is off screen (p stuck at 0 or 1): skip the writes.
     if (p === lastP) return;

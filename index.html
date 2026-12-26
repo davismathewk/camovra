@@ -32,19 +32,36 @@
       window.__introFailsafe = setTimeout(function () { d.classList.remove("intro-play"); }, 6000);
     }
   })(document.documentElement);
-  // Dec 24 (Davis "phone scrolling stutters"): on touch phones the browser bar sliding in and out while
-  // you scroll fires "resize" with only the height changed, and many scripts rebuilt their layout on it
-  // mid-scroll (a visible hitch). Height-only resizes on touch screens are dropped here, before any other
-  // listener sees them; the phone CSS sizes pages with svh, so nothing needs them. Width changes
-  // (rotating the phone) still go through. Remove this block to undo.
-  try {
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      var rw = window.innerWidth;
-      window.addEventListener("resize", function (e) {
-        if (window.innerWidth === rw) e.stopImmediatePropagation(); else rw = window.innerWidth;
-      }, true);
-    }
-  } catch (e) {}
+  // Dec 25 (Davis's iPhone screenshots): the screen height the scripts use. window.innerHeight can't be
+  // trusted on iPhones: while the page loads it can report a much bigger number (a zoomed-out layout,
+  // the browser bars) and no resize event follows. posters.js took that number, so it pulled the Works
+  // video up over the hero and spread "More" / "from us" into the middle of the poster wall.
+  // camovraVH() is the CSS 100svh (the screen with the browser bars showing), measured on a hidden
+  // probe, so the scripts and the CSS always agree. Falls back to innerHeight without svh support.
+  // Resizes: the browser bars sliding away and back while you scroll send resize events that change
+  // nothing here (the layout uses 100svh, which stays put), so those are stopped before any script
+  // re-measures mid-scroll. A resize that changes the width or the CSS screen height (turning the phone,
+  // a new window size, the page settling to its real size) always goes through. (The Dec 24 version
+  // stopped every height-only resize on touch screens, real ones too, so the page couldn't correct itself.)
+  (function () {
+    var probe = null;
+    window.camovraVH = function () {
+      if (!probe && document.body) {
+        probe = document.createElement("div");
+        probe.setAttribute("aria-hidden", "true");
+        probe.style.cssText = "position:fixed;left:0;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;z-index:-1";
+        document.body.appendChild(probe);
+      }
+      return (probe && probe.offsetHeight) || window.innerHeight;
+    };
+    var seenW = -1, seenH = -1;
+    document.addEventListener("DOMContentLoaded", function () { seenW = document.documentElement.clientWidth; seenH = window.camovraVH(); });
+    window.addEventListener("resize", function (e) {
+      var w = document.documentElement.clientWidth, h = window.camovraVH();
+      if (w === seenW && h === seenH) { e.stopImmediatePropagation(); return; }
+      seenW = w; seenH = h;
+    }, true);
+  })();
 </script>
 <link rel="stylesheet" href="styles.css?v=20261222bold">
 <link rel="stylesheet" href="works.css?v=20261220flat">
@@ -1044,16 +1061,16 @@
 </footer>
 
 
-<script src="script.js?v=20261222home" defer></script>
-<script src="tagline.js?v=20261221orig" defer></script>
-<script src="works.js?v=20261222soundguard" defer></script>
-<script src="works-strip.js?v=20261224smooth" defer></script>
-<script src="posters.js?v=20261223phone" defer></script>
+<script src="script.js?v=20261225iphone" defer></script>
+<script src="tagline.js?v=20261225iphone" defer></script>
+<script src="works.js?v=20261225iphone" defer></script>
+<script src="works-strip.js?v=20261225iphone" defer></script>
+<script src="posters.js?v=20261225iphone" defer></script>
 <script src="modals.js?v=20261219w" defer></script>
 <script src="offer.js?v=20261219b" defer></script>
 <script src="talk.js?v=20261221a" defer></script>
 <script src="hero-ink.js?v=20261210h" defer></script>
-<script src="clients-marquee.js?v=20261211b" defer></script>
+<script src="clients-marquee.js?v=20261225iphone" defer></script>
 <!-- Dec 18 (Davis): no bulb on About/Contact. <script src="bulb-fly.js?v=20261217nostatement" defer></script> -->
 <script src="tail-dark.js?v=20261217white" defer></script>
 <!-- why-art.js (star dust in the WHY US? square) removed Dec 17, Davis: "remove the art in the square of why us". File kept; add <script src="why-art.js" defer></script> back here to restore. -->

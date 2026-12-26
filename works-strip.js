@@ -363,7 +363,7 @@
       // top, sides curving down and off the bottom), with the videos closer together so the curve
       // reads as one unbroken semicircle (3 or so a side on screen). The bowl version: backup
       // works-before-dome-more.
-      const onPhone = window.innerWidth <= 700;   // Dec 23: phones get a flatter arc, the side videos lean less
+      const onPhone = document.documentElement.clientWidth <= 700;   // Dec 23: phones get a flatter arc, the side videos lean less (Dec 25: layout width, not innerWidth, which zoom can change)
       const ARC_STEP = onPhone ? 11 : 22;          // degrees between neighbours
       const ARC_R = onPhone ? 4.8 : 2.2;            // circle radius, in middle-video widths
       const ARC_SCALE = [1, 0.8, 0.66, 0.56, 0.48];
@@ -418,7 +418,7 @@
           t.b.style.opacity = op;
           // Dec 24: on screen where it is heading? (else the frame loop skips it and pauses its video)
           const half = mw * ARC_SCALE[k] * 0.6;
-          t.vis = op > 0 && Math.abs(RX * Math.sin(th)) - half < window.innerWidth / 2 && mainTop + RY * (1 - Math.cos(th)) < secH;
+          t.vis = op > 0 && Math.abs(RX * Math.sin(th)) - half < document.documentElement.clientWidth / 2 && mainTop + RY * (1 - Math.cos(th)) < secH;
           t.b.style.pointerEvents = k ? "auto" : "none";
           t.b.tabIndex = k ? 0 : -1;
         });
@@ -487,7 +487,9 @@
 
     build();
     let rs;
-    window.addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(build, 150); });
+    // Dec 25: rebuild only when the width changes (the browser bar sliding in/out only changes the height)
+    let builtW = document.documentElement.clientWidth;
+    window.addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { const w = document.documentElement.clientWidth; if (w === builtW) return; builtW = w; build(); }, 150); });
   };
 
   if (window.camovraWorks) init(window.camovraWorks);

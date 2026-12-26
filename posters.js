@@ -123,9 +123,12 @@
   const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const outBack = (x) => { const c1 = 1.35, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 
-  let vh = window.innerHeight, headH = 84, U = 1000, Rpx = 248, stepPx = 150;
+  // Dec 25: vh = the CSS 100svh (camovraVH in index.html), never window.innerHeight, which an iPhone can
+  // report far too big while loading: that moved the Works video over the hero and piled up "More" / "from us".
+  const screenH = () => (window.camovraVH ? window.camovraVH() : window.innerHeight);
+  let vh = screenH(), headH = 84, U = 1000, Rpx = 248, stepPx = 150;
   const size = () => {
-    vh = window.innerHeight;
+    vh = screenH();
     const vw = html.clientWidth;
     headH = view.offsetTop || 84;
     const avail = vh - headH;
@@ -545,6 +548,13 @@
 
   let rs = null;
   window.addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { size(); render(); }, 120); });
+  // Dec 25: also re-measure whenever the pinned stage (100svh) really changes height, even if the
+  // browser sends no resize event (iPhone browsers that lay the page out at another size first)
+  const stage = section.querySelector(".ps-stage");
+  if (stage && "ResizeObserver" in window) {
+    let stageH = stage.offsetHeight;
+    new ResizeObserver(() => { const h = stage.offsetHeight; if (h !== stageH) { stageH = h; size(); render(); } }).observe(stage);
+  }
   size();
   render();
 })();

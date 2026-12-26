@@ -229,7 +229,7 @@
     wants(section) {
       if (phase !== "idle") return false;
       const r = section.getBoundingClientRect();
-      if (r.bottom < window.innerHeight * 0.6) { finish(); return false; }   // landed further down the page: skip
+      if (r.bottom < (window.camovraVH ? window.camovraVH() : window.innerHeight) * 0.6) { finish(); return false; }   // landed further down the page: skip (Dec 25: CSS screen height, see index.html)
       return true;
     },
     play(section, main, startBurst, delay) {
