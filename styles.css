@@ -274,8 +274,8 @@ a {
 .hero {
   display: grid;
   align-items: center;
-  min-height: calc(100vh - var(--header-h, 84px));
-  min-height: calc(100svh - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-vh, 1vh)) - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
   padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
 }
 
@@ -979,15 +979,15 @@ a {
    Cards go horizontal: icon on the left, words on the right. The CTA band follows below. */
 @media (min-width: 961px) {
   .services {
-    padding-block: clamp(1.75rem, 6vh, 4.5rem);
+    padding-block: clamp(1.75rem, calc(6 * var(--one-vh, 1vh)), 4.5rem);
   }
 
   /* The two columns fill the screen exactly; the cards and the steps tile stretch to
      use all of it, and the CTA band starts just below the fold. */
   .services-layout {
-    --pad: clamp(1.75rem, 6vh, 4.5rem);
-    min-height: calc(100vh - 2 * var(--pad));
-    min-height: calc(100svh - 2 * var(--pad));
+    --pad: clamp(1.75rem, calc(6 * var(--one-vh, 1vh)), 4.5rem);
+    min-height: calc(calc(100 * var(--one-vh, 1vh)) - 2 * var(--pad));
+    min-height: calc(calc(100 * var(--one-svh, 1svh)) - 2 * var(--pad));
   }
 
   .services-main {
@@ -1001,24 +1001,24 @@ a {
   }
 
   .services-layout .services-head {
-    gap: clamp(0.375rem, 1vh, 0.75rem);
-    margin-bottom: clamp(1rem, 3.5vh, 2.25rem);
+    gap: clamp(0.375rem, calc(1 * var(--one-vh, 1vh)), 0.75rem);
+    margin-bottom: clamp(1rem, calc(3.5 * var(--one-vh, 1vh)), 2.25rem);
   }
 
   .process {
-    gap: clamp(0.375rem, 1vh, 0.75rem);
+    gap: clamp(0.375rem, calc(1 * var(--one-vh, 1vh)), 0.75rem);
   }
 
   .services-layout .section-title {
-    font-size: clamp(1.875rem, 5.6vh, 3.5rem);
+    font-size: clamp(1.875rem, calc(5.6 * var(--one-vh, 1vh)), 3.5rem);
   }
 
   .services-layout .services-intro {
-    font-size: clamp(0.9375rem, 2vh, 1.125rem);
+    font-size: clamp(0.9375rem, calc(2 * var(--one-vh, 1vh)), 1.125rem);
   }
 
   .services-layout .services-grid {
-    gap: clamp(0.625rem, 1.5vh, 1rem);
+    gap: clamp(0.625rem, calc(1.5 * var(--one-vh, 1vh)), 1rem);
   }
 
   .services-layout .service {
@@ -1028,14 +1028,14 @@ a {
     row-gap: 0.375rem;
     align-content: center; /* words sit in the middle of the taller card */
     align-items: center;
-    padding: clamp(0.875rem, 2.4vh, 1.5rem) clamp(1rem, 1.6vw, 1.5rem);
+    padding: clamp(0.875rem, calc(2.4 * var(--one-vh, 1vh)), 1.5rem) clamp(1rem, 1.6vw, 1.5rem);
     border-radius: 16px;
   }
 
   .services-layout .service-icon {
     grid-row: span 2;
-    width: clamp(42px, 6.4vh, 60px);
-    height: clamp(42px, 6.4vh, 60px);
+    width: clamp(42px, calc(6.4 * var(--one-vh, 1vh)), 60px);
+    height: clamp(42px, calc(6.4 * var(--one-vh, 1vh)), 60px);
     margin: 0;
     border-radius: 12px;
   }
@@ -1046,20 +1046,20 @@ a {
   }
 
   .services-layout .service-title {
-    font-size: clamp(1.0625rem, 2.7vh, 1.5rem);
+    font-size: clamp(1.0625rem, calc(2.7 * var(--one-vh, 1vh)), 1.5rem);
   }
 
   .services-layout .service-text {
     align-self: start;
-    font-size: clamp(0.875rem, 2vh, 1.0625rem);
+    font-size: clamp(0.875rem, calc(2 * var(--one-vh, 1vh)), 1.0625rem);
     line-height: 1.45;
   }
 
   .steps {
-    --g: clamp(0.75rem, 2vh, 1.5rem);
-    --dot: clamp(36px, 5.6vh, 54px);
-    margin-top: calc(clamp(1rem, 3.5vh, 2.25rem) - clamp(0.375rem, 1vh, 0.75rem));
-    padding: clamp(1rem, 2.6vh, 1.75rem) clamp(1rem, 1.6vw, 1.5rem);
+    --g: clamp(0.75rem, calc(2 * var(--one-vh, 1vh)), 1.5rem);
+    --dot: clamp(36px, calc(5.6 * var(--one-vh, 1vh)), 54px);
+    margin-top: calc(clamp(1rem, calc(3.5 * var(--one-vh, 1vh)), 2.25rem) - clamp(0.375rem, calc(1 * var(--one-vh, 1vh)), 0.75rem));
+    padding: clamp(1rem, calc(2.6 * var(--one-vh, 1vh)), 1.75rem) clamp(1rem, 1.6vw, 1.5rem);
   }
 
   .step-num {
@@ -1068,11 +1068,11 @@ a {
 
   .step-title {
     margin-top: calc(var(--dot) / 2 - 0.7em);
-    font-size: clamp(1.0625rem, 2.6vh, 1.375rem);
+    font-size: clamp(1.0625rem, calc(2.6 * var(--one-vh, 1vh)), 1.375rem);
   }
 
   .step-text {
-    font-size: clamp(0.875rem, 2vh, 1.0625rem);
+    font-size: clamp(0.875rem, calc(2 * var(--one-vh, 1vh)), 1.0625rem);
     line-height: 1.45;
   }
 }
@@ -1260,7 +1260,7 @@ a {
    sticky column always fits on screen. Floats gently; still with reduced motion. */
 .why-cat {
   display: block;
-  margin-top: clamp(1.5rem, 4vh, 2.75rem);
+  margin-top: clamp(1.5rem, calc(4 * var(--one-vh, 1vh)), 2.75rem);
   pointer-events: none;
 }
 
@@ -1268,7 +1268,7 @@ a {
   display: block;
   width: min(100%, 520px);
   height: auto;
-  max-height: min(36vh, 320px);
+  max-height: min(calc(36 * var(--one-vh, 1vh)), 320px);
   object-fit: contain;
   object-position: left bottom;
   /* The tail and phone cord run off the edges of the original photo: fade them out
@@ -1292,7 +1292,7 @@ a {
 @media (min-width: 961px) and (min-height: 760px) {
   .why-head {
     position: sticky;
-    top: clamp(5.5rem, 12vh, 8rem);
+    top: clamp(5.5rem, calc(12 * var(--one-vh, 1vh)), 8rem);
   }
 }
 
@@ -1698,8 +1698,8 @@ a {
 }
 
 .services-layout .service-icon.mg {
-  width: clamp(58px, 9vh, 80px);
-  height: clamp(58px, 9vh, 80px);
+  width: clamp(58px, calc(9 * var(--one-vh, 1vh)), 80px);
+  height: clamp(58px, calc(9 * var(--one-vh, 1vh)), 80px);
 }
 
 .service-icon.mg svg,
@@ -2176,7 +2176,7 @@ img.member-photo {
    To revert: restore styles.backup-before-hero-center-v2.css. */
 .hero {
   align-items: center;                          /* centre words + poster in the screen */
-  padding-block: clamp(0.5rem, 2vh, 2rem);      /* equal space above and below */
+  padding-block: clamp(0.5rem, calc(2 * var(--one-vh, 1vh)), 2rem);      /* equal space above and below */
 }
 .hero-grid { align-items: center; }             /* words centred on the ink */
 .hero-copy { align-self: center; }
@@ -2216,7 +2216,7 @@ img.member-photo {
   .hero-poster img { margin-top: -15.76%; margin-bottom: -10.73%; }
   /* "Bring the ink poster up a little" (Dec 8): extra space below lifts the whole row,
      words and poster together, so they stay centred on each other. */
-  .hero { padding-bottom: clamp(2.5rem, 9vh, 6rem); }
+  .hero { padding-bottom: clamp(2.5rem, calc(9 * var(--one-vh, 1vh)), 6rem); }
 }
 
 /* ---------- Puzzle in Why choose us (Dec 8, Davis) ----------
@@ -2419,19 +2419,19 @@ img.member-photo {
    screens (height = 3/4 of width) and 2 wide by 4 tall on phones (height = 2x width), so its
    width is capped by the screen height; the section is exactly one screen tall. */
 .team-scatter-wrap {
-  min-height: 100svh;
+  min-height: calc(100 * var(--one-svh, 1svh));
   display: grid;
   align-content: center;
   padding-block: 3rem;
 }
 .team-scatter-wrap .team-scatter {
   width: 100%;
-  max-width: min(1080px, calc((100svh - 7.5rem) * 4 / 3));
+  max-width: min(1080px, calc((calc(100 * var(--one-svh, 1svh)) - 7.5rem) * 4 / 3));
 }
 @media (max-width: 700px) {
   .team-scatter-wrap { padding-block: 1.5rem; }
   .team-scatter-wrap .team-scatter {
-    max-width: min(100%, calc((100svh - 4.5rem) / 2));
+    max-width: min(100%, calc((calc(100 * var(--one-svh, 1svh)) - 4.5rem) / 2));
   }
 }
 
@@ -2454,7 +2454,7 @@ img.member-photo {
 .team-wall-wrap {
   position: relative;
   z-index: 1;
-  min-height: 100svh;
+  min-height: calc(100 * var(--one-svh, 1svh));
   display: grid;
   align-content: center;
   padding: 2.5rem clamp(16px, 3vw, 40px);
@@ -2465,7 +2465,7 @@ img.member-photo {
 .team-wall {
   --gap: clamp(10px, 1.2vw, 18px);
   --cap: 3.25rem; /* room for a caption under a photo */
-  --u: min(780px, calc(100svh - 5rem - var(--cap)), calc((100vw - 6rem - 4 * var(--gap)) / 2.45));
+  --u: min(780px, calc(calc(100 * var(--one-svh, 1svh)) - 5rem - var(--cap)), calc((100vw - 6rem - 4 * var(--gap)) / 2.45));
   display: flex;
   justify-content: center;
   gap: var(--gap);
@@ -2532,7 +2532,7 @@ img.member-photo {
   .team-wall-wrap { padding: 1.25rem 16px; }
   .team-wall {
     --row: calc((100vw - 32px - 2 * var(--gap)) / 2.03); /* height of the 3-photo row */
-    --lead: min(calc(100vw - 32px), calc(100svh - 2.5rem - 3rem - var(--row) - 2 * 3.6rem - 3 * var(--gap)));
+    --lead: min(calc(100vw - 32px), calc(calc(100 * var(--one-svh, 1svh)) - 2.5rem - 3rem - var(--row) - 2 * 3.6rem - 3 * var(--gap)));
     display: grid;
     grid-template-columns: auto auto auto;
     grid-template-areas: "title title title" "lead lead lead" "s r a";
@@ -2706,8 +2706,8 @@ html .works-intro .works-hint { color: #7a5f00; }  /* yellow hint was 1.4:1 on w
   display: block;
   position: relative;
   container-type: inline-size;
-  --B: min(19vw, 30svh, 18rem);
-  --pw: min(680px, 48vw, calc((100svh - var(--header-h, 56px) - 2.5rem - var(--B) * 0.55) / 0.802));
+  --B: min(19vw, calc(30 * var(--one-svh, 1svh)), 18rem);
+  --pw: min(680px, 48vw, calc((calc(100 * var(--one-svh, 1svh)) - var(--header-h, 56px) - 2.5rem - var(--B) * 0.55) / 0.802));
   --pbox: calc(var(--pw) * 0.802);
   --top: 0px;
   --h1top: 0px;
@@ -2715,7 +2715,7 @@ html .works-intro .works-hint { color: #7a5f00; }  /* yellow hint was 1.4:1 on w
   padding-top: var(--top);
   padding-bottom: max(0px, calc(var(--B) * 0.6 - var(--pbox) * 0.2));
 }
-.hero { padding-block: clamp(0.75rem, 3vh, 2rem); }
+.hero { padding-block: clamp(0.75rem, calc(3 * var(--one-vh, 1vh)), 2rem); }
 
 .hero-grid .hero-poster {
   width: var(--pw);
@@ -2783,7 +2783,7 @@ html .works-intro .works-hint { color: #7a5f00; }  /* yellow hint was 1.4:1 on w
   .hero-grid {
     --B: min(25cqw, 12rem);
     --S: min(18cqw, 7rem);
-    --pw: min(112cqw, 560px, calc((100svh - var(--header-h, 56px) - var(--S) - var(--B) * 0.5 - 7rem) / 0.985));
+    --pw: min(112cqw, 560px, calc((calc(100 * var(--one-svh, 1svh)) - var(--header-h, 56px) - var(--S) - var(--B) * 0.5 - 7rem) / 0.985));
     --pbox: calc(var(--pw) * 0.985);
     --h1top: 1.9rem;
     --top: calc(1.9rem + var(--S) * 0.9);
@@ -2824,7 +2824,7 @@ html .works-intro .works-hint { color: #7a5f00; }  /* yellow hint was 1.4:1 on w
     margin-top: calc(-1 * var(--header-h, 55px));
     padding: 0;
     min-height: 0;
-    height: max(54.1vw, 100svh);    /* fills the screen; the composition sits at the bottom */
+    height: max(54.1vw, calc(100 * var(--one-svh, 1svh)));    /* fills the screen; the composition sits at the bottom */
   }
   /* The composition is a 1600 x 865 "artboard" (54.1vw tall) pinned to the bottom of the
      hero, so BRAND always meets the bottom edge of the first screen, as in the reference. */
@@ -3183,16 +3183,16 @@ html { scroll-padding-top: var(--header-h, 64px); }
    fit under the nav on a laptop. Card insides scale with the card (cqi = % of the card width).
    Hover (or keyboard focus) swaps "Learn more" for the service's one-line description.
    Revert: backups/services-before-fit-hover/ */
-.services { padding-block: clamp(1.25rem, 3.5vh, 2.5rem) clamp(1.5rem, 4vh, 3.5rem); }
+.services { padding-block: clamp(1.25rem, calc(3.5 * var(--one-vh, 1vh)), 2.5rem) clamp(1.5rem, calc(4 * var(--one-vh, 1vh)), 3.5rem); }
 #services .services-head { display: block; margin-bottom: 0; }
 #services-title { font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem); }
 
-.sv-fan { align-items: flex-start; padding: clamp(3.5rem, 13vh, 7rem) 0 clamp(2rem, 6vh, 4rem); }
+.sv-fan { align-items: flex-start; padding: clamp(3.5rem, calc(13 * var(--one-vh, 1vh)), 7rem) 0 clamp(2rem, calc(6 * var(--one-vh, 1vh)), 4rem); }
 .sv-item {
   container-type: inline-size;
-  flex-basis: min(23%, 40vh);
-  margin-left: calc(-1 * min(4.5%, 7.8vh));
-  margin-top: calc(var(--i) * min(2.2vw, 3.6vh));  /* the step down, as margin so the row's height includes it */
+  flex-basis: min(23%, calc(40 * var(--one-vh, 1vh)));
+  margin-left: calc(-1 * min(4.5%, calc(7.8 * var(--one-vh, 1vh))));
+  margin-top: calc(var(--i) * min(2.2vw, calc(3.6 * var(--one-vh, 1vh))));  /* the step down, as margin so the row's height includes it */
   transform: none;
 }
 .service-open.sv-card {
@@ -3253,18 +3253,18 @@ html { scroll-padding-top: var(--header-h, 64px); }
    Revert: backups/services-before-one-screen/ */
 .services {
   box-sizing: border-box;
-  min-height: calc(100vh - var(--header-h, 84px));
-  min-height: calc(100svh - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-vh, 1vh)) - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-block: clamp(1.25rem, 3.5vh, 3rem) clamp(1rem, 3vh, 2.5rem);
+  padding-block: clamp(1.25rem, calc(3.5 * var(--one-vh, 1vh)), 3rem) clamp(1rem, calc(3 * var(--one-vh, 1vh)), 2.5rem);
 }
 .services > .container { width: 100%; box-sizing: border-box; }
-#services .services-head { margin-bottom: clamp(0.75rem, 3vh, 2rem); }   /* keeps the 3D art clear of the heading */
-.sv-fan { padding-top: clamp(3.5rem, 12.5vh, 10rem); }
-.sv-item { flex-basis: min(23%, 37vh); margin-left: calc(-1 * min(4.5%, 7.2vh)); }
-.sv-detail { margin-top: clamp(0.75rem, 3vh, 2rem); }
+#services .services-head { margin-bottom: clamp(0.75rem, calc(3 * var(--one-vh, 1vh)), 2rem); }   /* keeps the 3D art clear of the heading */
+.sv-fan { padding-top: clamp(3.5rem, calc(12.5 * var(--one-vh, 1vh)), 10rem); }
+.sv-item { flex-basis: min(23%, calc(37 * var(--one-vh, 1vh))); margin-left: calc(-1 * min(4.5%, calc(7.2 * var(--one-vh, 1vh)))); }
+.sv-detail { margin-top: clamp(0.75rem, calc(3 * var(--one-vh, 1vh)), 2rem); }
 @media (max-width: 1000px) {
   .sv-fan { padding-top: 4.75rem; padding-bottom: 3.5rem; }
   .sv-item { flex-basis: min(76vw, 420px); margin-left: 0; }
@@ -3280,10 +3280,10 @@ html { scroll-padding-top: var(--header-h, 64px); }
    gradient + backdrop blur, a thin light border, a top highlight and a soft diagonal sheen.
    Card width = a quarter of the row (5 cards - 4 overlaps of 25% = 4 card widths), capped by
    the screen height so the section still fits one screen. Revert: backups/services-before-glass-row/ */
-.sv-fan { --tilt: 0deg; align-items: flex-end; padding-top: clamp(4rem, 15vh, 11rem); }
+.sv-fan { --tilt: 0deg; align-items: flex-end; padding-top: clamp(4rem, calc(15 * var(--one-vh, 1vh)), 11rem); }
 .sv-item {
-  flex-basis: min(25%, 50vh);
-  margin-left: calc(-0.25 * min(25%, 50vh));   /* overlap = a quarter of the card width */
+  flex-basis: min(25%, calc(50 * var(--one-vh, 1vh)));
+  margin-left: calc(-0.25 * min(25%, calc(50 * var(--one-vh, 1vh))));   /* overlap = a quarter of the card width */
   margin-top: 0;
 }
 .sv-item:first-child { margin-left: 0; }
@@ -3345,19 +3345,19 @@ html { scroll-padding-top: var(--header-h, 64px); }
    exactly. Under the cards: big two-line type like his "GROWTH / DIGITAL SOLUTIONS"
    reference (light line, bold caps line), with the description on the right.
    Revert: backups/services-before-big-type/ */
-.services { padding-block: clamp(0.75rem, 2.5vh, 2rem) clamp(1rem, 3vh, 2.5rem); }
+.services { padding-block: clamp(0.75rem, calc(2.5 * var(--one-vh, 1vh)), 2rem) clamp(1rem, calc(3 * var(--one-vh, 1vh)), 2.5rem); }
 #services .services-head { margin: 0; }
 .sv-fan {
   --tilt: -14deg;
   align-items: flex-start;
   /* side padding = how far the tilted corners stick out, so they stay inside the margins */
-  padding: calc(0.2 * min(28vw, 45vh)) calc(0.075 * min(28vw, 45vh)) calc(0.13 * min(28vw, 45vh));
+  padding: calc(0.2 * min(28vw, calc(45 * var(--one-vh, 1vh)))) calc(0.075 * min(28vw, calc(45 * var(--one-vh, 1vh)))) calc(0.13 * min(28vw, calc(45 * var(--one-vh, 1vh))));
 }
 .sv-item {
-  --w: min(28%, 45vh);
+  --w: min(28%, calc(45 * var(--one-vh, 1vh)));
   flex-basis: var(--w);
   margin-left: calc((100% - 5 * var(--w)) / 4);                    /* negative: the overlap */
-  margin-top: calc(var(--i) * 0.06 * min(28vw, 45vh));             /* step down to the right */
+  margin-top: calc(var(--i) * 0.06 * min(28vw, calc(45 * var(--one-vh, 1vh))));             /* step down to the right */
 }
 .sv-item:first-child { margin-left: 0; }
 .service-open.sv-card { aspect-ratio: 1.42; transform: rotate(var(--tilt)); }
@@ -3381,7 +3381,7 @@ html { scroll-padding-top: var(--header-h, 64px); }
 }
 .sv-head {
   margin: 0;
-  font-size: clamp(2rem, min(4.4vw, 7.6vh), 5rem);
+  font-size: clamp(2rem, min(4.4vw, calc(7.6 * var(--one-vh, 1vh))), 5rem);
   line-height: 0.95;
   letter-spacing: -0.045em;
   text-transform: uppercase;
@@ -3453,7 +3453,7 @@ html { scroll-padding-top: var(--header-h, 64px); }
 /* Services v4d: level row (Dec 11, Davis): every tilted card on the same line, no step down
    from left to right. Each card keeps its own -14deg tilt. Revert: backups/services-before-level-row/ */
 .sv-item { margin-top: 0; }
-.sv-detail { margin-top: clamp(1.5rem, 5vh, 3.5rem); }   /* clear air between the cards and the big type */
+.sv-detail { margin-top: clamp(1.5rem, calc(5 * var(--one-vh, 1vh)), 3.5rem); }   /* clear air between the cards and the big type */
 
 /* Services v4e: slow glide + upright hovered card (Dec 11, Davis)
    Neighbours glide aside slowly (0.85s ease-in-out, no overshoot) and the hovered card turns
@@ -3542,7 +3542,7 @@ html { scroll-padding-top: var(--header-h, 64px); }
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   text-align: center;
   padding-bottom: calc(1.4 * var(--desc-size) + 0.7rem);   /* room for the one-line description */
-  margin-top: clamp(1rem, 3.2vh, 2.5rem);
+  margin-top: clamp(1rem, calc(3.2 * var(--one-vh, 1vh)), 2.5rem);
 }
 .sv-head-stack { position: relative; display: grid; justify-items: center; width: 100%; }
 .sv-head-stack > .sv-head { grid-area: 1 / 1; color: #6f1422; }   /* Davis swatch */
@@ -3592,9 +3592,9 @@ html { scroll-padding-top: var(--header-h, 64px); }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(100vh - var(--header-h, 84px));
-  min-height: calc(100svh - var(--header-h, 84px));
-  padding-block: clamp(2rem, 5vh, 3.5rem);
+  min-height: calc(calc(100 * var(--one-vh, 1vh)) - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
+  padding-block: clamp(2rem, calc(5 * var(--one-vh, 1vh)), 3.5rem);
   overflow-x: clip;               /* the rows are wider than the screen: never a sideways scroll */
   --tile: clamp(44px, 3.9vw, 60px);
 }
@@ -3603,7 +3603,7 @@ html { scroll-padding-top: var(--header-h, 64px); }
   gap: 0.5rem;
   justify-items: center;
   text-align: center;
-  margin-bottom: clamp(1.75rem, 5vh, 3rem);
+  margin-bottom: clamp(1.75rem, calc(5 * var(--one-vh, 1vh)), 3rem);
 }
 .clients-head .eyebrow,
 .clients-head .section-title,
@@ -3654,14 +3654,14 @@ html { scroll-padding-top: var(--header-h, 64px); }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(0.875rem, 2.2vh, 1.5rem) clamp(1.5rem, 3vw, 2.75rem);
+  gap: clamp(0.875rem, calc(2.2 * var(--one-vh, 1vh)), 1.5rem) clamp(1.5rem, 3vw, 2.75rem);
 }
 .clients.has-marquee .clients-grid { display: none; }
 
 /* Moving rows: full screen width, faded at both edges. */
 .clients-marquee {
   display: grid;
-  gap: clamp(1rem, 3vh, 1.75rem);
+  gap: clamp(1rem, calc(3 * var(--one-vh, 1vh)), 1.75rem);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
 }
@@ -3708,12 +3708,12 @@ html { scroll-padding-top: var(--header-h, 64px); }
 @media (min-width: 1001px) {
   .sv-fan.is-wall {
     /* wall box: 236 x 90 design units (square units, so card shapes never stretch); --H is its height */
-    --H: clamp(300px, min(54vh, 33vw), 600px);
+    --H: clamp(300px, min(calc(54 * var(--one-vh, 1vh)), 33vw), 600px);
     position: relative;
     display: block;
     width: calc(var(--H) * 236 / 90);
     height: var(--H);
-    margin: clamp(0.5rem, 2vh, 2rem) auto 0;
+    margin: clamp(0.5rem, calc(2 * var(--one-vh, 1vh)), 2rem) auto 0;
     padding: 0;
     perspective: 1600px;
   }
@@ -3887,22 +3887,22 @@ html { scroll-padding-top: var(--header-h, 64px); }
   src: url("assets/fonts/anton-latin.woff2") format("woff2");
 }
 .why.why-us {
-  min-height: calc(100vh - var(--header-h, 84px));
-  min-height: calc(100svh - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-vh, 1vh)) - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
   display: grid;
   place-items: center;
-  padding: clamp(1.5rem, 5vh, 3.5rem) max(16px, 5vw);
+  padding: clamp(1.5rem, calc(5 * var(--one-vh, 1vh)), 3.5rem) max(16px, 5vw);
   overflow: clip;
 }
 .why-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(3rem, 10vh, 6rem);
+  gap: clamp(3rem, calc(10 * var(--one-vh, 1vh)), 6rem);
 }
 .why-poster {
   position: relative;
-  font-size: min(24svh, 27vw);
+  font-size: min(calc(24 * var(--one-svh, 1svh)), 27vw);
 }
 .why-big {
   margin: 0;
@@ -3960,7 +3960,7 @@ html { scroll-padding-top: var(--header-h, 64px); }
   border-radius: 0.25em;
 }
 @media (max-width: 560px) {
-  .why-poster { font-size: min(22svh, 34vw); }
+  .why-poster { font-size: min(calc(22 * var(--one-svh, 1svh)), 34vw); }
   .why-close br { display: none; }
   .why-chips li:nth-child(2) { --x: -30% !important; }
   .why-chips li:nth-child(3) { --x: -26% !important; }
@@ -3977,9 +3977,9 @@ html { scroll-padding-top: var(--header-h, 64px); }
 .why-pin > .why-stage,
 .why-join {
   box-sizing: border-box;
-  min-height: calc(100vh - var(--header-h, 84px));
-  min-height: calc(100svh - var(--header-h, 84px));
-  padding: clamp(1.5rem, 5vh, 3.5rem) max(16px, 5vw);
+  min-height: calc(calc(100 * var(--one-vh, 1vh)) - var(--header-h, 84px));
+  min-height: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
+  padding: clamp(1.5rem, calc(5 * var(--one-vh, 1vh)), 3.5rem) max(16px, 5vw);
   justify-content: center;
 }
 .why-join {
@@ -3987,11 +3987,11 @@ html { scroll-padding-top: var(--header-h, 64px); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1rem, 3vh, 2rem);
+  gap: clamp(1rem, calc(3 * var(--one-vh, 1vh)), 2rem);
 }
 .wj-svg {
   display: block;
-  width: min(84vw, calc((100svh - var(--header-h, 84px)) * 0.62 * 1.35));
+  width: min(84vw, calc((calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px)) * 0.62 * 1.35));
   height: auto;
   overflow: visible;
 }
@@ -4015,12 +4015,12 @@ html { scroll-padding-top: var(--header-h, 64px); }
 }
 .wj-cap mark { background: #6f1422; color: #fff; padding: 0.02em 0.3em 0.08em; border-radius: 0.25em; }
 
-.why-us.is-scrub { height: calc(250vh); height: 250svh; }
+.why-us.is-scrub { height: calc(calc(250 * var(--one-vh, 1vh))); height: calc(250 * var(--one-svh, 1svh)); }
 .why-us.is-scrub .why-pin {
   position: sticky;
   top: var(--header-h, 84px);
-  height: calc(100vh - var(--header-h, 84px));
-  height: calc(100svh - var(--header-h, 84px));
+  height: calc(calc(100 * var(--one-vh, 1vh)) - var(--header-h, 84px));
+  height: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
   overflow: clip;
 }
 .why-us.is-scrub .why-pin > .why-stage,
@@ -4137,7 +4137,7 @@ html { scroll-padding-top: var(--header-h, 64px); }
 /* Phone ring (Dec 13): smaller words and two-line chips so the ring of chips fits around WHY US?
    between the screen edges and above the closing line. */
 @media (max-width: 560px) {
-  .why-poster { font-size: min(19svh, 24vw); }
+  .why-poster { font-size: min(calc(19 * var(--one-svh, 1svh)), 24vw); }
   .why-chips li { font-size: 0.74rem; }
   .why-chips .why-chip { white-space: normal; max-width: 6.4em; text-align: center; line-height: 1.1; }
 }
@@ -4361,15 +4361,15 @@ html { scroll-padding-top: var(--header-h, 64px); }
 /* Dec 16 (Davis): Clients is about HALF a screen tall, not a full one (exception to the
    one-screen-per-section rule). Delete this block to go back to full screen. */
 .clients {
-  min-height: 50vh;
-  min-height: 50svh;
-  padding-block: clamp(1.25rem, 3vh, 2rem);
+  min-height: calc(50 * var(--one-vh, 1vh));
+  min-height: calc(50 * var(--one-svh, 1svh));
+  padding-block: clamp(1.25rem, calc(3 * var(--one-vh, 1vh)), 2rem);
 }
-.clients-head { margin-bottom: clamp(1.25rem, 3.5vh, 2rem); }
+.clients-head { margin-bottom: clamp(1.25rem, calc(3.5 * var(--one-vh, 1vh)), 2rem); }
 
 /* Clear gap between Clients and Why Us (Dec 16, Davis: "don't put Our Clients so close to Why Us").
    Extra off-white space under the logo rows; Why Us's off-white to black fade starts after it. */
-.clients { padding-bottom: clamp(96px, 18vh, 170px); }
+.clients { padding-bottom: clamp(96px, calc(18 * var(--one-vh, 1vh)), 170px); }
 
 /* ---------- Why Us -> logo (Dec 16, Davis: replaces the puzzle join) ----------
    cam + lens O + vra lock into the Camovra logo (same drawing as the nav logo).
@@ -4377,7 +4377,7 @@ html { scroll-padding-top: var(--header-h, 64px); }
    like the dark nav logo. Layout of .why-join (one screen, centred) is unchanged. */
 .wl-svg {
   display: block;
-  width: min(86vw, 60rem, calc((100svh - var(--header-h, 84px)) * 0.55 * 4.87));
+  width: min(86vw, 60rem, calc((calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px)) * 0.55 * 4.87));
   height: auto;
   overflow: visible;
 }
@@ -4422,20 +4422,26 @@ html { scroll-padding-top: var(--header-h, 64px); }
     align-items: center;
     justify-content: center;
     column-gap: clamp(5rem, 9vw, 10rem);
-    row-gap: clamp(2rem, 7vh, 4.5rem);
+    row-gap: clamp(2rem, calc(7 * var(--one-vh, 1vh)), 4.5rem);
   }
-  .why-us .why-poster { grid-area: big; font-size: min(22svh, 15vw); }
+  .why-us .why-poster { grid-area: big; font-size: min(calc(22 * var(--one-svh, 1svh)), 15vw); }
   .why-us .why-vs { grid-area: vs; }
   .why-us .why-close { grid-area: close; justify-self: center; }
 }
 @media (max-width: 899px) {
-  .why-us .why-stage { gap: clamp(1.4rem, 4vh, 2.6rem); }
-  .why-us .why-poster { font-size: min(13svh, 22vw); }
+  .why-us .why-stage { gap: clamp(1.4rem, calc(4 * var(--one-vh, 1vh)), 2.6rem); }
+  .why-us .why-poster { font-size: min(calc(13 * var(--one-svh, 1svh)), 22vw); }
   .why-vs th, .why-vs td { padding: 0.55em 0.9em; }
 }
 @media (max-width: 899px) and (max-height: 720px) {
-  .why-us .why-poster { font-size: min(10.5svh, 22vw); }
+  .why-us .why-poster { font-size: min(calc(10.5 * var(--one-svh, 1svh)), 22vw); }
   .why-us .why-stage { gap: 1.1rem; }
+}
+/* Dec 28: the same while Chrome on iPhone has the screen height pinned (index.html head script),
+   so these don't switch on and off as its bar slides. :where() keeps the specificity the same. */
+@media (max-width: 899px) {
+  :where(html.pin-h720) .why-us .why-poster { font-size: min(calc(10.5 * var(--one-svh, 1svh)), 22vw); }
+  :where(html.pin-h720) .why-us .why-stage { gap: 1.1rem; }
 }
 
 /* Dec 21 (Davis): "Don't just exist" in burgundy (the hero ink colour) and "NOTICE" in the dark pink
@@ -4447,8 +4453,8 @@ html { scroll-padding-top: var(--header-h, 64px); }
    heading and logo rows, with modest space above and below. Delete this block for the half-screen version. */
 .clients {
   min-height: 0;
-  padding-top: clamp(56px, 9vh, 96px);
-  padding-bottom: clamp(56px, 9vh, 96px);
+  padding-top: clamp(56px, calc(9 * var(--one-vh, 1vh)), 96px);
+  padding-bottom: clamp(56px, calc(9 * var(--one-vh, 1vh)), 96px);
 }
 
 /* Dec 22 (Davis): "Home" in the menu on every page except the hero. script.js puts .past-hero on

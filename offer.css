@@ -3,7 +3,7 @@
    The grid is two columns: the photo's width on the left, the rest on the right.
    Sizes come from --H (the screen height under the nav) so the whole page fits one screen. */
 .offer {
-  --H: calc(100svh - var(--header-h, 84px));
+  --H: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
   --of-ink: #111;
   --violet: #6f2fd8;
   --photo-w: min(21.7vw, calc(var(--H) * 0.3125));   /* photo keeps its own 2:3 shape */
@@ -17,7 +17,7 @@
 .offer-deck {
   box-sizing: border-box;
   min-height: var(--H);
-  padding: clamp(18px, 5vh, 56px) var(--gutter-r) clamp(16px, 4vh, 44px) var(--gutter-l);
+  padding: clamp(18px, calc(5 * var(--one-vh, 1vh)), 56px) var(--gutter-r) clamp(16px, calc(4 * var(--one-vh, 1vh)), 44px) var(--gutter-l);
 }
 .offer-grid {
   display: grid;
@@ -30,7 +30,7 @@
   column-gap: 0;
   row-gap: 0;
   width: 100%;
-  min-height: calc(var(--H) - clamp(18px, 5vh, 56px) - clamp(16px, 4vh, 44px));
+  min-height: calc(var(--H) - clamp(18px, calc(5 * var(--one-vh, 1vh)), 56px) - clamp(16px, calc(4 * var(--one-vh, 1vh)), 44px));
 }
 
 /* Photo: full colour picture, sharp corners, top left. */
@@ -75,7 +75,7 @@
   justify-self: start;
   position: relative;
   z-index: 1;
-  margin: clamp(12px, 2.4vh, 24px) 0 0 calc(var(--pull) * -1);   /* clear gap under the photo (Davis: no overlap) */
+  margin: clamp(12px, calc(2.4 * var(--one-vh, 1vh)), 24px) 0 0 calc(var(--pull) * -1);   /* clear gap under the photo (Davis: no overlap) */
   font-family: "Archivo", system-ui, sans-serif;
   font-weight: 800;
   font-stretch: 112%;
@@ -97,10 +97,10 @@
 
 /* Contact line at the bottom: phone under the blurb, email under the heading's left edge.
    (.offer-mail = left slot, .offer-phone = right slot.) */
-.offer-mail { grid-area: mail; padding-top: clamp(10px, 2vh, 24px); }
+.offer-mail { grid-area: mail; padding-top: clamp(10px, calc(2 * var(--one-vh, 1vh)), 24px); }
 .offer-phone {
   grid-area: phone;
-  padding-top: clamp(10px, 2vh, 24px);
+  padding-top: clamp(10px, calc(2 * var(--one-vh, 1vh)), 24px);
   margin-left: calc(var(--photo-w) * -0.17);
 }
 .offer-mail a,
@@ -145,11 +145,11 @@
       "title title"
       "blurb blurb"
       "mail  phone";
-    row-gap: clamp(10px, 2.2vh, 20px);
+    row-gap: clamp(10px, calc(2.2 * var(--one-vh, 1vh)), 20px);
     align-content: center;
   }
   .offer-brand { justify-self: end; writing-mode: vertical-rl; transform: rotate(180deg); padding: 0; align-self: end; }
-  #services .offer-title { align-self: start; margin: clamp(14px, 3vh, 28px) 0 0 calc(var(--photo-w) * 0.45); }
+  #services .offer-title { align-self: start; margin: clamp(14px, calc(3 * var(--one-vh, 1vh)), 28px) 0 0 calc(var(--photo-w) * 0.45); }
   .offer-blurb { max-width: 28ch; margin: 0; }
   .offer-mail, .offer-phone { padding-top: 0; font-size: 12px; }
   .offer-phone { margin-left: 0; justify-self: end; }
@@ -181,7 +181,7 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    padding: clamp(18px, 5vh, 56px) var(--gutter-r) clamp(16px, 4vh, 44px) 0;
+    padding: clamp(18px, calc(5 * var(--one-vh, 1vh)), 56px) var(--gutter-r) clamp(16px, calc(4 * var(--one-vh, 1vh)), 44px) 0;
   }
   .offer-wall .sv-fan.is-wall {
     flex: 1 1 auto;
@@ -199,7 +199,7 @@
   .offer-wall .sv-fan.is-wall .sv-item:nth-child(4) { left: 57%; top: 0;   width: 30%; height: 56%; }   /* Websites */
   .offer-wall .sv-fan.is-wall .sv-item:nth-child(5) { left: 60%; top: 58%; width: 40%; height: 42%; }   /* SEO */
 
-  .offer-wall .sv-detail { flex: none; margin: clamp(12px, 3vh, 28px) 0 0; padding-top: 0; }
+  .offer-wall .sv-detail { flex: none; margin: clamp(12px, calc(3 * var(--one-vh, 1vh)), 28px) 0 0; padding-top: 0; }
   .offer-wall .sv-head { font-size: min(calc(var(--H) * 0.068), 3.3vw); line-height: 0.95; }
   .offer-wall .sv-head-stack > .sv-detail-text { font-size: clamp(12px, 0.9vw, 15px); }
 
@@ -207,5 +207,5 @@
   #services.offer p.offer-brand { grid-area: 1 / 2 / 2 / 3; justify-self: start; margin-left: clamp(14px, 1.6vw, 26px); padding-top: 0; }
 }
 @media (max-width: 1000px) {
-  .offer-page .offer-wall { padding-top: clamp(20px, 4vh, 36px); }
+  .offer-page .offer-wall { padding-top: clamp(20px, calc(4 * var(--one-vh, 1vh)), 36px); }
 }

@@ -150,7 +150,7 @@
     const midH = h * GEO.P / (GEO.P + GEO.D + 1);
     section.style.setProperty("--ps-gap", Math.max(40, (avail - midH) / 2).toFixed(1) + "px");
     orb.style.setProperty("--ps-orb", Math.round(Math.min(220, vw * 0.36, avail * 0.3)) + "px");
-    section.style.height = ((1 + LEN.BURST + LEN.HOLD) * 100).toFixed(0) + "svh";
+    section.style.height = "calc(" + ((1 + LEN.BURST + LEN.HOLD) * 100).toFixed(0) + " * var(--one-svh, 1svh))";   // Dec 28: pinned screen height on iPhone Chrome (index.html)
   };
 
   const clearWorks = () => {

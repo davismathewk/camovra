@@ -132,7 +132,7 @@ html.works-strip.nav-over-works .site-header {
 }
 html.works-strip .works {
   --header-h: 0px;
-  --H: 100svh;
+  --H: calc(100 * var(--one-svh, 1svh));
   --cy: 0.5;
   --vh: calc(var(--H) * 0.46 - 70px);   /* video fits the middle band (rows take 27% each) with room for the arrows (was 0.52 with 24% rows) */
 }
@@ -246,7 +246,7 @@ html.works-strip .works { --vh: calc(var(--H) * 0.66 - 70px); }
 @media (min-width: 701px) {
   .works.has-fan .wst-row--bot, .works.has-fan .wst-mid { display: none; }
   .works.has-fan .wsp {
-    --fan-h: min(46svh, 420px);
+    --fan-h: min(calc(46 * var(--one-svh, 1svh)), 420px);
     display: block;
     position: absolute;
     inset: 0;
@@ -256,7 +256,7 @@ html.works-strip .works { --vh: calc(var(--H) * 0.66 - 70px); }
   .wsp-card {
     position: absolute;
     left: 0;
-    top: calc(var(--fan-top, 0px) + (var(--H, 100svh) - var(--fan-top, 0px)) * var(--y));
+    top: calc(var(--fan-top, 0px) + (var(--H, calc(100 * var(--one-svh, 1svh))) - var(--fan-top, 0px)) * var(--y));
     height: var(--fan-h);
     aspect-ratio: 4 / 5;
     translate: calc(var(--fan-h) * 0.8 * (var(--x) - 1)) -50%;
@@ -286,13 +286,13 @@ html.works-strip .works { --vh: calc(var(--H) * 0.66 - 70px); }
    was 46svh) and the pile pulled in toward the middle (--fan-spread), so it keeps about 8% of the
    screen free above and below. */
 @media (min-width: 701px) {
-  .works.has-fan .wsp { --fan-h: min(40svh, 380px); --fan-spread: 0.83; }
-  .wsp-card { top: calc(var(--H, 100svh) * (0.5 + (var(--y) - 0.5) * var(--fan-spread, 1))); }
+  .works.has-fan .wsp { --fan-h: min(calc(40 * var(--one-svh, 1svh)), 380px); --fan-spread: 0.83; }
+  .wsp-card { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * (0.5 + (var(--y) - 0.5) * var(--fan-spread, 1))); }
 }
 
 /* Dec 21 (Davis "use just 4 images"): 4 bigger posters, no spread squeeze (layout in FAN_CARDS). */
 @media (min-width: 701px) {
-  .works.has-fan .wsp { --fan-h: min(42svh, 400px); --fan-spread: 1; }
+  .works.has-fan .wsp { --fan-h: min(calc(42 * var(--one-svh, 1svh)), 400px); --fan-spread: 1; }
 }
 
 /* Dec 21 (Davis "the bottom of the posters must touch the left side, make it horizontal like that"):
@@ -300,7 +300,7 @@ html.works-strip .works { --vh: calc(var(--H) * 0.66 - 70px); }
    edge of the screen, fanning out to the right like his reference fans up from the bottom.
    Centre x = poster length * (x - 0.5): x = share of the length that shows. */
 @media (min-width: 701px) {
-  .works.has-fan .wsp { --fan-h: min(42svh, 400px); }
+  .works.has-fan .wsp { --fan-h: min(calc(42 * var(--one-svh, 1svh)), 400px); }
   .wsp-card {
     translate: calc(var(--fan-h) * (var(--x) - 0.5) - var(--fan-h) * 0.4) -50%;
     rotate: calc(90deg + var(--r));
@@ -314,10 +314,10 @@ html.works-strip .works { --vh: calc(var(--H) * 0.66 - 70px); }
    over a half circle (angles in FAN_CARDS r). Hover lifts a poster a little. --fan-pivot = how far
    past the left edge the shared bottom point sits. */
 @media (min-width: 701px) {
-  .works.has-fan .wsp { --fan-h: min(36svh, 340px); --fan-pivot: calc(var(--fan-h) * -0.22); }
+  .works.has-fan .wsp { --fan-h: min(calc(36 * var(--one-svh, 1svh)), 340px); --fan-pivot: calc(var(--fan-h) * -0.22); }
   .wsp-card {
     left: calc(var(--fan-pivot) - var(--fan-h) * 0.4);
-    top: calc(var(--H, 100svh) * 0.5 - var(--fan-h));
+    top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * 0.5 - var(--fan-h));
     translate: 0 0;
     transform-origin: 50% 100%;
     rotate: calc(90deg + var(--r));
@@ -332,7 +332,7 @@ html.works-strip .works { --vh: calc(var(--H) * 0.66 - 70px); }
 /* Dec 21: semicircle fan tuned so more of each poster shows (bigger, pivot nearer the edge, angles
    -60/-20/20/60). */
 @media (min-width: 701px) {
-  .works.has-fan .wsp { --fan-h: min(38svh, 360px); --fan-pivot: calc(var(--fan-h) * -0.06); }
+  .works.has-fan .wsp { --fan-h: min(calc(38 * var(--one-svh, 1svh)), 360px); --fan-pivot: calc(var(--fan-h) * -0.06); }
 }
 
 /* Dec 21 (Davis "bring the navigation menu in the top center, no need for the Camovra logo and
@@ -347,7 +347,7 @@ html.works-strip.nav-over-works .site-header .header-row { justify-content: cent
 @media (min-width: 701px) {
   .wsp-card {
     left: calc(var(--fan-pivot) + var(--fan-h) * var(--x) - var(--fan-h) * 0.4);
-    top: calc(var(--H, 100svh) * (0.5 + var(--y)) - var(--fan-h));
+    top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * (0.5 + var(--y)) - var(--fan-h));
     scale: var(--s, 1);
   }
   .wsp-card:hover { scale: calc(var(--s, 1) * 1.06); }
@@ -357,10 +357,10 @@ html.works-strip.nav-over-works .site-header .header-row { justify-content: cent
    Each poster lies sideways (turned 90 degrees, small tilt), its bottom cut by the left edge, centred
    at its own height --y; --x = share of its length that shows. */
 @media (min-width: 701px) {
-  .works.has-fan .wsp { --fan-h: min(32svh, 300px); }
+  .works.has-fan .wsp { --fan-h: min(calc(32 * var(--one-svh, 1svh)), 300px); }
   .wsp-card {
     left: 0;
-    top: calc(var(--H, 100svh) * var(--y));
+    top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * var(--y));
     translate: calc(var(--fan-h) * (var(--x) - 0.5) - var(--fan-h) * 0.4) -50%;
     transform-origin: 50% 50%;
     rotate: calc(90deg + var(--r));
@@ -379,7 +379,7 @@ html.works-strip .works .ws-info { display: none !important; }
   position: absolute;
   z-index: 3;
   right: var(--gutter-r, 5vw);
-  top: calc(var(--H, 100svh) * 0.5 - 26px);
+  top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * 0.5 - 26px);
   translate: 0 -50%;
   margin: 0;
   font: 800 clamp(4rem, 9.5vw, 9.5rem)/0.9 "Archivo", system-ui, sans-serif;
@@ -408,7 +408,7 @@ html.works-strip.nav-over-works .site-header .nav-contact:hover { background: #8
 .wsa-tile {
   position: absolute;
   left: calc(50% - var(--mw) / 2);
-  top: calc(var(--H, 100svh) * 0.5 - var(--mh) / 2 - 26px);
+  top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * 0.5 - var(--mh) / 2 - 26px);
   width: var(--mw);
   height: var(--mh);
   padding: 0;
@@ -430,22 +430,22 @@ html.works-strip.nav-over-works .site-header .nav-contact:hover { background: #8
 
 /* Dec 21 (Davis: "Works." comes in the empty left side): on the left gutter, up in the space above the
    arc's left videos. */
-.wst-word { right: auto; left: var(--gutter-l, 5vw); top: calc(var(--H, 100svh) * 0.215); font-size: clamp(4rem, 8.5vw, 8.5rem); }
+.wst-word { right: auto; left: var(--gutter-l, 5vw); top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * 0.215); font-size: clamp(4rem, 8.5vw, 8.5rem); }
 
 /* Dec 21 (Davis "push it down: the centre video at the vertical bottom, 'Works.' in the vertical
    centre"): the middle video (and the arc around it) sits low, its arrows just above the bottom edge;
    the arc's sides run off the bottom. "Works." is centred vertically on the left. */
-html.works-strip .works { --main-top: calc(var(--H, 100svh) - var(--vh) - 74px); }
+html.works-strip .works { --main-top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - var(--vh) - 74px); }
 html.works-strip .ws-main { top: var(--main-top); }
-html.works-strip .ws-nav { top: calc(var(--H, 100svh) - 62px); }
+html.works-strip .ws-nav { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - 62px); }
 .wsa-tile { top: var(--main-top); }
-.wst-word { top: calc(var(--H, 100svh) * 0.5); translate: 0 -50%; }
+.wst-word { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) * 0.5); translate: 0 -50%; }
 
 /* Dec 21 (Davis "bring NEXT and PREVIOUS buttons to the left and right"): text buttons on the
    page margins, level with the arrows under the video. Delete this block to remove them. */
 html.works-strip .wst-step {
   position: absolute; z-index: 7;
-  top: calc(var(--H, 100svh) - 62px); height: 34px;
+  top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - 62px); height: 34px;
   padding: 0 2px; border: 0; background: none; cursor: pointer;
   font: 700 clamp(.78rem, .95vw, 1rem)/34px "Archivo", system-ui, sans-serif;
   letter-spacing: .16em; text-transform: uppercase; color: #1c1d20;
@@ -481,7 +481,7 @@ html.works-strip .wst-step--next { right: auto; left: calc(50% + var(--mw, 260px
 html.works-strip .wst-step:hover { background: #8e0f3e; color: #fff; }
 @media (max-width: 700px) {
   /* phone: the video fills the width, so the boxes sit in the arrow row under it */
-  html.works-strip .wst-step { top: calc(var(--H, 100svh) - 62px + 17px); padding: .75em .9em; }
+  html.works-strip .wst-step { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - 62px + 17px); padding: .75em .9em; }
   html.works-strip .wst-step--prev { right: auto; left: var(--gutter-l); }
   html.works-strip .wst-step--next { left: auto; right: var(--gutter-r); }
 }
@@ -501,9 +501,9 @@ html.works-strip .wsf {
    down so it clears the frame's bottom line. */
 html.works-strip .wst-step--prev { right: calc(50% + var(--mw, 260px) / 2 + 34px); }
 html.works-strip .wst-step--next { left: calc(50% + var(--mw, 260px) / 2 + 34px); }
-html.works-strip .ws-nav { top: calc(var(--H, 100svh) - 52px); }
+html.works-strip .ws-nav { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - 52px); }
 @media (max-width: 700px) {
-  html.works-strip .wst-step { top: calc(var(--H, 100svh) - 52px + 17px); }
+  html.works-strip .wst-step { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - 52px + 17px); }
   html.works-strip .wst-step--prev { right: auto; }
   html.works-strip .wst-step--next { left: auto; }
 }
@@ -512,8 +512,8 @@ html.works-strip .ws-nav { top: calc(var(--H, 100svh) - 52px); }
 /* Dec 21 (Davis "remove that violet border around the video, no need"): pen frame off (the JS still
    builds it; delete this rule to bring it back). Arrow row goes back to where it was. */
 html.works-strip .wsf { display: none; }
-html.works-strip .ws-nav { top: calc(var(--H, 100svh) - 62px); }
-@media (max-width: 700px) { html.works-strip .wst-step { top: calc(var(--H, 100svh) - 62px + 17px); } }
+html.works-strip .ws-nav { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - 62px); }
+@media (max-width: 700px) { html.works-strip .wst-step { top: calc(var(--H, calc(100 * var(--one-svh, 1svh))) - 62px + 17px); } }
 
 /* Dec 21 (Davis "bring Works. a little higher, don't make it overlap with the videos"): centred in the
    clear space between the nav and the "click for sound" note, above the faded videos. */

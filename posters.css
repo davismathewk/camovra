@@ -9,8 +9,8 @@
 .posters {
   position: relative;
   z-index: 1;               /* under Works (z 2), so the shrinking sphere draws over it */
-  height: 290vh;            /* posters.js sets the exact length */
-  height: 290svh;
+  height: calc(290 * var(--one-vh, 1vh));            /* posters.js sets the exact length */
+  height: calc(290 * var(--one-svh, 1svh));
   background: #000;
 }
 html.all-light .posters { background: #f4f4f4; }
@@ -18,8 +18,8 @@ html.all-light .posters { background: #f4f4f4; }
 .ps-stage {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100svh;
+  height: calc(100 * var(--one-vh, 1vh));
+  height: calc(100 * var(--one-svh, 1svh));
   overflow: hidden;
 }
 
@@ -96,7 +96,7 @@ html.all-light .posters { background: #f4f4f4; }
 .ps-hint {
   position: absolute;
   left: 50%;
-  bottom: clamp(14px, 3.2svh, 32px);
+  bottom: clamp(14px, calc(3.2 * var(--one-svh, 1svh)), 32px);
   translate: -50% 0;
   margin: 0;
   font-size: 0.8rem;
@@ -126,7 +126,7 @@ html:not(.all-light) .ps-hint { color: rgb(244 244 244 / 0.6); }
 .ps-box.is-open { opacity: 1; }
 .ps-box-img {
   max-width: min(92vw, 720px);
-  max-height: 86svh;
+  max-height: calc(86 * var(--one-svh, 1svh));
   width: auto;
   height: auto;
   border-radius: 14px;
@@ -168,7 +168,7 @@ html.ps-box-open, html.ps-box-open body { overflow: hidden; }
 @media (max-width: 700px) {
   .ps-box-prev, .ps-box-next { top: auto; bottom: 10px; translate: none; }
   .ps-box-count { bottom: 24px; }
-  .ps-box-img { max-height: 78svh; }
+  .ps-box-img { max-height: calc(78 * var(--one-svh, 1svh)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

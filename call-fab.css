@@ -1,0 +1,297 @@
+/* Floating Call & WhatsApp button (Jan 2, 2027).
+   Always visible on every section past the hero, hidden on the hero, intro loader and
+   full-screen tagline transition.
+   - Desktop (hover-capable fine pointer, > 700px): hovering the phone icon reveals Call & WhatsApp.
+   - Mobile / touch (or <= 700px): tapping/clicking the phone icon toggles Call & WhatsApp.
+   Script: call-fab.js. Backup: backups/before-call-fab/ and ../backups/site-before-call-fab-2027-01-02/. */
+
+.call-fab {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right, 0px), 2.4vw);
+  bottom: calc(max(20px, env(safe-area-inset-bottom, 0px), 2.4vh) + var(--fab-lift, 0px));
+  z-index: 75; /* above sticky header (60) and page sections, below poster lightbox & intro (100) */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.92);
+  transition:
+    opacity 280ms ease,
+    visibility 0s linear 280ms,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 220ms ease;
+}
+
+/* Visible everywhere past the hero, except during the intro or black tagline transition */
+html.hero-covered:not(.intro-play):not(.tagline-on) .call-fab {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 280ms ease,
+    visibility 0s linear 0s,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 220ms ease;
+}
+
+/* ---------- Main floating phone icon button ---------- */
+
+.call-fab-btn {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 999px;
+  background: #b0164e; /* Camovra accent dark pink (matches Get in touch & Works buttons) */
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px -8px rgb(120 10 50 / 0.5),
+    0 4px 10px -2px rgb(28 29 32 / 0.16);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+}
+
+.call-fab-btn:active {
+  transform: scale(0.95);
+}
+
+.call-fab-btn:focus-visible {
+  outline: 2px solid #1c1d20;
+  outline-offset: 3px;
+}
+
+.call-fab-ico {
+  grid-area: 1 / 1;
+  width: 24px;
+  height: 24px;
+  display: block;
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.call-fab-ico--close {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.75);
+}
+
+/* When explicitly opened via click/tap (mobile), swap phone icon to a clear close X */
+.call-fab.is-open .call-fab-ico--phone {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.75);
+}
+
+.call-fab.is-open .call-fab-ico--close {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.call-fab.is-open .call-fab-btn {
+  background: #8f1240;
+}
+
+/* ---------- Options popover (Call + WhatsApp) ---------- */
+
+.call-fab-menu {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  /* Padding acts as an invisible hover bridge between button and menu so mouse hover never drops */
+  padding-bottom: 12px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.96);
+  transform-origin: bottom right;
+  transition:
+    opacity 180ms ease,
+    visibility 0s linear 180ms,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.call-fab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 214px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(28 29 32 / 0.1);
+  box-shadow:
+    0 18px 40px -12px rgb(28 29 32 / 0.24),
+    0 4px 12px -2px rgb(28 29 32 / 0.08);
+}
+
+.call-fab-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  text-decoration: none;
+  color: #1c1d20;
+  font-family: var(--font, "Archivo", system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.call-fab-opt:focus-visible {
+  outline: 2px solid #b0164e;
+  outline-offset: -2px;
+}
+
+.call-fab-opt-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.call-fab-opt-ico svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+.call-fab-opt--call .call-fab-opt-ico {
+  background: rgb(176 22 78 / 0.11);
+  color: #b0164e;
+}
+
+.call-fab-opt--wa .call-fab-opt-ico {
+  background: rgb(22 163 74 / 0.12);
+  color: #15803d;
+}
+
+.call-fab-opt-txt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.call-fab-opt-txt strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #1c1d20;
+}
+
+.call-fab-opt-txt small {
+  margin-top: 2px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #5c5e66;
+  white-space: nowrap;
+}
+
+/* Desktop (mouse / fine pointer, wider than phone breakpoint): hover reveals options smoothly */
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
+  .call-fab:hover .call-fab-menu,
+  .call-fab:has(:focus-visible) .call-fab-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 180ms ease,
+      visibility 0s linear 0s,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .call-fab:hover .call-fab-btn {
+    background: #8f1240;
+    transform: scale(1.06);
+    box-shadow:
+      0 14px 32px -8px rgb(120 10 50 / 0.56),
+      0 6px 14px -2px rgb(28 29 32 / 0.18);
+  }
+
+  .call-fab-opt--call:hover {
+    background: #fdf2f6;
+  }
+
+  .call-fab-opt--call:hover .call-fab-opt-ico {
+    background: #b0164e;
+    color: #fff;
+  }
+
+  .call-fab-opt--wa:hover {
+    background: #f0fdf4;
+  }
+
+  .call-fab-opt--wa:hover .call-fab-opt-ico {
+    background: #16a34a;
+    color: #fff;
+  }
+}
+
+/* Explicit open state (mobile click/tap and keyboard toggle) */
+.call-fab.is-open .call-fab-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 180ms ease,
+    visibility 0s linear 0s,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mobile tweaks */
+@media (max-width: 700px) {
+  .call-fab {
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px) + var(--fab-lift, 0px));
+  }
+
+  .call-fab-btn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .call-fab-ico {
+    width: 22px;
+    height: 22px;
+  }
+
+  .call-fab-card {
+    min-width: 206px;
+  }
+
+  .call-fab-opt {
+    padding: 11px 12px;
+  }
+
+  .call-fab-opt--call:active {
+    background: #fdf2f6;
+  }
+
+  .call-fab-opt--wa:active {
+    background: #f0fdf4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-fab,
+  .call-fab-btn,
+  .call-fab-ico,
+  .call-fab-menu,
+  .call-fab-opt,
+  .call-fab-opt-ico {
+    transition: none;
+  }
+}

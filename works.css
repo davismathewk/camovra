@@ -5,14 +5,14 @@
 .works {
   /* --H = the screen under the sticky nav. Everything is sized from it so the section
      always fits one screen. --cy = where the video's centre sits (share of --H). */
-  --H: calc(100svh - var(--header-h, 84px));
+  --H: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 84px));
   --cy: 0.5;
   --vh: min(calc(var(--H) * 0.7), 640px);   /* video height (9:16) */
   --orange: #ff6b2c;
   position: relative;
   z-index: 2;
-  height: 100vh;
-  height: 100svh;
+  height: calc(100 * var(--one-vh, 1vh));
+  height: calc(100 * var(--one-svh, 1svh));
   overflow-x: clip;     /* sideways: cut at the screen edge */
   overflow-y: visible;  /* downwards: the bottom of the sphere hangs into the black space below */
   background: #000;
@@ -26,7 +26,7 @@
   top: 0;   /* runs up behind the see-through nav (Dec 16, Davis) */
   left: 0;
   right: 0;
-  bottom: calc(-1 * var(--gap-h, 42svh));   /* reaches into the black space below */
+  bottom: calc(-1 * var(--gap-h, calc(42 * var(--one-svh, 1svh))));   /* reaches into the black space below */
   perspective: 1400px;   /* works.js sets it from the sphere size */
   perspective-origin: 50% calc(var(--header-h, 84px) + var(--H) * var(--cy));
   /* Soft edges (Dec 16, Davis: no hard cut): the sphere fades out at the very top of the
@@ -179,7 +179,7 @@ main > .hero.hero {
 
 @media (min-width: 861px) {
   main > .hero.hero {
-    top: min(0px, calc(100svh - 54.1vw));
+    top: min(0px, calc(calc(100 * var(--one-svh, 1svh)) - 54.1vw));
   }
 }
 
@@ -242,8 +242,8 @@ html.nav-dark {
 .works-gap {
   position: relative;
   z-index: 1;   /* under Works, so the bottom of the sphere shows over it */
-  height: 42vh;
-  height: 42svh;   /* 60svh was too much, 30svh too little (Davis, Dec 16) */
+  height: calc(42 * var(--one-vh, 1vh));
+  height: calc(42 * var(--one-svh, 1svh));   /* 60svh was too much, 30svh too little (Davis, Dec 16) */
   background: #000;
 }
 
@@ -631,7 +631,7 @@ html.nav-dark.nav-over-works .site-header { background-color: rgb(0 0 0 / 0); }
   left: 0;
   right: 0;
   top: 100%;
-  height: clamp(36px, 6vh, 64px);
+  height: clamp(36px, calc(6 * var(--one-vh, 1vh)), 64px);
   pointer-events: none;
   background: linear-gradient(to bottom, var(--scroll-bg, #000), transparent);
   opacity: 0;

@@ -267,8 +267,8 @@
 /* Statement page (Dec 14, Davis): the closing line on its own screen after About,
    with a place for the travelling bulb above it (.st-spot). Backup: backups/about-before-quote-page. */
 .statement {
-  min-height: calc(100vh - var(--header-h, 64px));
-  min-height: calc(100svh - var(--header-h, 64px));
+  min-height: calc(calc(100 * var(--one-vh, 1vh)) - var(--header-h, 64px));
+  min-height: calc(calc(100 * var(--one-svh, 1svh)) - var(--header-h, 64px));
   display: flex;
   align-items: center;
   padding: 2rem 0;
@@ -282,9 +282,9 @@
   text-align: center;
 }
 .st-spot {
-  width: clamp(110px, 30svh, 240px);
+  width: clamp(110px, calc(30 * var(--one-svh, 1svh)), 240px);
   aspect-ratio: 1;
-  margin-bottom: clamp(1rem, 3svh, 2rem);
+  margin-bottom: clamp(1rem, calc(3 * var(--one-svh, 1svh)), 2rem);
 }
 .statement .about-quote { margin: 0 auto; }
 @media (max-width: 560px) {
